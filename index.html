@@ -54,7 +54,7 @@
             <h1 id="appHeaderTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">تحصيل</h1>
             <div class="flex items-center gap-2 flex-wrap mt-0.5">
               <p id="activeDateLabel" class="text-emerald-100/90 text-xs sm:text-sm font-medium">يومية اليوم</p>
-              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v2.5</span>
+              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v3.3</span>
             </div>
           </div>
         </div>
@@ -102,7 +102,7 @@
     </header>
 
     <!-- شريط التبويبات -->
-    <nav class="bg-white/95 backdrop-blur-sm p-1.5 rounded-2xl shadow-sm border border-slate-200/90 grid grid-cols-3 sm:grid-cols-6 gap-1.5" role="tablist" aria-label="أقسام اليومية">
+    <nav class="bg-white/95 backdrop-blur-sm p-1.5 rounded-2xl shadow-sm border border-slate-200/90 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5" role="tablist" aria-label="أقسام اليومية">
       <button
         type="button"
         role="tab"
@@ -147,6 +147,15 @@
         class="tab-btn py-2.5 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer text-slate-600 hover:bg-slate-100"
       >
         تقرير الحسابات
+      </button>
+      <button
+        type="button"
+        role="tab"
+        data-tab="aiupload"
+        aria-selected="false"
+        class="tab-btn py-2.5 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer text-slate-600 hover:bg-slate-100"
+      >
+        رفع الملفات
       </button>
       <button
         type="button"
@@ -236,6 +245,20 @@
             ></ul>
           </div>
 
+          <!-- شريط رصيد العميل الحالي والمتبقي لحظياً عند إدخال التحصيل -->
+          <div id="clientBalanceLiveBox" class="hidden grid grid-cols-2 gap-2">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-center">
+              <div class="text-[11px] font-bold text-slate-500">رصيد العميل الحالي</div>
+              <div id="clientCurrentBalanceVal" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">0 ج.م</div>
+              <div id="clientCurrentBalanceDate" class="text-[10px] text-slate-400"></div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center">
+              <div class="text-[11px] font-bold text-emerald-700">المتبقي بعد التحصيل</div>
+              <div id="clientRemainingBalanceVal" class="text-sm sm:text-base font-extrabold text-emerald-800 mt-0.5">0 ج.م</div>
+              <div id="clientRemainingHint" class="text-[10px] text-emerald-600">يتحدث تلقائياً</div>
+            </div>
+          </div>
+
           <!-- شريط آخر فاتورة للعميل مع زر السداد الكامل السريع -->
           <div id="lastInvoiceBanner" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold text-indigo-900">
@@ -301,9 +324,18 @@
 
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-slate-800">
-            تحصيلات اليوم (<span id="entriesCount">0</span>)
-          </h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-slate-800">
+              تحصيلات اليوم (<span id="entriesCount">0</span>)
+            </h2>
+            <button
+              id="thermalCollectionsPrintBtn"
+              type="button"
+              class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+            >
+              طباعة حرارية 80mm
+            </button>
+          </div>
 
           <div class="flex flex-wrap gap-1.5">
             <button type="button" data-filter="all" class="filter-btn text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-white cursor-pointer">الكل</button>
@@ -708,6 +740,13 @@
             >
               تصدير PDF ومشاركة واتساب
             </button>
+            <button
+              id="thermalPrintBtn"
+              type="button"
+              class="bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
+            >
+              طباعة حرارية 80mm
+            </button>
           </div>
         </div>
 
@@ -764,6 +803,44 @@
         </div>
       </section>
 
+      <!-- مطابقة النقدي الفعلي (عجز أو زيادة) -->
+      <section id="cashReconcileCard" class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">مطابقة النقدي الفعلي (عجز / زيادة)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">أدخل المبلغ النقدي الفعلي الموجود بالخزنة أو مع المندوب لمقارنته تلقائياً بمبلغ التحصيل النقدي.</p>
+          </div>
+          <span id="cashDiffBadge" class="hidden text-xs font-extrabold px-3 py-1 rounded-full"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label for="actualCashInput" class="block text-xs font-bold text-slate-700 mb-1">النقدي الفعلي الموجود (ج.م)</label>
+            <input
+              id="actualCashInput"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="مثال: 15000"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-center">
+            <div class="text-[11px] font-bold text-slate-500">المتوقع مقارنته</div>
+            <div id="expectedCashCompareVal" class="text-sm font-extrabold text-slate-800 mt-0.5">0 ج.م</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-center">
+            <div class="text-[11px] font-bold text-slate-500">الفرق (الفعلي − المتوقع)</div>
+            <div id="cashDiffVal" class="text-sm font-extrabold text-slate-700 mt-0.5">—</div>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+          <input id="reconcileDeductExpensesChk" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+          خصم إجمالي مصروفات اليوم من النقدي المتوقع عند المقارنة
+        </label>
+      </section>
+
       <!-- قائمة الأيام السابقة المحفوظة -->
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
         <h2 class="text-base font-bold text-slate-800">اليوميات المحفوظة</h2>
@@ -810,6 +887,106 @@
       </section>
     </div>
 
+    <!-- تبويب مستقل: رفع الملفات بالذكاء الاصطناعي (Gemini) -->
+    <div id="tab-ai-upload" class="tab-panel hidden space-y-5">
+      <!-- رفع وقراءة ملفات PDF عن طريق Gemini -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-violet-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-violet-900">رفع وقراءة ملفات PDF بالذكاء الاصطناعي (Gemini)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">ارفع ملف PDF لمديونية العملاء أو المبيعات اليومية ليقرأه Gemini تلقائياً ويعرضه عليك للمراجعة قبل إضافته في مكانه بالبرنامج.</p>
+          </div>
+          <span class="text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200 px-2.5 py-1 rounded-full">Gemini AI</span>
+        </div>
+
+        <div class="bg-violet-50/60 border border-violet-100 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="geminiPdfKeyIndicator" class="font-bold text-violet-800">جارٍ التحقق من حالة المفتاح...</span>
+          <button id="jumpToGeminiVaultBtn" type="button" class="text-violet-700 font-bold underline hover:text-violet-900 cursor-pointer">إدارة المفتاح في الإعدادات ↗</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="pdfImportType" class="block text-xs font-bold text-slate-700 mb-1">نوع ملف PDF</label>
+            <select
+              id="pdfImportType"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-violet-500"
+            >
+              <option value="debts">ملف مديونية العملاء (تحديث الأرصدة وإضافة الجدد)</option>
+              <option value="sales">ملف المبيعات اليومية (إضافة لتاريخ اليوم المختار)</option>
+            </select>
+          </div>
+          <div>
+            <label for="geminiPdfFileInput" class="block text-xs font-bold text-slate-700 mb-1">اختر ملف PDF</label>
+            <input
+              id="geminiPdfFileInput"
+              type="file"
+              accept=".pdf,application/pdf"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-violet-700 file:text-white hover:file:bg-violet-800 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <label id="salesUpdateBalanceWrap" class="hidden flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+          <input id="salesUpdateBalanceChk" type="checkbox" checked class="w-4 h-4 accent-violet-700 rounded" />
+          تحديث مديونية العملاء تلقائياً بإضافة قيمة المبيعات المستوردة
+        </label>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="parsePdfWithGeminiBtn"
+            type="button"
+            class="bg-violet-700 hover:bg-violet-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+          >
+            قراءة الملف بواسطة Gemini
+          </button>
+        </div>
+
+        <p id="geminiPdfStatus" class="hidden text-xs font-bold text-violet-700"></p>
+
+        <!-- معاينة النتائج قبل الاعتماد -->
+        <div id="geminiPreviewBox" class="hidden border border-slate-200 rounded-xl p-3 space-y-3 bg-slate-50">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="geminiPreviewTitle" class="text-sm font-extrabold text-slate-800">معاينة البيانات المستخرجة</h3>
+            <span id="geminiPreviewCount" class="text-xs font-bold bg-white border border-slate-200 px-2.5 py-1 rounded-full text-slate-700">0 سجل</span>
+          </div>
+          <div id="geminiVerifySummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs"></div>
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
+            <label for="geminiExpectedTotalInput" class="text-xs font-bold text-slate-700 shrink-0">إجمالي الملف الأصلي (للمطابقة - اختياري):</label>
+            <input
+              id="geminiExpectedTotalInput"
+              type="number"
+              step="any"
+              placeholder="اكتب الإجمالي المطبوع بالملف..."
+              class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-violet-500"
+            />
+            <span id="geminiMatchBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg shrink-0"></span>
+          </div>
+          <div class="overflow-x-auto max-h-72 overflow-y-auto bg-white rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-right border-collapse">
+              <thead id="geminiPreviewHead" class="bg-slate-100 text-slate-700 sticky top-0"></thead>
+              <tbody id="geminiPreviewBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="applyGeminiImportBtn"
+              type="button"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+            >
+              اعتماد وإضافة إلى البرنامج
+            </button>
+            <button
+              id="cancelGeminiImportBtn"
+              type="button"
+              class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+            >
+              إلغاء
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <!-- تبويب 6: الإعدادات والربط والنسخ الاحتياطي وقراءة ملفات PDF بـ Gemini -->
     <div id="tab-settings" class="tab-panel hidden space-y-5">
       <!-- إصدار البرنامج وتحديث جميع الأجهزة -->
@@ -819,7 +996,7 @@
             <h2 class="text-base font-bold text-slate-800">إصدار البرنامج والتحديث</h2>
             <p class="text-xs text-slate-500 mt-0.5">اضغط «تحديث النسخة» لتحميل أحدث تعديلات البرنامج على هذا الجهاز دون مسح بياناتك المحفوظة.</p>
           </div>
-          <span id="appVersionBadge" class="text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">الإصدار 2.5</span>
+          <span id="appVersionBadge" class="text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">الإصدار 3.0</span>
         </div>
         <div class="flex flex-wrap gap-2">
           <button
@@ -923,6 +1100,13 @@
               حفظ المفتاح مرة واحدة
             </button>
             <button
+              id="testGeminiKeyBtn"
+              type="button"
+              class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors cursor-pointer shrink-0"
+            >
+              اختبار المفتاح
+            </button>
+            <button
               id="clearGeminiKeyBtn"
               type="button"
               class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold px-3 py-2 rounded-xl transition-colors cursor-pointer shrink-0"
@@ -935,102 +1119,7 @@
         <p class="text-[11px] text-slate-500">🔒 للأمان: لا يُرسل هذا المفتاح إلى Google Sheets ولا يُضاف داخل ملفات Excel أو JSON عند التصدير.</p>
       </section>
 
-      <!-- رفع وقراءة ملفات PDF عن طريق Gemini -->
-      <section class="bg-white rounded-2xl p-5 shadow-sm border border-violet-200 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-violet-900">رفع وقراءة ملفات PDF بالذكاء الاصطناعي (Gemini)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">ارفع ملف PDF لمديونية العملاء أو المبيعات اليومية ليقرأه Gemini تلقائياً ويعرضه عليك للمراجعة قبل إضافته في مكانه بالبرنامج.</p>
-          </div>
-          <span class="text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200 px-2.5 py-1 rounded-full">Gemini AI</span>
-        </div>
 
-        <div class="bg-violet-50/60 border border-violet-100 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span id="geminiPdfKeyIndicator" class="font-bold text-violet-800">جارٍ التحقق من حالة المفتاح...</span>
-          <a href="#geminiVaultCard" class="text-violet-700 font-bold underline hover:text-violet-900">إدارة المفتاح ↑</a>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="pdfImportType" class="block text-xs font-bold text-slate-700 mb-1">نوع ملف PDF</label>
-            <select
-              id="pdfImportType"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-violet-500"
-            >
-              <option value="debts">ملف مديونية العملاء (تحديث الأرصدة وإضافة الجدد)</option>
-              <option value="sales">ملف المبيعات اليومية (إضافة لتاريخ اليوم المختار)</option>
-            </select>
-          </div>
-          <div>
-            <label for="geminiPdfFileInput" class="block text-xs font-bold text-slate-700 mb-1">اختر ملف PDF</label>
-            <input
-              id="geminiPdfFileInput"
-              type="file"
-              accept=".pdf,application/pdf"
-              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-violet-700 file:text-white hover:file:bg-violet-800 cursor-pointer"
-            />
-          </div>
-        </div>
-
-        <label id="salesUpdateBalanceWrap" class="hidden flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-          <input id="salesUpdateBalanceChk" type="checkbox" checked class="w-4 h-4 accent-violet-700 rounded" />
-          تحديث مديونية العملاء تلقائياً بإضافة قيمة المبيعات المستوردة
-        </label>
-
-        <div class="flex flex-wrap gap-2">
-          <button
-            id="parsePdfWithGeminiBtn"
-            type="button"
-            class="bg-violet-700 hover:bg-violet-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
-          >
-            قراءة الملف بواسطة Gemini
-          </button>
-        </div>
-
-        <p id="geminiPdfStatus" class="hidden text-xs font-bold text-violet-700"></p>
-
-        <!-- معاينة النتائج قبل الاعتماد -->
-        <div id="geminiPreviewBox" class="hidden border border-slate-200 rounded-xl p-3 space-y-3 bg-slate-50">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="geminiPreviewTitle" class="text-sm font-extrabold text-slate-800">معاينة البيانات المستخرجة</h3>
-            <span id="geminiPreviewCount" class="text-xs font-bold bg-white border border-slate-200 px-2.5 py-1 rounded-full text-slate-700">0 سجل</span>
-          </div>
-          <div id="geminiVerifySummary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs"></div>
-          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
-            <label for="geminiExpectedTotalInput" class="text-xs font-bold text-slate-700 shrink-0">إجمالي الملف الأصلي (للمطابقة - اختياري):</label>
-            <input
-              id="geminiExpectedTotalInput"
-              type="number"
-              step="any"
-              placeholder="اكتب الإجمالي المطبوع بالملف..."
-              class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-violet-500"
-            />
-            <span id="geminiMatchBadge" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg shrink-0"></span>
-          </div>
-          <div class="overflow-x-auto max-h-72 overflow-y-auto bg-white rounded-xl border border-slate-200">
-            <table class="w-full text-xs text-right border-collapse">
-              <thead id="geminiPreviewHead" class="bg-slate-100 text-slate-700 sticky top-0"></thead>
-              <tbody id="geminiPreviewBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button
-              id="applyGeminiImportBtn"
-              type="button"
-              class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
-            >
-              اعتماد وإضافة إلى البرنامج
-            </button>
-            <button
-              id="cancelGeminiImportBtn"
-              type="button"
-              class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
-            >
-              إلغاء
-            </button>
-          </div>
-        </div>
-      </section>
 
       <!-- الربط المباشر مع Google Sheets -->
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-sky-200 space-y-3">
@@ -1526,6 +1615,14 @@
           إرسال ملخص اليومية رسالة واتساب
         </a>
 
+        <button
+          id="modalThermalPdfBtn"
+          type="button"
+          class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-2.5 px-4 rounded-xl transition-colors cursor-pointer"
+        >
+          طباعة حرارية 80mm (كشف التحصيلات PDF)
+        </button>
+
         <p class="text-xs text-slate-400 text-center">
           يمكنك تحميل ملف PDF وإرساله مباشرة في محادثة واتساب، أو استخدام زر المشاركة المباشرة على الهاتف.
         </p>
@@ -1654,6 +1751,77 @@
       </div>
     </section>
   </div>
+
+    <!-- نافذة اختيار العملاء (لخط السير أو للمندوب) -->
+  <div id="clientAssignModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div>
+          <h3 id="clientAssignModalTitle" class="text-sm sm:text-base font-extrabold text-slate-800">اختيار العملاء</h3>
+          <p id="clientAssignModalSub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="closeClientAssignModalBtn" type="button" class="text-slate-500 hover:text-slate-800 font-extrabold text-lg px-2 cursor-pointer">×</button>
+      </div>
+      <div class="p-4 border-b border-slate-100 space-y-2">
+        <input
+          id="clientAssignSearchInput"
+          type="text"
+          placeholder="ابحث بالاسم أو الكود..."
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex gap-2">
+            <button id="clientAssignSelectVisibleBtn" type="button" class="text-emerald-700 font-bold hover:underline cursor-pointer">تحديد الكل الظاهر</button>
+            <span class="text-slate-300">|</span>
+            <button id="clientAssignClearVisibleBtn" type="button" class="text-rose-600 font-bold hover:underline cursor-pointer">إلغاء تحديد الظاهر</button>
+          </div>
+          <span id="clientAssignSelectedCount" class="font-bold text-slate-700">0 محدد</span>
+        </div>
+      </div>
+      <div id="clientAssignList" class="flex-1 overflow-y-auto p-3 space-y-1.5"></div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button id="cancelClientAssignBtn" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl cursor-pointer">إلغاء</button>
+        <button id="saveClientAssignBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-xl cursor-pointer">حفظ الاختيارات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار تلقائي برقم الإصدار الجديد عند التحديث -->
+  <div id="versionUpdatedBanner" class="hidden fixed top-3 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-50 bg-emerald-900 text-white rounded-2xl shadow-2xl border border-emerald-400/40 p-4 space-y-2 no-print" role="status">
+    <div class="flex items-start justify-between gap-2">
+      <div class="space-y-0.5">
+        <div id="versionUpdatedTitle" class="text-sm font-extrabold text-white">🎉 تم تحديث البرنامج</div>
+        <div id="versionUpdatedNote" class="text-xs text-emerald-100 leading-relaxed"></div>
+      </div>
+      <button id="dismissVersionBannerBtn" type="button" class="text-emerald-200 hover:text-white font-extrabold text-lg leading-none px-1 cursor-pointer">×</button>
+    </div>
+    <div class="flex justify-end">
+      <button id="okVersionBannerBtn" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer">
+        حسناً
+      </button>
+    </div>
+  </div>
+
+  <!-- قالب الطباعة الحرارية (80mm) - تباين عالٍ أسود خالص -->
+  <div id="thermalPrintWrapper" style="position: fixed; left: -10000px; top: 0; width: 280px; background: #ffffff; color: #000000; padding: 10px 8px; font-family: 'Cairo', 'Tahoma', Arial, sans-serif; -webkit-font-smoothing: none;" dir="rtl">
+    <section id="thermalPrintContent" style="color:#000000; background:#ffffff; text-align:right; font-size:13px; font-weight:700; line-height:1.5;">
+      <div style="text-align:center; border-bottom:2px solid #000000; padding-bottom:8px; margin-bottom:8px;">
+        <img src="data:image/png;base64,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" alt="NEXT" style="height:34px; width:auto; margin:0 auto 5px; display:block; filter:grayscale(100%) contrast(200%);" />
+        <div style="font-size:18px; font-weight:900; color:#000000; letter-spacing:0;">تقرير تحصيل يومي</div>
+        <div id="thermalMetaDate" style="font-size:13px; font-weight:800; color:#000000; margin-top:2px;"></div>
+        <div id="thermalMetaRep" style="font-size:13px; font-weight:900; color:#000000;"></div>
+      </div>
+      <div id="thermalSummaryRows" style="border-bottom:2px solid #000000; padding-bottom:8px; margin-bottom:8px;"></div>
+      <div id="thermalReconcileRows" style="display:none; border-bottom:2px solid #000000; padding-bottom:8px; margin-bottom:8px;"></div>
+      <div style="font-weight:900; font-size:14px; color:#000000; margin-bottom:4px; border-bottom:1.5px solid #000000; padding-bottom:3px;">تفاصيل التحصيلات:</div>
+      <div id="thermalItemsList" style="border-bottom:2px solid #000000; padding-bottom:8px; margin-bottom:8px;"></div>
+      <div style="text-align:center; font-size:11.5px; font-weight:800; color:#000000; padding-top:4px;">
+        <div style="margin-bottom:14px;">توقيع المندوب: ________________</div>
+        <div style="font-weight:900; font-size:11px;">NEXT FOR TRADING AND DISTRIBUTION</div>
+      </div>
+    </section>
+  </div>
+
 
   <script>
     const COLLECTIONS_KEY = 'daily_cash_collections_v1';
@@ -1808,6 +1976,7 @@
       trip: document.getElementById('tab-trip'),
       clients: document.getElementById('tab-clients'),
       summary: document.getElementById('tab-summary'),
+      aiupload: document.getElementById('tab-ai-upload'),
       settings: document.getElementById('tab-settings')
     };
 
@@ -3609,7 +3778,7 @@
               (c.phone || '').toLowerCase().includes(q) ||
               (c.route || '').toLowerCase().includes(q)
             )
-          : clients.slice(0, 12);
+          : visibleClientsPool.slice(0, 12);
 
         listEl.innerHTML = '';
         if (matches.length === 0) {
@@ -3640,13 +3809,20 @@
 
             li.appendChild(left);
             li.appendChild(bal);
-            li.addEventListener('mousedown', (ev) => {
-              ev.preventDefault();
+            let picked = false;
+            const pickClient = (ev) => {
+              if (picked) return;
+              picked = true;
+              if (ev) ev.preventDefault();
               inputEl.value = c.name;
               hiddenIdEl.value = c.id;
               listEl.classList.add('hidden');
+              hiddenIdEl.dispatchEvent(new Event('change', { bubbles: true }));
               onSelectClient(c);
-            });
+              setTimeout(() => { picked = false; }, 200);
+            };
+            li.addEventListener('mousedown', pickClient);
+            li.addEventListener('click', pickClient);
             listEl.appendChild(li);
           });
         }
@@ -3655,7 +3831,10 @@
 
       inputEl.addEventListener('focus', renderSuggestions);
       inputEl.addEventListener('input', () => {
-        if (!inputEl.value.trim()) hiddenIdEl.value = '';
+        if (!inputEl.value.trim()) {
+          hiddenIdEl.value = '';
+          hiddenIdEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
         renderSuggestions();
       });
       inputEl.addEventListener('blur', () => {
@@ -3669,6 +3848,8 @@
       quickClientSelect,
       (client) => {
         noteInput.value = client.name;
+        if (typeof updateClientBalanceLiveBox === 'function') updateClientBalanceLiveBox();
+        if (typeof updateLastInvoiceBanner === 'function') updateLastInvoiceBanner();
         amountInput.focus();
       }
     );
@@ -4219,8 +4400,9 @@ function readSheetObjects_(ss, name) {
     gsheetAppsScriptCode.value = APPS_SCRIPT_TEMPLATE;
     const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbz1nt84gEbHZConwNrHSgpL5mv__GGQSwn0oRm1R4Gy_jH3QUD-CQJpwH35ZS3zK0c/exec';
     try {
-      gsheetWebAppUrlInput.value = localStorage.getItem(GSHEET_URL_KEY) || DEFAULT_GSHEET_URL;
-      if (!localStorage.getItem(GSHEET_URL_KEY)) {
+      const savedUrl = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+      gsheetWebAppUrlInput.value = savedUrl || DEFAULT_GSHEET_URL;
+      if (!savedUrl) {
         localStorage.setItem(GSHEET_URL_KEY, DEFAULT_GSHEET_URL);
       }
     } catch (err) {
@@ -4306,7 +4488,7 @@ function readSheetObjects_(ss, name) {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        showGsheetStatus(`تم إرسال البيانات بنجاح إلى Google Sheets (${clients.length} عميل، ${collections.length} تحصيل، ${expenses.length} مصروف). افتح الشيت للتأكد!`);
+        showGsheetStatus(`تم إرسال طلب المزامنة (${clients.length} عميل، ${collections.length} تحصيل، ${expenses.length} مصروف). افتح الشيت للتأكد من وصول البيانات، أو اضغط «جلب البيانات» لاختبار صلاحية الرابط.`);
       } catch (err) {
         showGsheetStatus('تعذر الاتصال برابط Google Sheets. تأكد من الإنترنت وصحة الرابط المنشور بصلاحية Anyone.', true);
       }
@@ -4334,9 +4516,11 @@ function readSheetObjects_(ss, name) {
           data = JSON.parse(rawText);
         } catch (parseErr) {
           if (rawText.includes('accounts.google.com') || rawText.includes('ServiceLogin')) {
-            showGsheetStatus('الرابط يطلب تسجيل دخول جوجل — من Apps Script اضغط «نشر ← إدارة عمليات النشر» وتأكد أن الوصول مضبوط على «أي شخص (Anyone)».', true);
+            showGsheetStatus('الرابط يطلب تسجيل دخول جوجل — من Apps Script اضغط «نشر ← إدارة عمليات النشر ← تعديل» وتأكد أن «من يمكنه الوصول» مضبوط على «أي شخص (Anyone)».', true);
+          } else if (rawText.includes('Script function not found: doGet')) {
+            showGsheetStatus('دالة doGet غير منشورة في رابط جوجل شيت — انسخ الكود من زر «طريقة الربط» ثم انشر إصداراً جديداً (New version) في Apps Script.', true);
           } else {
-            showGsheetStatus('الرابط لم يرجع بيانات JSON صالحة (تأكد من وجود دالة doGet ونشر أحدث نسخة من الكود).', true);
+            showGsheetStatus('الرابط لم يرجع بيانات JSON صالحة — تأكد من نشر أحدث نسخة (New version) من كود Apps Script بصلاحية Anyone.', true);
           }
           return;
         }
@@ -4505,6 +4689,44 @@ function readSheetObjects_(ss, name) {
         saveGeminiKeyBtn.classList.add('bg-violet-700', 'hover:bg-violet-800');
       }, 2200);
     });
+
+    const testGeminiKeyBtn = document.getElementById('testGeminiKeyBtn');
+    if (testGeminiKeyBtn) {
+      testGeminiKeyBtn.addEventListener('click', async () => {
+        const key = (geminiApiKeyInput.value || localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        if (!key) {
+          showKeyInlineStatus('لم يتم إدخال مفتاح Gemini API على هذا الجهاز بعد. الصق المفتاح واضغط «حفظ المفتاح مرة واحدة».', true);
+          return;
+        }
+        testGeminiKeyBtn.disabled = true;
+        showKeyInlineStatus('جاري اختبار اتصال مفتاح Gemini API...');
+        const testModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+        let okModel = '';
+        let lastErr = '';
+        for (const m of testModels) {
+          try {
+            const ep = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
+            const resp = await fetch(ep, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK only' }] }] })
+            });
+            const data = await resp.json();
+            if (resp.ok && !data.error) { okModel = m; break; }
+            lastErr = (data.error && data.error.message) || (`HTTP ${resp.status}`);
+            if (resp.status === 400 || resp.status === 403) break;
+          } catch (e) {
+            lastErr = (e && e.message) || 'خطأ في الشبكة';
+          }
+        }
+        testGeminiKeyBtn.disabled = false;
+        if (okModel) {
+          showKeyInlineStatus(`✓ المفتاح يعمل بنجاح على هذا الجهاز! (النموذج: ${okModel})`);
+        } else {
+          showKeyInlineStatus(`تعذر الاتصال بـ Gemini API: ${lastErr || 'تأكد من صحة المفتاح وعدم تقييده بموقع معين'}`, true);
+        }
+      });
+    }
 
     pdfImportTypeEl.addEventListener('change', () => {
       if (pdfImportTypeEl.value === 'sales') {
@@ -4769,9 +4991,9 @@ function readSheetObjects_(ss, name) {
 
         const candidateModels = [
           'gemini-3.5-flash-lite',
-          'gemini-flash-latest',
-          'gemini-2.5-flash-lite',
-          'gemini-2.0-flash'
+          'gemini-3.8-flash',
+          'gemini-4-hydrogen',
+          'gemini-flash-latest'
         ];
         const reqBody = JSON.stringify({
           contents: [{
@@ -4813,7 +5035,10 @@ function readSheetObjects_(ss, name) {
             response.status === 404 ||
             lowerErr.includes('high demand') ||
             lowerErr.includes('overloaded') ||
-            lowerErr.includes('no longer available');
+            lowerErr.includes('no longer available') ||
+            lowerErr.includes('not found') ||
+            lowerErr.includes('deprecated') ||
+            lowerErr.includes('retired');
           if (!shouldRetry) break;
         }
 
@@ -4945,7 +5170,7 @@ function readSheetObjects_(ss, name) {
     });
 
     // --- إصدار البرنامج وزر تحديث النسخة ---
-    const APP_VERSION = '2.5';
+    const APP_VERSION = '3.3';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -4996,7 +5221,7 @@ function readSheetObjects_(ss, name) {
     setActiveTab('collections');
 
     // =========================================================
-    // الإصدار 2.5: نظام المناديب + بناء خطوط السير يدوياً واختيار العملاء
+    // الإصدار 3.0: نظام المناديب + بناء خطوط السير يدوياً واختيار العملاء
     // =========================================================
     const activeRepSelect = document.getElementById('activeRepSelect');
     const activeRepBadge = document.getElementById('activeRepBadge');
@@ -5401,7 +5626,7 @@ function readSheetObjects_(ss, name) {
 
 
     // =========================================================
-    // الإصدار 2.5: تحديث عنوان الرأس بـ "تحصيل + اسم المندوب" + الدفع المقسّم
+    // الإصدار 3.0: تحديث عنوان الرأس بـ "تحصيل + اسم المندوب" + الدفع المقسّم
     // =========================================================
     const appHeaderTitle = document.getElementById('appHeaderTitle');
     const splitPaymentBox = document.getElementById('splitPaymentBox');
@@ -5476,7 +5701,7 @@ function readSheetObjects_(ss, name) {
 
 
     // =========================================================
-    // الإصدار 2.5: قيمة آخر فاتورة + زر السداد الكامل السريع + عرض المندوب للعميل
+    // الإصدار 3.0: قيمة آخر فاتورة + زر السداد الكامل السريع + عرض المندوب للعميل
     // =========================================================
     function getLastInvoiceForClient(client) {
       if (!client) return null;
@@ -5557,7 +5782,7 @@ function readSheetObjects_(ss, name) {
 
 
     // =========================================================
-    // الإصدار 2.5: شعار NEXT + توليد إيصال استلام كصورة PNG أنيقة (مثل إنستا باي)
+    // الإصدار 3.0: شعار NEXT + توليد إيصال استلام كصورة PNG أنيقة (مثل إنستا باي)
     // =========================================================
     const NEXT_LOGO_DATA_URI = 'data:image/png;base64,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';
     const nextLogoImgCache = new Image();
@@ -5766,7 +5991,7 @@ function readSheetObjects_(ss, name) {
 
 
     // =========================================================
-    // الإصدار 2.5: حفظ رقم واتساب العميل تلقائياً عند أول إرسال أو تعديل
+    // الإصدار 3.0: حفظ رقم واتساب العميل تلقائياً عند أول إرسال أو تعديل
     // =========================================================
     function saveReceiptPhoneToClient(showMsg) {
       const cid = window.currentReceiptClientId || '';
@@ -5802,9 +6027,9 @@ function readSheetObjects_(ss, name) {
 
 
     // =========================================================
-    // الإصدار 2.5: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
+    // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'إظهار رقم الإصدار تلقائياً أعلى البرنامج مع رسالة تنبيه فور التحديث على جميع الأجهزة.';
+    const APP_RELEASE_NOTE = 'تحسين الطباعة الحرارية 80mm: خطوط عربية أكبر وأكثر سماكة، وأسود خالص بدون رمادي، وفواصل واضحة ودقة أعلى للورق الحراري.';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -5836,57 +6061,545 @@ function readSheetObjects_(ss, name) {
       }
     } catch {}
 
+
+    // =========================================================
+    // الإصدار 3.0: إظهار رصيد العميل الحالي والمتبقي تلقائياً عند إدخال التحصيل
+    // =========================================================
+    const clientBalanceLiveBox = document.getElementById('clientBalanceLiveBox');
+    const clientCurrentBalanceVal = document.getElementById('clientCurrentBalanceVal');
+    const clientCurrentBalanceDate = document.getElementById('clientCurrentBalanceDate');
+    const clientRemainingBalanceVal = document.getElementById('clientRemainingBalanceVal');
+    const clientRemainingHint = document.getElementById('clientRemainingHint');
+
+    function getEnteredCollectionAmount() {
+      const checked = document.querySelector('input[name="paymentMethod"]:checked');
+      if (checked && checked.value === 'split') {
+        const cAmt = parseFloat(splitCashInput && splitCashInput.value) || 0;
+        const tAmt = parseFloat(splitTransferInput && splitTransferInput.value) || 0;
+        return Number((cAmt + tAmt).toFixed(2));
+      }
+      return parseFloat(amountInput && amountInput.value) || 0;
+    }
+
+    function updateClientBalanceLiveBox() {
+      if (!clientBalanceLiveBox) return;
+      const cid = quickClientSelect ? quickClientSelect.value : '';
+      const clientObj = cid ? clients.find((c) => c.id === cid) : null;
+      if (!clientObj) {
+        clientBalanceLiveBox.classList.add('hidden');
+        return;
+      }
+      const curBal = Number(clientObj.balance) || 0;
+      const payAmt = getEnteredCollectionAmount();
+      const remBal = Number((curBal - payAmt).toFixed(2));
+
+      clientCurrentBalanceVal.textContent = formatCurrency(curBal);
+      clientCurrentBalanceDate.textContent = clientObj.lastDate ? `آخر تحديث: ${clientObj.lastDate}` : '';
+      clientRemainingBalanceVal.textContent = formatCurrency(remBal);
+      if (remBal < 0) {
+        clientRemainingBalanceVal.className = 'text-sm sm:text-base font-extrabold text-amber-700 mt-0.5';
+        clientRemainingHint.textContent = 'رصيد دائن للعميل';
+      } else if (payAmt > 0 && Math.abs(remBal) < 0.01) {
+        clientRemainingBalanceVal.className = 'text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5';
+        clientRemainingHint.textContent = 'سداد بالكامل ✓';
+      } else {
+        clientRemainingBalanceVal.className = 'text-sm sm:text-base font-extrabold text-emerald-800 mt-0.5';
+        clientRemainingHint.textContent = payAmt > 0 ? `بعد خصم ${formatCurrency(payAmt)}` : 'أدخل مبلغ التحصيل';
+      }
+      clientBalanceLiveBox.classList.remove('hidden');
+    }
+
+    if (amountInput) amountInput.addEventListener('input', updateClientBalanceLiveBox);
+    if (splitCashInput) splitCashInput.addEventListener('input', updateClientBalanceLiveBox);
+    if (splitTransferInput) splitTransferInput.addEventListener('input', updateClientBalanceLiveBox);
+    document.querySelectorAll('input[name="paymentMethod"]').forEach((r) => {
+      r.addEventListener('change', () => setTimeout(updateClientBalanceLiveBox, 20));
+    });
+    if (payFullLastInvoiceBtn) {
+      payFullLastInvoiceBtn.addEventListener('click', () => setTimeout(updateClientBalanceLiveBox, 20));
+    }
+    if (quickClientSelect) {
+      quickClientSelect.addEventListener('change', updateClientBalanceLiveBox);
+    }
+    if (collectionClientSuggestions) {
+      collectionClientSuggestions.addEventListener('click', () => setTimeout(updateClientBalanceLiveBox, 50));
+    }
+    if (collectionForm) {
+      collectionForm.addEventListener('submit', () => setTimeout(updateClientBalanceLiveBox, 80));
+    }
+
+
+    const jumpToGeminiVaultBtn = document.getElementById('jumpToGeminiVaultBtn');
+    if (jumpToGeminiVaultBtn) {
+      jumpToGeminiVaultBtn.addEventListener('click', () => {
+        const sBtn = document.querySelector('.tab-btn[data-tab="settings"]');
+        if (sBtn) sBtn.click();
+        setTimeout(() => {
+          const vCard = document.getElementById('geminiVaultCard');
+          if (vCard) vCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      });
+    }
+
+
+    // =========================================================
+    // الإصدار 3.0: مطابقة النقدي الفعلي (عجز/زيادة) + طباعة حرارية 80mm PDF
+    // =========================================================
+    const ACTUAL_CASH_MAP_KEY = 'daily_actual_cash_v1';
+    const actualCashInput = document.getElementById('actualCashInput');
+    const expectedCashCompareVal = document.getElementById('expectedCashCompareVal');
+    const cashDiffVal = document.getElementById('cashDiffVal');
+    const cashDiffBadge = document.getElementById('cashDiffBadge');
+    const reconcileDeductExpensesChk = document.getElementById('reconcileDeductExpensesChk');
+    const thermalPrintBtn = document.getElementById('thermalPrintBtn');
+
+    function getReconcileStorageKey() {
+      return `${selectedDate}__${activeRepId || '__all__'}`;
+    }
+
+    function loadActualCashMap() {
+      try { return JSON.parse(localStorage.getItem(ACTUAL_CASH_MAP_KEY) || '{}') || {}; } catch { return {}; }
+    }
+
+    function saveActualCashForActive(val) {
+      try {
+        const map = loadActualCashMap();
+        if (val === '' || val === null) delete map[getReconcileStorageKey()];
+        else map[getReconcileStorageKey()] = String(val);
+        localStorage.setItem(ACTUAL_CASH_MAP_KEY, JSON.stringify(map));
+      } catch {}
+    }
+
+    function getDayTotalsForActiveRep() {
+      const dCols = collections.filter((it) => it.date === selectedDate && matchesActiveRep(it));
+      const dExps = expenses.filter((it) => it.date === selectedDate && matchesActiveRep(it));
+      let cash = 0, insta = 0, vf = 0;
+      dCols.forEach((x) => {
+        if (x.method === 'split') {
+          cash += Number(x.cashAmount) || 0;
+          if (x.transferMethod === 'vodafone') vf += Number(x.transferAmount) || 0;
+          else insta += Number(x.transferAmount) || 0;
+        } else if (x.method === 'instapay') insta += Number(x.amount) || 0;
+        else if (x.method === 'vodafone') vf += Number(x.amount) || 0;
+        else cash += Number(x.amount) || 0;
+      });
+      const genExp = dExps.filter((x) => x.category !== 'supplier').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const supExp = dExps.filter((x) => x.category === 'supplier').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const totalExp = genExp + supExp;
+      const totalCol = cash + insta + vf;
+      return { dCols, dExps, cash, insta, vf, genExp, supExp, totalExp, totalCol, net: totalCol - totalExp };
+    }
+
+    function refreshCashReconcileUI() {
+      if (!actualCashInput || !expectedCashCompareVal || !cashDiffVal || !cashDiffBadge) return;
+      const t = getDayTotalsForActiveRep();
+      const deduct = Boolean(reconcileDeductExpensesChk && reconcileDeductExpensesChk.checked);
+      const expected = Number((deduct ? (t.cash - t.totalExp) : t.cash).toFixed(2));
+      expectedCashCompareVal.textContent = formatCurrency(expected);
+
+      const raw = actualCashInput.value.trim();
+      if (raw === '' || isNaN(parseFloat(raw))) {
+        cashDiffVal.textContent = '—';
+        cashDiffVal.className = 'text-sm font-extrabold text-slate-500 mt-0.5';
+        cashDiffBadge.classList.add('hidden');
+        return;
+      }
+      const actual = parseFloat(raw);
+      const diff = Number((actual - expected).toFixed(2));
+      cashDiffBadge.classList.remove('hidden');
+
+      if (Math.abs(diff) < 0.01) {
+        cashDiffVal.textContent = formatCurrency(0);
+        cashDiffVal.className = 'text-sm font-extrabold text-emerald-700 mt-0.5';
+        cashDiffBadge.textContent = '✓ مطابق تماماً';
+        cashDiffBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else if (diff < 0) {
+        cashDiffVal.textContent = '-' + formatCurrency(Math.abs(diff));
+        cashDiffVal.className = 'text-sm font-extrabold text-rose-700 mt-0.5';
+        cashDiffBadge.textContent = `⚠ عجز: ${formatCurrency(Math.abs(diff))}`;
+        cashDiffBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+      } else {
+        cashDiffVal.textContent = '+' + formatCurrency(diff);
+        cashDiffVal.className = 'text-sm font-extrabold text-blue-700 mt-0.5';
+        cashDiffBadge.textContent = `▲ زيادة: ${formatCurrency(diff)}`;
+        cashDiffBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200';
+      }
+    }
+
+    function syncActualCashInputFromStorage() {
+      if (!actualCashInput) return;
+      const map = loadActualCashMap();
+      actualCashInput.value = map[getReconcileStorageKey()] || '';
+      refreshCashReconcileUI();
+    }
+
+    if (actualCashInput) {
+      actualCashInput.addEventListener('input', () => {
+        saveActualCashForActive(actualCashInput.value.trim());
+        refreshCashReconcileUI();
+      });
+    }
+    if (reconcileDeductExpensesChk) {
+      reconcileDeductExpensesChk.addEventListener('change', refreshCashReconcileUI);
+    }
+
+    function thermalRow(label, value, bold) {
+      return `<div style="display:flex;justify-content:space-between;gap:6px;color:#000000;padding:${bold ? '3px 0 2px' : '1.5px 0'};${bold ? 'font-weight:900;font-size:15px;border-top:1.5px solid #000000;margin-top:2px;' : 'font-weight:700;font-size:13px;'}"><span>${label}</span><span>${value}</span></div>`;
+    }
+
+    if (thermalPrintBtn) {
+      thermalPrintBtn.addEventListener('click', async () => {
+        const t = getDayTotalsForActiveRep();
+        const activeObj = getActiveRepObj();
+        const repLabel = activeObj ? activeObj.name : (reps.length > 0 ? 'الكل (وضع المدير)' : '');
+        document.getElementById('thermalMetaDate').textContent = `التاريخ: ${selectedDate}`;
+        document.getElementById('thermalMetaRep').textContent = repLabel ? `المندوب: ${repLabel}` : '';
+
+        document.getElementById('thermalSummaryRows').innerHTML =
+          thermalRow('تحصيل نقدي:', formatCurrency(t.cash), false) +
+          thermalRow('إنستا باي:', formatCurrency(t.insta), false) +
+          thermalRow('فودافون كاش:', formatCurrency(t.vf), false) +
+          thermalRow('إجمالي التحصيلات:', formatCurrency(t.totalCol), true) +
+          thermalRow('مصروفات عامة:', formatCurrency(t.genExp), false) +
+          thermalRow('موردين:', formatCurrency(t.supExp), false) +
+          thermalRow('إجمالي المصروفات:', formatCurrency(t.totalExp), true) +
+          thermalRow('صافي اليومية:', formatCurrency(t.net), true);
+
+        const recBox = document.getElementById('thermalReconcileRows');
+        const rawActual = actualCashInput ? actualCashInput.value.trim() : '';
+        if (rawActual !== '' && !isNaN(parseFloat(rawActual))) {
+          const deduct = Boolean(reconcileDeductExpensesChk && reconcileDeductExpensesChk.checked);
+          const expected = Number((deduct ? (t.cash - t.totalExp) : t.cash).toFixed(2));
+          const actual = parseFloat(rawActual);
+          const diff = Number((actual - expected).toFixed(2));
+          const diffLabel = Math.abs(diff) < 0.01 ? 'مطابق ✓' : (diff < 0 ? `عجز ${formatCurrency(Math.abs(diff))}` : `زيادة ${formatCurrency(diff)}`);
+          recBox.style.display = 'block';
+          recBox.innerHTML =
+            thermalRow('النقدي المتوقع:', formatCurrency(expected), false) +
+            thermalRow('النقدي الفعلي:', formatCurrency(actual), false) +
+            thermalRow('مطابقة العهدة:', diffLabel, true);
+        } else {
+          recBox.style.display = 'none';
+          recBox.innerHTML = '';
+        }
+
+        const listEl = document.getElementById('thermalItemsList');
+        if (t.dCols.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center;font-size:10px;">لا توجد تحصيلات</div>';
+        } else {
+          listEl.innerHTML = t.dCols.map((it) => {
+            const m = it.method === 'split'
+              ? `نقدي+تحويل`
+              : (it.method === 'instapay' ? 'إنستا' : (it.method === 'vodafone' ? 'فودافون' : 'نقدي'));
+            const name = (it.note || 'عميل نقدي').slice(0, 22);
+            return thermalRow(`${name} (${m})`, formatCurrency(it.amount), false);
+          }).join('');
+        }
+
+        const el = document.getElementById('thermalPrintContent');
+        if (typeof html2pdf !== 'undefined') {
+          try {
+            const pxH = Math.max(320, el.scrollHeight + 28);
+            const mmH = Math.ceil((pxH * 80) / 272);
+            await html2pdf().set({
+              margin: [3, 3, 3, 3],
+              filename: `تقرير-حراري-${selectedDate}.pdf`,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+              jsPDF: { unit: 'mm', format: [80, mmH], orientation: 'portrait' }
+            }).from(el).save();
+            return;
+          } catch (e) {}
+        }
+        window.print();
+      });
+    }
+
+    const _origRenderFn28 = render;
+    render = function() {
+      _origRenderFn28();
+      refreshCashReconcileUI();
+    };
+    if (datePicker) datePicker.addEventListener('change', syncActualCashInputFromStorage);
+    if (activeRepSelect) activeRepSelect.addEventListener('change', syncActualCashInputFromStorage);
+    syncActualCashInputFromStorage();
+
+
+    // =========================================================
+    // الإصدار 3.0: طباعة حرارية 80mm مخصصة لـ «كشف التحصيلات»
+    // =========================================================
+    const thermalCollectionsPrintBtn = document.getElementById('thermalCollectionsPrintBtn');
+    if (thermalCollectionsPrintBtn) {
+      thermalCollectionsPrintBtn.addEventListener('click', async () => {
+        const dCols = collections.filter((it) => {
+          if (it.date !== selectedDate || !matchesActiveRep(it)) return false;
+          if (collectionFilter !== 'all') {
+            if (it.method === 'split') {
+              return collectionFilter === 'cash' || collectionFilter === it.transferMethod;
+            }
+            return it.method === collectionFilter;
+          }
+          return true;
+        });
+
+        let cash = 0, insta = 0, vf = 0;
+        dCols.forEach((x) => {
+          if (x.method === 'split') {
+            cash += Number(x.cashAmount) || 0;
+            if (x.transferMethod === 'vodafone') vf += Number(x.transferAmount) || 0;
+            else insta += Number(x.transferAmount) || 0;
+          } else if (x.method === 'instapay') insta += Number(x.amount) || 0;
+          else if (x.method === 'vodafone') vf += Number(x.amount) || 0;
+          else cash += Number(x.amount) || 0;
+        });
+        const totalAll = cash + insta + vf;
+
+        const filterLabels = { all: 'الكل', cash: 'نقدي فقط', instapay: 'إنستا باي فقط', vodafone: 'فودافون كاش فقط' };
+        const activeObj = getActiveRepObj();
+        const repLabel = activeObj ? activeObj.name : (reps.length > 0 ? 'الكل (وضع المدير)' : '');
+
+        document.getElementById('thermalMetaDate').textContent = `كشف التحصيلات — ${selectedDate}`;
+        document.getElementById('thermalMetaRep').textContent =
+          [repLabel ? `المندوب: ${repLabel}` : '', `التصفية: ${filterLabels[collectionFilter] || 'الكل'}`].filter(Boolean).join(' | ');
+
+        document.getElementById('thermalSummaryRows').innerHTML =
+          thermalRow('عدد العمليات:', String(dCols.length), false) +
+          thermalRow('إجمالي النقدي:', formatCurrency(cash), false) +
+          thermalRow('إنستا باي:', formatCurrency(insta), false) +
+          thermalRow('فودافون كاش:', formatCurrency(vf), false) +
+          thermalRow('الإجمالي الكلي:', formatCurrency(totalAll), true);
+
+        const recBox = document.getElementById('thermalReconcileRows');
+        if (recBox) { recBox.style.display = 'none'; recBox.innerHTML = ''; }
+
+        const listEl = document.getElementById('thermalItemsList');
+        if (dCols.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center;font-size:13px;font-weight:800;color:#000000;padding:8px 0;">لا توجد تحصيلات مسجلة</div>';
+        } else {
+          listEl.innerHTML = dCols.map((it, idx) => {
+            const name = (it.note || 'عميل نقدي');
+            let methodText = 'نقدي';
+            if (it.method === 'split') {
+              const tLabel = it.transferMethod === 'vodafone' ? 'فودافون' : 'إنستا';
+              methodText = `${formatCurrency(it.cashAmount)} كاش + ${formatCurrency(it.transferAmount)} ${tLabel}`;
+            } else if (it.method === 'instapay') {
+              methodText = 'إنستا باي';
+            } else if (it.method === 'vodafone') {
+              methodText = 'فودافون كاش';
+            }
+            return `<div style="border-bottom:1px dotted #999;padding:3px 0;">
+              <div style="display:flex;justify-content:space-between;gap:4px;font-weight:800;font-size:11px;">
+                <span>${idx + 1}. ${name}</span>
+                <span>${formatCurrency(it.amount)}</span>
+              </div>
+              <div style="font-size:9px;color:#333;">${methodText} • ${formatTime(it.createdAt)}</div>
+            </div>`;
+          }).join('');
+        }
+
+        const el = document.getElementById('thermalPrintContent');
+        if (typeof html2pdf !== 'undefined') {
+          try {
+            const pxH = Math.max(320, el.scrollHeight + 28);
+            const mmH = Math.ceil((pxH * 80) / 272);
+            await html2pdf().set({
+              margin: [3, 3, 3, 3],
+              filename: `كشف-التحصيلات-حراري-${selectedDate}.pdf`,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+              jsPDF: { unit: 'mm', format: [80, mmH], orientation: 'portrait' }
+            }).from(el).save();
+            return;
+          } catch (e) {}
+        }
+        window.print();
+      });
+    }
+
+
+    // =========================================================
+    // الإصدار 3.0: توليد PDF حراري 80mm متوافق 100% مع الآيفون + زر داخل نافذة PDF
+    // =========================================================
+    async function generateAndDeliverThermalPdf(kind, statusEl) {
+      const isCollectionsOnly = (kind === 'collections');
+      const dCols = collections.filter((it) => {
+        if (it.date !== selectedDate || !matchesActiveRep(it)) return false;
+        if (isCollectionsOnly && collectionFilter !== 'all') {
+          if (it.method === 'split') {
+            return collectionFilter === 'cash' || collectionFilter === it.transferMethod;
+          }
+          return it.method === collectionFilter;
+        }
+        return true;
+      });
+      const dExps = expenses.filter((it) => it.date === selectedDate && matchesActiveRep(it));
+
+      let cash = 0, insta = 0, vf = 0;
+      dCols.forEach((x) => {
+        if (x.method === 'split') {
+          cash += Number(x.cashAmount) || 0;
+          if (x.transferMethod === 'vodafone') vf += Number(x.transferAmount) || 0;
+          else insta += Number(x.transferAmount) || 0;
+        } else if (x.method === 'instapay') insta += Number(x.amount) || 0;
+        else if (x.method === 'vodafone') vf += Number(x.amount) || 0;
+        else cash += Number(x.amount) || 0;
+      });
+      const genExp = dExps.filter((x) => x.category !== 'supplier').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const supExp = dExps.filter((x) => x.category === 'supplier').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const totalExp = genExp + supExp;
+      const totalCol = cash + insta + vf;
+
+      const activeObj = getActiveRepObj();
+      const repLabel = activeObj ? activeObj.name : (reps.length > 0 ? 'الكل (وضع المدير)' : '');
+      const filterLabels = { all: 'الكل', cash: 'نقدي فقط', instapay: 'إنستا باي فقط', vodafone: 'فودافون كاش فقط' };
+
+      document.getElementById('thermalMetaDate').textContent = (isCollectionsOnly ? 'كشف التحصيلات' : 'تقرير تحصيل يومي') + ` — ${selectedDate}`;
+      document.getElementById('thermalMetaRep').textContent = [
+        repLabel ? `المندوب: ${repLabel}` : '',
+        isCollectionsOnly ? `التصفية: ${filterLabels[collectionFilter] || 'الكل'}` : ''
+      ].filter(Boolean).join(' | ');
+
+      if (isCollectionsOnly) {
+        document.getElementById('thermalSummaryRows').innerHTML =
+          thermalRow('عدد العمليات:', String(dCols.length), false) +
+          thermalRow('إجمالي النقدي:', formatCurrency(cash), false) +
+          thermalRow('إنستا باي:', formatCurrency(insta), false) +
+          thermalRow('فودافون كاش:', formatCurrency(vf), false) +
+          thermalRow('الإجمالي الكلي:', formatCurrency(totalCol), true);
+      } else {
+        document.getElementById('thermalSummaryRows').innerHTML =
+          thermalRow('تحصيل نقدي:', formatCurrency(cash), false) +
+          thermalRow('إنستا باي:', formatCurrency(insta), false) +
+          thermalRow('فودافون كاش:', formatCurrency(vf), false) +
+          thermalRow('إجمالي التحصيلات:', formatCurrency(totalCol), true) +
+          thermalRow('مصروفات عامة:', formatCurrency(genExp), false) +
+          thermalRow('موردين:', formatCurrency(supExp), false) +
+          thermalRow('إجمالي المصروفات:', formatCurrency(totalExp), true) +
+          thermalRow('صافي اليومية:', formatCurrency(totalCol - totalExp), true);
+      }
+
+      const recBox = document.getElementById('thermalReconcileRows');
+      const rawActual = actualCashInput ? actualCashInput.value.trim() : '';
+      if (!isCollectionsOnly && rawActual !== '' && !isNaN(parseFloat(rawActual))) {
+        const deduct = Boolean(reconcileDeductExpensesChk && reconcileDeductExpensesChk.checked);
+        const expected = Number((deduct ? (cash - totalExp) : cash).toFixed(2));
+        const actual = parseFloat(rawActual);
+        const diff = Number((actual - expected).toFixed(2));
+        const diffLabel = Math.abs(diff) < 0.01 ? 'مطابق ✓' : (diff < 0 ? `عجز ${formatCurrency(Math.abs(diff))}` : `زيادة ${formatCurrency(diff)}`);
+        recBox.style.display = 'block';
+        recBox.innerHTML =
+          thermalRow('النقدي المتوقع:', formatCurrency(expected), false) +
+          thermalRow('النقدي الفعلي:', formatCurrency(actual), false) +
+          thermalRow('مطابقة العهدة:', diffLabel, true);
+      } else {
+        recBox.style.display = 'none';
+        recBox.innerHTML = '';
+      }
+
+      const listEl = document.getElementById('thermalItemsList');
+      if (dCols.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;font-size:13px;font-weight:800;color:#000000;padding:8px 0;">لا توجد تحصيلات مسجلة</div>';
+      } else {
+        listEl.innerHTML = dCols.map((it, idx) => {
+          const name = (it.note || 'عميل نقدي');
+          let methodText = 'نقدي';
+          if (it.method === 'split') {
+            const tLabel = it.transferMethod === 'vodafone' ? 'فودافون' : 'إنستا';
+            methodText = `${formatCurrency(it.cashAmount)} كاش + ${formatCurrency(it.transferAmount)} ${tLabel}`;
+          } else if (it.method === 'instapay') methodText = 'إنستا باي';
+          else if (it.method === 'vodafone') methodText = 'فودافون كاش';
+          return `<div style="border-bottom:1.5px solid #000000;padding:5px 0;color:#000000;">
+            <div style="display:flex;justify-content:space-between;gap:6px;font-weight:900;font-size:13.5px;color:#000000;">
+              <span>${idx + 1}. ${name}</span>
+              <span style="white-space:nowrap;">${formatCurrency(it.amount)}</span>
+            </div>
+            <div style="font-size:11.5px;font-weight:700;color:#000000;margin-top:1px;">${methodText} • ${formatTime(it.createdAt)}</div>
+          </div>`;
+        }).join('');
+      }
+
+      if (statusEl) {
+        statusEl.textContent = 'جاري تجهيز ملف PDF الحراري 80mm...';
+      }
+
+      const wrapper = document.getElementById('thermalPrintWrapper');
+      const el = document.getElementById('thermalPrintContent');
+      const prevStyle = wrapper.getAttribute('style') || '';
+
+      // Briefly bring wrapper into viewport at z-index behind modal so iOS Safari/Chrome html2canvas renders accurately
+      wrapper.setAttribute('style', 'position:fixed; left:0; top:0; width:280px; background:#ffffff; color:#000000; padding:10px 8px; z-index:40; font-family:Cairo, Tahoma, Arial, sans-serif; -webkit-font-smoothing:none;');
+      await new Promise((r) => setTimeout(r, 120));
+
+      const fileName = `${isCollectionsOnly ? 'كشف-التحصيلات-حراري' : 'تقرير-حراري'}-${selectedDate}.pdf`;
+
+      try {
+        if (typeof html2pdf !== 'undefined') {
+          const pxH = Math.max(300, el.scrollHeight + 36);
+          const mmH = Math.ceil((pxH * 80) / 280);
+          const pdfBlob = await html2pdf().set({
+            margin: [2, 2, 2, 2],
+            filename: fileName,
+            image: { type: 'png', quality: 1 },
+            html2canvas: { scale: 3, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
+            jsPDF: { unit: 'mm', format: [80, mmH], orientation: 'portrait' }
+          }).from(el).outputPdf('blob');
+
+          wrapper.setAttribute('style', prevStyle);
+
+          const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            try {
+              await navigator.share({ files: [pdfFile], title: fileName });
+              if (statusEl) statusEl.textContent = '✓ تم تجهيز ومشاركة ملف PDF الحراري بنجاح!';
+              return;
+            } catch (se) {
+              if (se && se.name === 'AbortError') {
+                if (statusEl) statusEl.textContent = 'تم تجهيز ملف PDF الحراري.';
+                return;
+              }
+            }
+          }
+
+          const url = URL.createObjectURL(pdfBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          if (statusEl) statusEl.textContent = '✓ تم تحميل ملف PDF الحراري (80mm) على جهازك!';
+          return;
+        }
+      } catch (err) {
+        wrapper.setAttribute('style', prevStyle);
+        if (statusEl) statusEl.textContent = 'تعذر إنشاء PDF تلقائياً — يمكنك استخدام الطباعة المباشرة.';
+      }
+      wrapper.setAttribute('style', prevStyle);
+      window.print();
+    }
+
+    const modalThermalPdfBtn = document.getElementById('modalThermalPdfBtn');
+    if (modalThermalPdfBtn) {
+      modalThermalPdfBtn.addEventListener('click', () => {
+        generateAndDeliverThermalPdf('collections', document.getElementById('pdfStatusText'));
+      });
+    }
+    if (thermalCollectionsPrintBtn) {
+      thermalCollectionsPrintBtn.addEventListener('click', (e) => {
+        e.stopImmediatePropagation();
+        generateAndDeliverThermalPdf('collections', null);
+      }, true);
+    }
+    if (thermalPrintBtn) {
+      thermalPrintBtn.addEventListener('click', (e) => {
+        e.stopImmediatePropagation();
+        generateAndDeliverThermalPdf('summary', null);
+      }, true);
+    }
+
     render();
   </script>
-  <!-- نافذة اختيار العملاء (لخط السير أو للمندوب) -->
-  <div id="clientAssignModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-3">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]">
-      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
-        <div>
-          <h3 id="clientAssignModalTitle" class="text-sm sm:text-base font-extrabold text-slate-800">اختيار العملاء</h3>
-          <p id="clientAssignModalSub" class="text-xs text-slate-500 mt-0.5"></p>
-        </div>
-        <button id="closeClientAssignModalBtn" type="button" class="text-slate-500 hover:text-slate-800 font-extrabold text-lg px-2 cursor-pointer">×</button>
-      </div>
-      <div class="p-4 border-b border-slate-100 space-y-2">
-        <input
-          id="clientAssignSearchInput"
-          type="text"
-          placeholder="ابحث بالاسم أو الكود..."
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-        />
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex gap-2">
-            <button id="clientAssignSelectVisibleBtn" type="button" class="text-emerald-700 font-bold hover:underline cursor-pointer">تحديد الكل الظاهر</button>
-            <span class="text-slate-300">|</span>
-            <button id="clientAssignClearVisibleBtn" type="button" class="text-rose-600 font-bold hover:underline cursor-pointer">إلغاء تحديد الظاهر</button>
-          </div>
-          <span id="clientAssignSelectedCount" class="font-bold text-slate-700">0 محدد</span>
-        </div>
-      </div>
-      <div id="clientAssignList" class="flex-1 overflow-y-auto p-3 space-y-1.5"></div>
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-        <button id="cancelClientAssignBtn" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl cursor-pointer">إلغاء</button>
-        <button id="saveClientAssignBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-xl cursor-pointer">حفظ الاختيارات</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- إشعار تلقائي برقم الإصدار الجديد عند التحديث -->
-  <div id="versionUpdatedBanner" class="hidden fixed top-3 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-50 bg-emerald-900 text-white rounded-2xl shadow-2xl border border-emerald-400/40 p-4 space-y-2 no-print" role="status">
-    <div class="flex items-start justify-between gap-2">
-      <div class="space-y-0.5">
-        <div id="versionUpdatedTitle" class="text-sm font-extrabold text-white">🎉 تم تحديث البرنامج</div>
-        <div id="versionUpdatedNote" class="text-xs text-emerald-100 leading-relaxed"></div>
-      </div>
-      <button id="dismissVersionBannerBtn" type="button" class="text-emerald-200 hover:text-white font-extrabold text-lg leading-none px-1 cursor-pointer">×</button>
-    </div>
-    <div class="flex justify-end">
-      <button id="okVersionBannerBtn" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition-colors cursor-pointer">
-        حسناً
-      </button>
-    </div>
-  </div>
 
 </body>
 </html>
