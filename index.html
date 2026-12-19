@@ -54,7 +54,8 @@
             <h1 id="appHeaderTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">تحصيل</h1>
             <div class="flex items-center gap-2 flex-wrap mt-0.5">
               <p id="activeDateLabel" class="text-emerald-100/90 text-xs sm:text-sm font-medium">يومية اليوم</p>
-              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v3.3</span>
+              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v3.7</span>
+              <span id="headerDevicePill" class="hidden text-[10px] font-bold bg-sky-500/25 border border-sky-200/40 text-white px-2 py-0.5 rounded-full"></span>
             </div>
           </div>
         </div>
@@ -73,6 +74,14 @@
             class="bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer"
           >
             اليوم
+          </button>
+          <button
+            id="headerSyncBtn"
+            type="button"
+            title="مزامنة وتحديث التحصيلات من جوجل شيت"
+            class="bg-sky-500/90 hover:bg-sky-400 border border-sky-300/40 text-white text-xs font-extrabold px-3 py-2.5 rounded-xl transition-colors cursor-pointer shadow-sm"
+          >
+            مزامنة ↻
           </button>
           <button
             id="headerPrintBtn"
@@ -247,11 +256,12 @@
 
           <!-- شريط رصيد العميل الحالي والمتبقي لحظياً عند إدخال التحصيل -->
           <div id="clientBalanceLiveBox" class="hidden grid grid-cols-2 gap-2">
-            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-center">
+            <button id="clientCurrentBalanceCard" type="button" title="اضغط لسداد كامل المديونية" class="bg-slate-50 hover:bg-emerald-50 active:scale-[0.99] border border-slate-200 hover:border-emerald-400 rounded-xl px-3 py-2 text-center transition-all cursor-pointer w-full">
               <div class="text-[11px] font-bold text-slate-500">رصيد العميل الحالي</div>
               <div id="clientCurrentBalanceVal" class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">0 ج.م</div>
               <div id="clientCurrentBalanceDate" class="text-[10px] text-slate-400"></div>
-            </div>
+              <div class="text-[10px] font-bold text-emerald-700 mt-0.5">اضغط لسداد كامل المديونية</div>
+            </button>
             <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center">
               <div class="text-[11px] font-bold text-emerald-700">المتبقي بعد التحصيل</div>
               <div id="clientRemainingBalanceVal" class="text-sm sm:text-base font-extrabold text-emerald-800 mt-0.5">0 ج.م</div>
@@ -1068,6 +1078,34 @@
         <div id="repsListContainer" class="space-y-2"></div>
       </section>
 
+      <!-- اسم هذا الجهاز / النسخة لتتبع الحركات -->
+      <section id="deviceNameCard" class="bg-white rounded-2xl p-5 shadow-sm border border-indigo-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-indigo-900">اسم هذا الجهاز / النسخة</h2>
+            <p class="text-xs text-slate-500 mt-0.5">أعطِ كل موبايل أو كمبيوتر اسماً واضحاً ليظهر تلقائياً مع كل حركة (تحصيل، مصروف، خط سير، أو رفع حسابات) وفي سجل الحركات بجوجل شيت.</p>
+          </div>
+          <span id="deviceNameStatusBadge" class="text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1 rounded-full">غير مسمّى</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input
+            id="deviceNameInput"
+            type="text"
+            maxlength="40"
+            placeholder="مثال: آيفون إسلام / كمبيوتر المكتب / موبايل مندوب 1"
+            class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button
+            id="saveDeviceNameBtn"
+            type="button"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer shrink-0"
+          >
+            حفظ اسم الجهاز
+          </button>
+        </div>
+        <p id="deviceNameSaveMsg" class="hidden text-xs font-bold text-emerald-700"></p>
+      </section>
+
       <!-- خزنة مفتاح Gemini API المستقلة (منفصلة عن المزامنة والنسخ الاحتياطي) -->
       <section id="geminiVaultCard" class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1823,7 +1861,25 @@
   </div>
 
 
-  <script>
+    <!-- نافذة تأكيد سداد كامل المديونية -->
+  <div id="payFullDebtModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4 no-print" dir="rtl">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-emerald-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between gap-2">
+        <h3 class="text-base font-extrabold text-emerald-900">سداد كامل المديونية</h3>
+        <button id="closePayFullDebtModalBtn" type="button" class="text-slate-500 hover:text-slate-800 font-extrabold text-lg px-1 cursor-pointer">×</button>
+      </div>
+      <div class="p-5 space-y-2 text-center">
+        <div id="payFullDebtAmountBadge" class="inline-block bg-emerald-100 text-emerald-900 border border-emerald-300 text-xl font-extrabold px-4 py-1.5 rounded-xl">0 ج.م</div>
+        <p id="payFullDebtMsg" class="text-sm font-bold text-slate-700 leading-relaxed"></p>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-center gap-2">
+        <button id="confirmPayFullDebtBtn" type="button" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">نعم، نقل المبلغ</button>
+        <button id="cancelPayFullDebtBtn" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+<script>
     const COLLECTIONS_KEY = 'daily_cash_collections_v1';
     const EXPENSES_KEY = 'daily_expenses_v1';
     const CLIENTS_KEY = 'daily_clients_v1';
@@ -3085,9 +3141,11 @@
           route: selectedClientObj ? selectedClientObj.route : '',
           repId: baseRepId,
           repName: baseRepName,
+          deviceName: (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : ''),
           createdAt: nowIso
         };
         collections.unshift(unifiedSplitEntry);
+        var _lastAutoPushEntry = unifiedSplitEntry;
       } else {
         const amount = parseFloat(amountInput.value);
         if (isNaN(amount) || amount <= 0) {
@@ -3108,9 +3166,11 @@
           route: selectedClientObj ? selectedClientObj.route : '',
           repId: baseRepId,
           repName: baseRepName,
+          deviceName: (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : ''),
           createdAt: nowIso
         };
         collections.unshift(newEntry);
+        var _lastAutoPushEntry = newEntry;
         totalDeduct = amount;
       }
 
@@ -3122,6 +3182,12 @@
       }
 
       saveArray(COLLECTIONS_KEY, collections);
+      if (typeof autoPushCollectionToSheet === 'function' && typeof _lastAutoPushEntry !== 'undefined' && _lastAutoPushEntry) {
+        const updatedClientBal = selectedClientObj
+          ? (clients.find((c) => c.id === selectedClientObj.id) || {}).balance
+          : undefined;
+        autoPushCollectionToSheet(_lastAutoPushEntry, selectedClientObj, updatedClientBal);
+      }
       render();
 
       amountInput.value = '';
@@ -3155,11 +3221,16 @@
         amount: amount,
         note: expenseNoteInput.value.trim(),
         notes: expenseNotesInput.value.trim(),
+        repName: (getActiveRepObj() ? getActiveRepObj().name : ''),
+        deviceName: (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : ''),
         createdAt: new Date().toISOString()
       };
 
       expenses.unshift(newExpense);
       saveArray(EXPENSES_KEY, expenses);
+      if (typeof autoPushExpenseToSheet === 'function') {
+        autoPushExpenseToSheet(newExpense);
+      }
       render();
 
       expenseAmountInput.value = '';
@@ -3656,6 +3727,7 @@
         }
       });
       saveArray(TRIPS_KEY, trips);
+      if (typeof autoPushTrips === 'function') autoPushTrips('تحديث تجهيز الرحلات');
       renderTripUI();
       flashTripNotice(added > 0 ? `تم تحميل ${added} عملاء في الرحلة` : 'جميع عملاء هذا الخط مضافون بالفعل');
     });
@@ -4315,64 +4387,249 @@
     const gsheetCopyStatus = document.getElementById('gsheetCopyStatus');
 
     const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
+  var lock = LockService.getScriptLock();
   try {
-    var payload = JSON.parse(e.postData.contents);
+    lock.waitLock(20000);
+    var payload = JSON.parse(e.postData.contents || '{}');
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var action = payload.action || 'full_merge';
+    var deviceName = String(payload.deviceName || (payload.entry && payload.entry.deviceName) || '').trim();
+    var actorRep = String(payload.repName || (payload.entry && payload.entry.repName) || '').trim();
 
-    if (Array.isArray(payload.clients)) {
-      writeSheet_(ss, 'العملاء',
-        ['كود العميل', 'اسم العميل', 'المحافظة', 'الهاتف', 'المديونية الحالية', 'ملاحظات'],
-        payload.clients.map(function(c) {
-          return ["'" + (c.code || ''), c.name || '', c.governorate || '', c.phone || '', Number(c.balance) || 0, c.notes || ''];
-        })
-      );
+    if (action === 'append_collection' && payload.entry) {
+      var col = payload.entry;
+      appendCollectionSafe_(ss, col);
+      if (col.clientName || col.clientCode || col.clientId) {
+        updateClientBalanceSafe_(ss, col);
+      }
+      appendAuditLog_(ss, deviceName, actorRep || col.repName || '', 'تحصيل', (col.note || 'عميل نقدي') + ' (' + (col.methodLabel || '') + ')', Number(col.amount) || 0, col.id || '');
+      return jsonOut_({ ok: true, action: action });
     }
 
-    if (Array.isArray(payload.collections)) {
-      writeSheet_(ss, 'التحصيلات',
-        ['التاريخ', 'الوقت', 'اسم العميل', 'طريقة التحصيل', 'المبلغ', 'المحافظة', 'ملاحظات', 'معرف العميل'],
-        payload.collections.map(function(col) {
-          return [col.date || '', col.time || '', col.note || 'عميل نقدي', col.methodLabel || 'دفع نقدي', Number(col.amount) || 0, col.governorate || '', col.notes || '', col.clientId || ''];
-        })
-      );
+    if (action === 'append_expense' && payload.entry) {
+      var ex = payload.entry;
+      appendExpenseSafe_(ss, ex);
+      appendAuditLog_(ss, deviceName, actorRep || ex.repName || '', 'مصروف', (ex.note || '') + ' (' + (ex.categoryLabel || '') + ')', Number(ex.amount) || 0, ex.id || '');
+      return jsonOut_({ ok: true, action: action });
     }
 
-    if (Array.isArray(payload.expenses)) {
-      writeSheet_(ss, 'المصروفات والموردين',
-        ['التاريخ', 'الوقت', 'التصنيف', 'البيان / المورد', 'المبلغ', 'ملاحظات'],
-        payload.expenses.map(function(ex) {
-          return [ex.date || '', ex.time || '', ex.categoryLabel || 'مصروف عام', ex.note || '', Number(ex.amount) || 0, ex.notes || ''];
-        })
-      );
+    if (action === 'sync_clients' && Array.isArray(payload.clients)) {
+      writeClientsSheet_(ss, payload.clients);
+      if (Array.isArray(payload.customRoutes)) writeRoutesSheet_(ss, payload.customRoutes);
+      appendAuditLog_(ss, deviceName, actorRep, payload.logType || 'تحديث عملاء/خطوط سير', payload.logDetail || ('عدد العملاء: ' + payload.clients.length), 0, payload.logId || '');
+      return jsonOut_({ ok: true, action: action });
     }
 
-    if (Array.isArray(payload.trips)) {
-      var tripRows = [];
-      payload.trips.forEach(function(tr) {
-        (tr.items || []).forEach(function(it) {
-          tripRows.push([tr.date || '', tr.routeName || '', it.clientName || '', Number(it.amount) || 0, it.status || '', it.notes || '']);
-        });
-      });
-      writeSheet_(ss, 'تجهيز الرحلات',
-        ['تاريخ الرحلة', 'خط السير', 'اسم العميل', 'قيمة الأوردر', 'الحالة', 'ملاحظات'],
-        tripRows
-      );
+    if (action === 'sync_routes' && Array.isArray(payload.customRoutes)) {
+      writeRoutesSheet_(ss, payload.customRoutes);
+      appendAuditLog_(ss, deviceName, actorRep, 'تحديث خطوط السير', payload.logDetail || ('عدد الخطوط: ' + payload.customRoutes.length), 0, payload.logId || '');
+      return jsonOut_({ ok: true, action: action });
     }
 
-    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    if (action === 'sync_trips' && Array.isArray(payload.trips)) {
+      writeTripsSheet_(ss, payload.trips, deviceName);
+      appendAuditLog_(ss, deviceName, actorRep, 'تحديث تجهيز الرحلات', payload.logDetail || ('عدد الرحلات: ' + payload.trips.length), 0, payload.logId || '');
+      return jsonOut_({ ok: true, action: action });
+    }
+
+    if (action === 'sync_sales' && Array.isArray(payload.dailySales)) {
+      payload.dailySales.forEach(function(sl) { appendSaleSafe_(ss, sl); });
+      if (Array.isArray(payload.clients)) writeClientsSheet_(ss, payload.clients);
+      appendAuditLog_(ss, deviceName, actorRep, 'رفع مبيعات يومية', payload.logDetail || ('عدد الفواتير: ' + payload.dailySales.length), 0, payload.logId || '');
+      return jsonOut_({ ok: true, action: action });
+    }
+
+    if (Array.isArray(payload.clients)) writeClientsSheet_(ss, payload.clients);
+    if (Array.isArray(payload.customRoutes)) writeRoutesSheet_(ss, payload.customRoutes);
+    if (Array.isArray(payload.collections)) payload.collections.forEach(function(col) { appendCollectionSafe_(ss, col); });
+    if (Array.isArray(payload.expenses)) payload.expenses.forEach(function(ex) { appendExpenseSafe_(ss, ex); });
+    if (Array.isArray(payload.trips)) writeTripsSheet_(ss, payload.trips, deviceName);
+    if (Array.isArray(payload.dailySales)) payload.dailySales.forEach(function(sl) { appendSaleSafe_(ss, sl); });
+    appendAuditLog_(ss, deviceName, actorRep, 'مزامنة شاملة', 'إرسال كافة البيانات إلى الشيت', 0, '');
+
+    return jsonOut_({ ok: true });
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
+    return jsonOut_({ ok: false, error: err.message });
+  } finally {
+    try { lock.releaseLock(); } catch (le) {}
   }
 }
 
 function doGet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  return ContentService.createTextOutput(JSON.stringify({
+  return jsonOut_({
     ok: true,
     clients: readSheetObjects_(ss, 'العملاء'),
+    customRoutes: readSheetObjects_(ss, 'خطوط السير'),
     collections: readSheetObjects_(ss, 'التحصيلات'),
-    expenses: readSheetObjects_(ss, 'المصروفات والموردين')
-  })).setMimeType(ContentService.MimeType.JSON);
+    expenses: readSheetObjects_(ss, 'المصروفات والموردين'),
+    trips: readSheetObjects_(ss, 'تجهيز الرحلات'),
+    dailySales: readSheetObjects_(ss, 'المبيعات اليومية'),
+    auditLog: readSheetObjects_(ss, 'سجل الحركات')
+  });
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function ensureHeaders_(sh, headers) {
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(headers);
+    return headers;
+  }
+  var existing = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  var missing = headers.filter(function(h) { return existing.indexOf(h) === -1; });
+  if (missing.length > 0) {
+    var merged = existing.concat(missing);
+    sh.getRange(1, 1, 1, merged.length).setValues([merged]);
+    return merged;
+  }
+  return existing;
+}
+
+function writeClientsSheet_(ss, list) {
+  writeSheet_(ss, 'العملاء',
+    ['كود العميل', 'اسم العميل', 'المحافظة', 'الهاتف', 'المديونية الحالية', 'ملاحظات', 'خط السير', 'المندوب', 'معرف المندوب', 'آخر فاتورة', 'تاريخ آخر فاتورة'],
+    list.map(function(c) {
+      return ["'" + (c.code || ''), c.name || '', c.governorate || '', c.phone || '', Number(c.balance) || 0, c.notes || '', c.route || '', c.repName || '', c.repId || '', c.lastInvoiceAmount !== undefined ? Number(c.lastInvoiceAmount) || 0 : '', c.lastInvoiceDate || ''];
+    })
+  );
+}
+
+function writeRoutesSheet_(ss, list) {
+  var rows = [];
+  list.forEach(function(r) {
+    var name = String(r || '').trim();
+    if (name) rows.push([name]);
+  });
+  writeSheet_(ss, 'خطوط السير', ['اسم خط السير'], rows);
+}
+
+function writeTripsSheet_(ss, list, deviceName) {
+  var tripRows = [];
+  list.forEach(function(tr) {
+    (tr.items || []).forEach(function(it) {
+      tripRows.push([tr.date || '', tr.routeName || '', it.clientName || '', Number(it.amount) || 0, it.status || '', it.notes || '', it.clientId || '', tr.id || '', it.id || '', deviceName || tr.deviceName || '']);
+    });
+  });
+  writeSheet_(ss, 'تجهيز الرحلات',
+    ['تاريخ الرحلة', 'خط السير', 'اسم العميل', 'قيمة الأوردر', 'الحالة', 'ملاحظات', 'معرف العميل', 'معرف الرحلة', 'معرف البند', 'اسم الجهاز'],
+    tripRows
+  );
+}
+
+function appendSaleSafe_(ss, sl) {
+  var headers = ['التاريخ', 'كود العميل', 'اسم العميل', 'قيمة الفاتورة', 'ملاحظات', 'معرف العملية', 'معرف العميل', 'اسم الجهاز'];
+  var sh = ss.getSheetByName('المبيعات اليومية') || ss.insertSheet('المبيعات اليومية');
+  var cols = ensureHeaders_(sh, headers);
+  var idIdx = cols.indexOf('معرف العملية');
+  var eid = String(sl.id || '').trim();
+  if (eid && sh.getLastRow() > 1 && idIdx >= 0) {
+    var ids = sh.getRange(2, idIdx + 1, sh.getLastRow() - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]).trim() === eid) return;
+    }
+  }
+  var rowMap = {
+    'التاريخ': sl.date || '',
+    'كود العميل': "'" + (sl.clientCode || ''),
+    'اسم العميل': sl.clientName || '',
+    'قيمة الفاتورة': Number(sl.amount) || 0,
+    'ملاحظات': sl.notes || '',
+    'معرف العملية': eid,
+    'معرف العميل': sl.clientId || '',
+    'اسم الجهاز': sl.deviceName || ''
+  };
+  sh.appendRow(cols.map(function(h) { return rowMap[h] !== undefined ? rowMap[h] : ''; }));
+}
+
+function appendAuditLog_(ss, deviceName, repName, actionType, detail, amount, refId) {
+  var headers = ['التاريخ والوقت', 'اسم الجهاز', 'المندوب', 'نوع الحركة', 'البيان / التفاصيل', 'المبلغ', 'معرف العملية'];
+  var sh = ss.getSheetByName('سجل الحركات') || ss.insertSheet('سجل الحركات');
+  ensureHeaders_(sh, headers);
+  var ts = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone() || 'Africa/Cairo', 'yyyy-MM-dd HH:mm:ss');
+  sh.appendRow([ts, deviceName || 'غير مسمّى', repName || '', actionType || '', detail || '', Number(amount) || 0, refId || '']);
+}
+
+function appendCollectionSafe_(ss, col) {
+  var headers = ['التاريخ', 'الوقت', 'اسم العميل', 'طريقة التحصيل', 'المبلغ', 'المحافظة', 'ملاحظات', 'معرف العميل', 'معرف العملية', 'نقدي', 'تحويل', 'طريقة التحويل', 'المندوب', 'معرف المندوب', 'اسم الجهاز'];
+  var sh = ss.getSheetByName('التحصيلات') || ss.insertSheet('التحصيلات');
+  var cols = ensureHeaders_(sh, headers);
+  var idIdx = cols.indexOf('معرف العملية');
+  var eid = String(col.id || '').trim();
+  if (eid && sh.getLastRow() > 1 && idIdx >= 0) {
+    var ids = sh.getRange(2, idIdx + 1, sh.getLastRow() - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]).trim() === eid) return;
+    }
+  }
+  var rowMap = {
+    'التاريخ': col.date || '',
+    'الوقت': col.time || '',
+    'اسم العميل': col.note || 'عميل نقدي',
+    'طريقة التحصيل': col.methodLabel || 'دفع نقدي',
+    'المبلغ': Number(col.amount) || 0,
+    'المحافظة': col.governorate || '',
+    'ملاحظات': col.notes || '',
+    'معرف العميل': col.clientId || '',
+    'معرف العملية': eid,
+    'نقدي': col.cashAmount !== undefined ? Number(col.cashAmount) || 0 : '',
+    'تحويل': col.transferAmount !== undefined ? Number(col.transferAmount) || 0 : '',
+    'طريقة التحويل': col.transferMethod || '',
+    'المندوب': col.repName || '',
+    'معرف المندوب': col.repId || '',
+    'اسم الجهاز': col.deviceName || ''
+  };
+  sh.appendRow(cols.map(function(h) { return rowMap[h] !== undefined ? rowMap[h] : ''; }));
+}
+
+function appendExpenseSafe_(ss, ex) {
+  var headers = ['التاريخ', 'الوقت', 'التصنيف', 'البيان / المورد', 'المبلغ', 'ملاحظات', 'معرف العملية', 'المندوب', 'اسم الجهاز'];
+  var sh = ss.getSheetByName('المصروفات والموردين') || ss.insertSheet('المصروفات والموردين');
+  var cols = ensureHeaders_(sh, headers);
+  var idIdx = cols.indexOf('معرف العملية');
+  var eid = String(ex.id || '').trim();
+  if (eid && sh.getLastRow() > 1 && idIdx >= 0) {
+    var ids = sh.getRange(2, idIdx + 1, sh.getLastRow() - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]).trim() === eid) return;
+    }
+  }
+  var rowMap = {
+    'التاريخ': ex.date || '',
+    'الوقت': ex.time || '',
+    'التصنيف': ex.categoryLabel || 'مصروف عام',
+    'البيان / المورد': ex.note || '',
+    'المبلغ': Number(ex.amount) || 0,
+    'ملاحظات': ex.notes || '',
+    'معرف العملية': eid,
+    'المندوب': ex.repName || '',
+    'اسم الجهاز': ex.deviceName || ''
+  };
+  sh.appendRow(cols.map(function(h) { return rowMap[h] !== undefined ? rowMap[h] : ''; }));
+}
+
+function updateClientBalanceSafe_(ss, col) {
+  if (typeof col.newClientBalance !== 'number') return;
+  var sh = ss.getSheetByName('العملاء');
+  if (!sh || sh.getLastRow() < 2) return;
+  var vals = sh.getDataRange().getValues();
+  var headers = vals[0];
+  var nameIdx = headers.indexOf('اسم العميل');
+  var codeIdx = headers.indexOf('كود العميل');
+  var balIdx = headers.indexOf('المديونية الحالية');
+  if (balIdx < 0) return;
+  var targetName = String(col.clientName || col.note || '').trim().toLowerCase();
+  var targetCode = String(col.clientCode || '').replace(/^'/, '').trim();
+  for (var r = 1; r < vals.length; r++) {
+    var rowCode = codeIdx >= 0 ? String(vals[r][codeIdx]).replace(/^'/, '').trim() : '';
+    var rowName = nameIdx >= 0 ? String(vals[r][nameIdx]).trim().toLowerCase() : '';
+    if ((targetCode && rowCode === targetCode) || (targetName && rowName === targetName)) {
+      sh.getRange(r + 1, balIdx + 1).setValue(col.newClientBalance);
+      break;
+    }
+  }
 }
 
 function writeSheet_(ss, name, headers, rows) {
@@ -4452,31 +4709,48 @@ function readSheetObjects_(ss, name) {
       showGsheetStatus('جاري إرسال ومزامنة البيانات مع Google Sheets...');
 
       const payload = {
+        deviceName: (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : ''),
+        repName: (getActiveRepObj() ? getActiveRepObj().name : ''),
+        customRoutes: customRoutes,
+        dailySales: dailySales.map((s) => ({ ...s, deviceName: s.deviceName || (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : '') })),
         clients: clients.map((c) => ({
           code: c.code || '',
           name: c.name || '',
           governorate: c.governorate || '',
           phone: c.phone || '',
           balance: Number(c.balance) || 0,
-          notes: c.notes || ''
+          notes: c.notes || '',
+          route: c.route || '',
+          repName: c.repName || '',
+          repId: c.repId || '',
+          lastInvoiceAmount: c.lastInvoiceAmount !== undefined ? Number(c.lastInvoiceAmount) || 0 : '',
+          lastInvoiceDate: c.lastInvoiceDate || ''
         })),
         collections: collections.map((col) => ({
+          id: col.id || '',
           date: col.date || '',
           time: col.createdAt ? formatTime(col.createdAt) : '',
           note: col.note || 'عميل نقدي',
           methodLabel: (METHOD_META[col.method] || METHOD_META.cash).label,
           amount: Number(col.amount) || 0,
+          cashAmount: col.method === 'split' ? (Number(col.cashAmount) || 0) : '',
+          transferAmount: col.method === 'split' ? (Number(col.transferAmount) || 0) : '',
+          transferMethod: col.method === 'split' ? (col.transferMethod || 'instapay') : '',
+          repName: col.repName || '',
+          repId: col.repId || '',
           governorate: col.governorate || '',
           notes: col.notes || '',
           clientId: col.clientId || ''
         })),
         expenses: expenses.map((ex) => ({
+          id: ex.id || '',
           date: ex.date || '',
           time: ex.createdAt ? formatTime(ex.createdAt) : '',
           categoryLabel: (EXPENSE_META[ex.category] || EXPENSE_META.general).label,
           note: ex.note || '',
           amount: Number(ex.amount) || 0,
-          notes: ex.notes || ''
+          notes: ex.notes || '',
+          repName: ex.repName || ''
         })),
         trips: trips
       };
@@ -4640,6 +4914,19 @@ function readSheetObjects_(ss, name) {
     const cancelGeminiImportBtn = document.getElementById('cancelGeminiImportBtn');
 
     const geminiKeySaveStatus = document.getElementById('geminiKeySaveStatus');
+    const geminiVaultStatusBadge = document.getElementById('geminiVaultStatusBadge');
+    function updateGeminiVaultBadge(key) {
+      if (!geminiVaultStatusBadge) return;
+      const clean = String(key || '').trim();
+      if (clean) {
+        const tail = clean.length > 6 ? '…' + clean.slice(-4) : '';
+        geminiVaultStatusBadge.textContent = `محفوظ ✓ (${tail})`;
+        geminiVaultStatusBadge.className = 'text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full';
+      } else {
+        geminiVaultStatusBadge.textContent = 'غير محفوظ';
+        geminiVaultStatusBadge.className = 'text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1 rounded-full';
+      }
+    }
     function showKeyInlineStatus(msg, isError = false) {
       geminiKeySaveStatus.textContent = msg;
       geminiKeySaveStatus.className = 'text-xs font-bold ' + (isError ? 'text-rose-600' : 'text-emerald-700');
@@ -4649,6 +4936,7 @@ function readSheetObjects_(ss, name) {
     try {
       const existingKey = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
       geminiApiKeyInput.value = existingKey;
+      updateGeminiVaultBadge(existingKey);
       if (existingKey) {
         showKeyInlineStatus('✓ يوجد مفتاح محفوظ وجاهز للعمل على هذا الجهاز.');
       }
@@ -4665,11 +4953,13 @@ function readSheetObjects_(ss, name) {
       try {
         if (!key) {
           localStorage.removeItem(GEMINI_KEY_STORAGE);
+          updateGeminiVaultBadge('');
           showKeyInlineStatus('تم مسح المفتاح. الصق مفتاح Gemini API ثم اضغط «حفظ المفتاح».', true);
           showGeminiStatus('تم مسح مفتاح Gemini API من الجهاز.');
           return;
         }
         localStorage.setItem(GEMINI_KEY_STORAGE, key);
+        updateGeminiVaultBadge(key);
       } catch (err) {
         showKeyInlineStatus('تعذر الحفظ الدائم في المتصفح، لكن يمكنك استخدام المفتاح مباشرة في هذه الجلسة.', true);
         return;
@@ -5160,6 +5450,7 @@ function readSheetObjects_(ss, name) {
         });
         saveArray(CLIENTS_KEY, clients);
         saveArray(DAILY_SALES_KEY, dailySales);
+        if (typeof autoPushDailySales === 'function') autoPushDailySales(addedSales);
         render();
         showGeminiStatus(`تمت إضافة (${addedSales}) عملية مبيعات يومية بنجاح${shouldUpdateBal ? ' وتحديث أرصدة العملاء المطابقين' : ''}. يمكنك رؤيتها في «تقرير الحسابات».`);
       }
@@ -5170,7 +5461,7 @@ function readSheetObjects_(ss, name) {
     });
 
     // --- إصدار البرنامج وزر تحديث النسخة ---
-    const APP_VERSION = '3.3';
+    const APP_VERSION = '3.7';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -5585,6 +5876,7 @@ function readSheetObjects_(ss, name) {
             else if (c.route === target) c.route = '';
           });
           saveArray(CLIENTS_KEY, clients);
+          if (typeof autoPushClientsAndRoutes === 'function') autoPushClientsAndRoutes('تعيين عملاء لخط السير', target);
           renderCustomRoutesManageList();
           if (typeof renderTripUI === 'function') renderTripUI();
         } else {
@@ -5599,6 +5891,7 @@ function readSheetObjects_(ss, name) {
             }
           });
           saveArray(CLIENTS_KEY, clients);
+          if (typeof autoPushClientsAndRoutes === 'function') autoPushClientsAndRoutes('تعيين عملاء لمندوب', rep ? rep.name : target);
           renderRepsList();
           renderRepSummary();
           if (typeof renderClients === 'function') renderClients();
@@ -6029,7 +6322,7 @@ function readSheetObjects_(ss, name) {
     // =========================================================
     // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'تحسين الطباعة الحرارية 80mm: خطوط عربية أكبر وأكثر سماكة، وأسود خالص بدون رمادي، وفواصل واضحة ودقة أعلى للورق الحراري.';
+    const APP_RELEASE_NOTE = 'مزامنة شاملة لكل البيانات (خطوط السير، الرحلات، الحسابات المرفوعة والمبيعات اليومية، وتعيينات العملاء) + إعطاء كل نسخة اسماً + سجل حركات كامل يوضح الجهاز الذي نفّذ كل حركة.';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -6126,6 +6419,69 @@ function readSheetObjects_(ss, name) {
     }
     if (collectionForm) {
       collectionForm.addEventListener('submit', () => setTimeout(updateClientBalanceLiveBox, 80));
+    }
+
+    const clientCurrentBalanceCard = document.getElementById('clientCurrentBalanceCard');
+    const payFullDebtModal = document.getElementById('payFullDebtModal');
+    const payFullDebtAmountBadge = document.getElementById('payFullDebtAmountBadge');
+    const payFullDebtMsg = document.getElementById('payFullDebtMsg');
+    const confirmPayFullDebtBtn = document.getElementById('confirmPayFullDebtBtn');
+    const cancelPayFullDebtBtn = document.getElementById('cancelPayFullDebtBtn');
+    const closePayFullDebtModalBtn = document.getElementById('closePayFullDebtModalBtn');
+    let pendingFullDebtAmount = 0;
+
+    function closePayFullDebtModal() {
+      if (payFullDebtModal) payFullDebtModal.classList.add('hidden');
+      pendingFullDebtAmount = 0;
+    }
+
+    if (clientCurrentBalanceCard) {
+      clientCurrentBalanceCard.addEventListener('click', () => {
+        const cid = quickClientSelect ? quickClientSelect.value : '';
+        const clientObj = cid ? clients.find((c) => c.id === cid) : null;
+        if (!clientObj) return;
+        const curBal = Number((Number(clientObj.balance) || 0).toFixed(2));
+        if (curBal <= 0) {
+          if (payFullDebtAmountBadge) payFullDebtAmountBadge.textContent = formatCurrency(curBal);
+          if (payFullDebtMsg) payFullDebtMsg.textContent = `لا توجد مديونية مستحقة على العميل «${clientObj.name}» حالياً.`;
+          if (confirmPayFullDebtBtn) confirmPayFullDebtBtn.classList.add('hidden');
+          if (payFullDebtModal) payFullDebtModal.classList.remove('hidden');
+          pendingFullDebtAmount = 0;
+          return;
+        }
+        pendingFullDebtAmount = curBal;
+        if (payFullDebtAmountBadge) payFullDebtAmountBadge.textContent = formatCurrency(curBal);
+        if (payFullDebtMsg) payFullDebtMsg.textContent = `هل تريد نقل هذا المبلغ لسداد كامل مديونية العميل «${clientObj.name}» إلى خانة المبلغ؟`;
+        if (confirmPayFullDebtBtn) confirmPayFullDebtBtn.classList.remove('hidden');
+        if (payFullDebtModal) payFullDebtModal.classList.remove('hidden');
+      });
+    }
+
+    if (confirmPayFullDebtBtn) {
+      confirmPayFullDebtBtn.addEventListener('click', () => {
+        const amt = pendingFullDebtAmount;
+        closePayFullDebtModal();
+        if (!(amt > 0)) return;
+        const checked = document.querySelector('input[name="paymentMethod"]:checked');
+        if (checked && checked.value === 'split' && splitCashInput && splitTransferInput) {
+          splitCashInput.value = amt.toFixed(2);
+          splitTransferInput.value = '0';
+          splitCashInput.dispatchEvent(new Event('input', { bubbles: true }));
+          splitCashInput.focus();
+        } else if (amountInput) {
+          amountInput.value = amt.toFixed(2);
+          amountInput.dispatchEvent(new Event('input', { bubbles: true }));
+          amountInput.focus();
+        }
+        updateClientBalanceLiveBox();
+      });
+    }
+    if (cancelPayFullDebtBtn) cancelPayFullDebtBtn.addEventListener('click', closePayFullDebtModal);
+    if (closePayFullDebtModalBtn) closePayFullDebtModalBtn.addEventListener('click', closePayFullDebtModal);
+    if (payFullDebtModal) {
+      payFullDebtModal.addEventListener('click', (e) => {
+        if (e.target === payFullDebtModal) closePayFullDebtModal();
+      });
     }
 
 
@@ -6597,6 +6953,483 @@ function readSheetObjects_(ss, name) {
         generateAndDeliverThermalPdf('summary', null);
       }, true);
     }
+
+
+    // =========================================================
+    // الإصدار 3.6: المزامنة التلقائية والدمج الآمن مع Google Sheets
+    // =========================================================
+    const headerSyncBtn = document.getElementById('headerSyncBtn');
+    let autoPullInFlight = false;
+
+    function getActiveGsheetUrl() {
+      try {
+        const inputVal = gsheetWebAppUrlInput ? gsheetWebAppUrlInput.value.trim() : '';
+        const storedVal = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+        const u = inputVal || storedVal || DEFAULT_GSHEET_URL;
+        return u.startsWith('https://script.google.com/') ? u : '';
+      } catch (e) {
+        return DEFAULT_GSHEET_URL;
+      }
+    }
+
+    function flashSyncBtn(label, resetMs = 2400) {
+      if (!headerSyncBtn) return;
+      headerSyncBtn.textContent = label;
+      if (resetMs > 0) {
+        setTimeout(() => { headerSyncBtn.textContent = 'مزامنة ↻'; }, resetMs);
+      }
+    }
+
+    async function autoPushCollectionToSheet(entry, clientObj, newClientBalance) {
+      const url = getActiveGsheetUrl();
+      if (!url || !navigator.onLine) return;
+      flashSyncBtn('↑ إرسال...', 0);
+      const payload = {
+        action: 'append_collection',
+        entry: {
+          id: entry.id || '',
+          date: entry.date || '',
+          time: entry.createdAt ? formatTime(entry.createdAt) : '',
+          note: entry.note || 'عميل نقدي',
+          methodLabel: (METHOD_META[entry.method] || METHOD_META.cash).label,
+          amount: Number(entry.amount) || 0,
+          cashAmount: entry.method === 'split' ? (Number(entry.cashAmount) || 0) : '',
+          transferAmount: entry.method === 'split' ? (Number(entry.transferAmount) || 0) : '',
+          transferMethod: entry.method === 'split' ? (entry.transferMethod || 'instapay') : '',
+          repName: entry.repName || '',
+          repId: entry.repId || '',
+          governorate: entry.governorate || '',
+          notes: entry.notes || '',
+          clientId: entry.clientId || '',
+          deviceName: entry.deviceName || (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : 'غير مسمّى'),
+          clientCode: clientObj ? (clientObj.code || '') : '',
+          clientName: clientObj ? (clientObj.name || '') : '',
+          newClientBalance: typeof newClientBalance === 'number' ? newClientBalance : undefined
+        }
+      };
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        flashSyncBtn('✓ متزامن', 2200);
+      } catch (e) {
+        flashSyncBtn('! غير متزامن', 3000);
+      }
+    }
+
+    async function autoPushExpenseToSheet(ex) {
+      const url = getActiveGsheetUrl();
+      if (!url || !navigator.onLine) return;
+      flashSyncBtn('↑ إرسال...', 0);
+      const payload = {
+        action: 'append_expense',
+        entry: {
+          id: ex.id || '',
+          date: ex.date || '',
+          time: ex.createdAt ? formatTime(ex.createdAt) : '',
+          categoryLabel: (EXPENSE_META[ex.category] || EXPENSE_META.general).label,
+          note: ex.note || '',
+          amount: Number(ex.amount) || 0,
+          notes: ex.notes || '',
+          repName: ex.repName || '',
+          deviceName: ex.deviceName || (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : 'غير مسمّى')
+        }
+      };
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        flashSyncBtn('✓ متزامن', 2200);
+      } catch (e) {
+        flashSyncBtn('! غير متزامن', 3000);
+      }
+    }
+
+    async function autoPullFromGoogleSheet(silent) {
+      const url = getActiveGsheetUrl();
+      if (!url || !navigator.onLine || autoPullInFlight) return;
+      autoPullInFlight = true;
+      if (!silent) flashSyncBtn('↓ جلب...', 0);
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(url + sep + 't=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow',
+          credentials: 'omit'
+        });
+        const rawText = await res.text();
+        let data = null;
+        try { data = JSON.parse(rawText); } catch (e) { data = null; }
+        if (!data || !data.ok) {
+          if (!silent) {
+            flashSyncBtn('! تحقق من الشيت', 2800);
+            if (rawText.includes('Script function not found: doGet')) {
+              showGsheetStatus('دالة doGet غير منشورة في جوجل شيت — حدّث الكود وانشر إصداراً جديداً (New version) في Apps Script.', true);
+            }
+          }
+          return;
+        }
+
+        let newCols = 0;
+        let newExps = 0;
+        if (Array.isArray(data.clients) && data.clients.length > 0) {
+          let clientsChanged = false;
+          data.clients.forEach((row) => {
+            const name = String(row['اسم العميل'] || '').trim();
+            if (!name) return;
+            const code = String(row['كود العميل'] || '').replace(/^'/, '').trim();
+            const balance = parseNumericValue(row['المديونية الحالية']);
+            const idx = clients.findIndex((c) => (code && c.code && String(c.code) === code) || c.name.trim().toLowerCase() === name.toLowerCase());
+            const remoteRoute = String(row['خط السير'] || '').trim();
+            const remoteRepName = String(row['المندوب'] || '').trim();
+            const remoteRepId = String(row['معرف المندوب'] || '').trim();
+            const remoteLastInv = parseNumericValue(row['آخر فاتورة']);
+            const remoteLastInvDate = String(row['تاريخ آخر فاتورة'] || '').slice(0, 10).trim();
+            if (idx >= 0) {
+              if (Math.abs((Number(clients[idx].balance) || 0) - balance) > 0.005) {
+                clients[idx].balance = balance;
+                clientsChanged = true;
+              }
+              if (remoteRoute && clients[idx].route !== remoteRoute) {
+                clients[idx].route = remoteRoute;
+                clientsChanged = true;
+              }
+              if (remoteRepName && clients[idx].repName !== remoteRepName) {
+                clients[idx].repName = remoteRepName;
+                if (remoteRepId) clients[idx].repId = remoteRepId;
+                clientsChanged = true;
+              }
+              if (remoteLastInv > 0 && Number(clients[idx].lastInvoiceAmount || 0) !== remoteLastInv) {
+                clients[idx].lastInvoiceAmount = remoteLastInv;
+                if (remoteLastInvDate) clients[idx].lastInvoiceDate = remoteLastInvDate;
+                clientsChanged = true;
+              }
+            }
+          });
+          if (clientsChanged) saveArray(CLIENTS_KEY, clients);
+        }
+
+        if (Array.isArray(data.collections)) {
+          data.collections.forEach((row) => {
+            const amount = parseNumericValue(row['المبلغ']);
+            const dateVal = String(row['التاريخ'] || '').slice(0, 10).trim();
+            const note = String(row['اسم العميل'] || '').trim();
+            if (amount <= 0 || !dateVal) return;
+            const remoteId = String(row['معرف العملية'] || '').trim();
+            const mLabel = String(row['طريقة التحصيل'] || '');
+            const isSplit = mLabel.includes('مقس') || mLabel.includes('تحويل') && mLabel.includes('نقدي');
+            const method = isSplit ? 'split' : mapMethodFromLabel(mLabel);
+            const repName = String(row['المندوب'] || '').trim();
+            const repId = String(row['معرف المندوب'] || '').trim();
+            const exists = collections.some((c) =>
+              (remoteId && c.id === remoteId) ||
+              (c.date === dateVal && (c.note || '') === note && Math.abs((Number(c.amount) || 0) - amount) < 0.01 && (c.repName || '') === repName)
+            );
+            if (!exists) {
+              const entry = {
+                id: remoteId || ('gs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                date: dateVal,
+                method,
+                amount,
+                note: note || 'عميل نقدي',
+                notes: String(row['ملاحظات'] || '').trim(),
+                clientId: String(row['معرف العميل'] || '').trim(),
+                governorate: String(row['المحافظة'] || '').trim(),
+                repName,
+                repId,
+                deviceName: String(row['اسم الجهاز'] || '').trim(),
+                createdAt: new Date().toISOString()
+              };
+              if (method === 'split') {
+                entry.cashAmount = parseNumericValue(row['نقدي']);
+                entry.transferAmount = parseNumericValue(row['تحويل']);
+                entry.transferMethod = String(row['طريقة التحويل'] || 'instapay').trim() || 'instapay';
+              }
+              collections.unshift(entry);
+              newCols++;
+            }
+          });
+          if (newCols > 0) saveArray(COLLECTIONS_KEY, collections);
+        }
+
+        if (Array.isArray(data.expenses)) {
+          data.expenses.forEach((row) => {
+            const amount = parseNumericValue(row['المبلغ']);
+            const dateVal = String(row['التاريخ'] || '').slice(0, 10).trim();
+            const note = String(row['البيان / المورد'] || '').trim();
+            if (amount <= 0 || !dateVal) return;
+            const remoteId = String(row['معرف العملية'] || '').trim();
+            const exists = expenses.some((ex) =>
+              (remoteId && ex.id === remoteId) ||
+              (ex.date === dateVal && (ex.note || '') === note && Math.abs((Number(ex.amount) || 0) - amount) < 0.01)
+            );
+            if (!exists) {
+              const catLabel = String(row['التصنيف'] || '');
+              expenses.unshift({
+                id: remoteId || ('gs_ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+                date: dateVal,
+                category: catLabel.includes('مورد') ? 'supplier' : 'general',
+                amount,
+                note: note || 'مصروف',
+                notes: String(row['ملاحظات'] || '').trim(),
+                repName: String(row['المندوب'] || '').trim(),
+                deviceName: String(row['اسم الجهاز'] || '').trim(),
+                createdAt: new Date().toISOString()
+              });
+              newExps++;
+            }
+          });
+          if (newExps > 0) saveArray(EXPENSES_KEY, expenses);
+        }
+
+        let extraChanged = false;
+        if (Array.isArray(data.customRoutes) && data.customRoutes.length > 0) {
+          data.customRoutes.forEach((row) => {
+            const rn = String(row['اسم خط السير'] || '').trim();
+            if (rn && !customRoutes.includes(rn)) {
+              customRoutes.push(rn);
+              extraChanged = true;
+            }
+          });
+          if (extraChanged) saveArray(CUSTOM_ROUTES_KEY, customRoutes);
+        }
+
+        if (Array.isArray(data.dailySales) && data.dailySales.length > 0) {
+          let salesAdded = 0;
+          data.dailySales.forEach((row) => {
+            const amt = parseNumericValue(row['قيمة الفاتورة']);
+            const dVal = String(row['التاريخ'] || '').slice(0, 10).trim();
+            const cName = String(row['اسم العميل'] || '').trim();
+            const rid = String(row['معرف العملية'] || '').trim();
+            if (amt <= 0 || !dVal) return;
+            const exists = dailySales.some((s) => (rid && s.id === rid) || (s.date === dVal && s.clientName === cName && Math.abs((Number(s.amount) || 0) - amt) < 0.01));
+            if (!exists) {
+              dailySales.push({
+                id: rid || ('gs_sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                date: dVal,
+                clientCode: String(row['كود العميل'] || '').replace(/^'/, '').trim(),
+                clientName: cName,
+                clientId: String(row['معرف العميل'] || '').trim(),
+                amount: amt,
+                notes: String(row['ملاحظات'] || '').trim(),
+                deviceName: String(row['اسم الجهاز'] || '').trim(),
+                createdAt: new Date().toISOString()
+              });
+              salesAdded++;
+            }
+          });
+          if (salesAdded > 0) {
+            saveArray(DAILY_SALES_KEY, dailySales);
+            extraChanged = true;
+          }
+        }
+
+        if (Array.isArray(data.trips) && data.trips.length > 0) {
+          const tripMap = {};
+          trips.forEach((tr) => { tripMap[(tr.date || '') + '|' + (tr.routeName || '')] = tr; });
+          let tripsChanged = false;
+          data.trips.forEach((row) => {
+            const tDate = String(row['تاريخ الرحلة'] || '').slice(0, 10).trim();
+            const rName = String(row['خط السير'] || '').trim();
+            const cName = String(row['اسم العميل'] || '').trim();
+            if (!tDate || !rName || !cName) return;
+            const key = tDate + '|' + rName;
+            if (!tripMap[key]) {
+              tripMap[key] = {
+                id: String(row['معرف الرحلة'] || ('tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+                date: tDate,
+                routeName: rName,
+                deviceName: String(row['اسم الجهاز'] || '').trim(),
+                items: []
+              };
+              trips.push(tripMap[key]);
+              tripsChanged = true;
+            }
+            const itemId = String(row['معرف البند'] || '').trim();
+            const amt = parseNumericValue(row['قيمة الأوردر']);
+            const alreadyIn = (tripMap[key].items || []).some((it) => (itemId && it.id === itemId) || it.clientName === cName);
+            if (!alreadyIn) {
+              tripMap[key].items.push({
+                id: itemId || ('ti_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                clientId: String(row['معرف العميل'] || '').trim(),
+                clientName: cName,
+                amount: amt,
+                status: String(row['الحالة'] || 'pending').trim(),
+                notes: String(row['ملاحظات'] || '').trim()
+              });
+              tripsChanged = true;
+            }
+          });
+          if (tripsChanged) {
+            saveArray(TRIPS_KEY, trips);
+            extraChanged = true;
+          }
+        }
+
+        if (newCols > 0 || newExps > 0 || extraChanged) {
+          render();
+          flashSyncBtn(`✓ +${newCols + newExps} جديد`, 2800);
+        } else if (!silent) {
+          flashSyncBtn('✓ محدّث', 2000);
+        }
+      } catch (e) {
+        if (!silent) flashSyncBtn('! خطأ اتصال', 2600);
+      } finally {
+        autoPullInFlight = false;
+      }
+    }
+
+
+    // =========================================================
+    // الإصدار 3.7: هوية الجهاز + سجل الحركات + مزامنة خطوط السير والرحلات والحسابات
+    // =========================================================
+    const DEVICE_NAME_KEY = 'daily_device_name_v1';
+    const deviceNameInput = document.getElementById('deviceNameInput');
+    const saveDeviceNameBtn = document.getElementById('saveDeviceNameBtn');
+    const deviceNameStatusBadge = document.getElementById('deviceNameStatusBadge');
+    const deviceNameSaveMsg = document.getElementById('deviceNameSaveMsg');
+    const headerDevicePill = document.getElementById('headerDevicePill');
+
+    function getCurrentDeviceName() {
+      try {
+        return (localStorage.getItem(DEVICE_NAME_KEY) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function refreshDeviceNameUI() {
+      const name = getCurrentDeviceName();
+      if (deviceNameInput && document.activeElement !== deviceNameInput) deviceNameInput.value = name;
+      if (deviceNameStatusBadge) {
+        if (name) {
+          deviceNameStatusBadge.textContent = name;
+          deviceNameStatusBadge.className = 'text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full';
+        } else {
+          deviceNameStatusBadge.textContent = 'غير مسمّى';
+          deviceNameStatusBadge.className = 'text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1 rounded-full';
+        }
+      }
+      if (headerDevicePill) {
+        if (name) {
+          headerDevicePill.textContent = 'جهاز: ' + name;
+          headerDevicePill.classList.remove('hidden');
+        } else {
+          headerDevicePill.classList.add('hidden');
+        }
+      }
+    }
+
+    if (saveDeviceNameBtn) {
+      saveDeviceNameBtn.addEventListener('click', () => {
+        const val = (deviceNameInput ? deviceNameInput.value : '').trim();
+        try {
+          if (val) localStorage.setItem(DEVICE_NAME_KEY, val);
+          else localStorage.removeItem(DEVICE_NAME_KEY);
+        } catch (e) {}
+        refreshDeviceNameUI();
+        if (deviceNameSaveMsg) {
+          deviceNameSaveMsg.textContent = val
+            ? `✓ تم حفظ اسم هذا الجهاز: «${val}» وسيظهر مع كل حركة جديدة.`
+            : 'تم مسح اسم الجهاز.';
+          deviceNameSaveMsg.classList.remove('hidden');
+        }
+      });
+    }
+    refreshDeviceNameUI();
+
+    async function postGsheetAction(payload, okLabel) {
+      const url = getActiveGsheetUrl();
+      if (!url || !navigator.onLine) return;
+      flashSyncBtn('↑ إرسال...', 0);
+      payload.deviceName = getCurrentDeviceName() || 'غير مسمّى';
+      payload.repName = getActiveRepObj() ? getActiveRepObj().name : '';
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        flashSyncBtn(okLabel || '✓ متزامن', 2200);
+      } catch (e) {
+        flashSyncBtn('! غير متزامن', 2800);
+      }
+    }
+
+    function autoPushClientsAndRoutes(logType, logDetail) {
+      postGsheetAction({
+        action: 'sync_clients',
+        logType: logType || 'تحديث عملاء',
+        logDetail: logDetail || '',
+        customRoutes,
+        clients: clients.map((c) => ({
+          code: c.code || '',
+          name: c.name || '',
+          governorate: c.governorate || '',
+          phone: c.phone || '',
+          balance: Number(c.balance) || 0,
+          notes: c.notes || '',
+          route: c.route || '',
+          repName: c.repName || '',
+          repId: c.repId || '',
+          lastInvoiceAmount: c.lastInvoiceAmount !== undefined ? Number(c.lastInvoiceAmount) || 0 : '',
+          lastInvoiceDate: c.lastInvoiceDate || ''
+        }))
+      }, '✓ تم حفظ العملاء');
+    }
+
+    function autoPushRoutesOnly(logDetail) {
+      postGsheetAction({
+        action: 'sync_routes',
+        logDetail: logDetail || '',
+        customRoutes
+      }, '✓ حفظ الخطوط');
+    }
+
+    function autoPushTrips(logDetail) {
+      postGsheetAction({
+        action: 'sync_trips',
+        logDetail: logDetail || '',
+        trips: trips.map((tr) => ({ ...tr, deviceName: tr.deviceName || getCurrentDeviceName() }))
+      }, '✓ حفظ الرحلات');
+    }
+
+    function autoPushDailySales(addedCount) {
+      postGsheetAction({
+        action: 'sync_sales',
+        logDetail: `رفع ${addedCount || dailySales.length} فاتورة مبيعات يومية`,
+        dailySales: dailySales.map((s) => ({ ...s, deviceName: s.deviceName || getCurrentDeviceName() })),
+        clients: clients.map((c) => ({
+          code: c.code || '',
+          name: c.name || '',
+          governorate: c.governorate || '',
+          phone: c.phone || '',
+          balance: Number(c.balance) || 0,
+          notes: c.notes || '',
+          route: c.route || '',
+          repName: c.repName || '',
+          repId: c.repId || '',
+          lastInvoiceAmount: c.lastInvoiceAmount !== undefined ? Number(c.lastInvoiceAmount) || 0 : '',
+          lastInvoiceDate: c.lastInvoiceDate || ''
+        }))
+      }, '✓ حفظ المبيعات');
+    }
+
+    if (headerSyncBtn) {
+      headerSyncBtn.addEventListener('click', () => autoPullFromGoogleSheet(false));
+    }
+
+    setTimeout(() => autoPullFromGoogleSheet(true), 1200);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') autoPullFromGoogleSheet(true);
+    }, 60000);
 
     render();
   </script>
