@@ -61,7 +61,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="text-sm sm:text-base font-extrabold tracking-tight text-white">NEXT لمستحضرات التجميل</span>
-              <span class="text-[10px] font-extrabold bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 px-2 py-0.5 rounded-full">v5.3</span>
+              <span class="text-[10px] font-extrabold bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 px-2 py-0.5 rounded-full">v5.4</span>
             </div>
             <p id="homeDateLabel" class="text-[11px] sm:text-xs text-emerald-100/80 font-medium mt-0.5"></p>
           </div>
@@ -157,7 +157,7 @@
             <h1 id="appHeaderTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">تحصيل</h1>
             <div class="flex items-center gap-2 flex-wrap mt-0.5">
               <p id="activeDateLabel" class="text-emerald-100/90 text-xs sm:text-sm font-medium">يومية اليوم</p>
-              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v5.3</span>
+              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v5.4</span>
               <span id="headerDevicePill" class="hidden text-[10px] font-bold bg-sky-500/25 border border-sky-200/40 text-white px-2 py-0.5 rounded-full"></span>
               <button id="openHomeScreenBtn" type="button" class="text-[10px] font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white px-2 py-0.5 rounded-full cursor-pointer">الرئيسية</button>
             </div>
@@ -6016,9 +6016,13 @@ function readSheetObjects_(ss, name) {
 }`;
 
     gsheetAppsScriptCode.value = APPS_SCRIPT_TEMPLATE;
-    const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbz1nt84gEbHZConwNrHSgpL5mv__GGQSwn0oRm1R4Gy_jH3QUD-CQJpwH35ZS3zK0c/exec';
+    const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbxuTxAfLohgMRYz8aYFYsgKE5sqFlJl29EGlvVRuXXzJOyTr3C7OYinTxZ-kCWO3Dg/exec';
     try {
-      const savedUrl = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+      let savedUrl = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+      if (savedUrl && savedUrl.includes('AKfycbz1nt84gEbHZConwNrHSgpL5mv__GGQSwn0oRm1R4Gy_jH3QUD-CQJpwH35ZS3zK0c')) {
+        savedUrl = DEFAULT_GSHEET_URL;
+        localStorage.setItem(GSHEET_URL_KEY, DEFAULT_GSHEET_URL);
+      }
       gsheetWebAppUrlInput.value = savedUrl || DEFAULT_GSHEET_URL;
       if (!savedUrl) {
         localStorage.setItem(GSHEET_URL_KEY, DEFAULT_GSHEET_URL);
@@ -6896,7 +6900,7 @@ function readSheetObjects_(ss, name) {
     });
 
     // --- إصدار البرنامج وزر تحديث النسخة ---
-    const APP_VERSION = '5.3';
+    const APP_VERSION = '5.4';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
