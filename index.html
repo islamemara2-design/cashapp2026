@@ -50,6 +50,101 @@
   </style>
 </head>
 <body class="bg-gradient-to-b from-slate-100 to-slate-50 text-slate-800 min-h-screen py-4 sm:py-6 px-3 sm:px-4">
+  <!-- الصفحة الرئيسية الجذابة قبل الدخول إلى البرنامج (v5.2) -->
+  <div id="appHomeScreen" class="fixed inset-0 z-[60] overflow-y-auto bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-950 text-white no-print transition-opacity duration-300" dir="rtl">
+    <div class="min-h-full max-w-4xl mx-auto px-4 py-7 sm:py-10 flex flex-col justify-between gap-6">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="rounded-2xl bg-white/10 border border-white/20 p-2 backdrop-blur-sm shadow-lg">
+            <img src="data:image/png;base64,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" alt="NEXT" class="h-9 sm:h-10 w-auto object-contain" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm sm:text-base font-extrabold tracking-tight text-white">NEXT لمستحضرات التجميل</span>
+              <span class="text-[10px] font-extrabold bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 px-2 py-0.5 rounded-full">v5.3</span>
+            </div>
+            <p id="homeDateLabel" class="text-[11px] sm:text-xs text-emerald-100/80 font-medium mt-0.5"></p>
+          </div>
+        </div>
+        <button id="homeQuickSyncBtn" type="button" class="text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3 py-2 rounded-xl backdrop-blur-sm cursor-pointer transition-colors">
+          مزامنة الآن ↻
+        </button>
+      </div>
+
+      <div class="text-center space-y-3 py-2 sm:py-4">
+        <h2 id="homeWelcomeTitle" class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug">
+          Welcome
+        </h2>
+        <p class="text-xs sm:text-sm text-emerald-100/85 max-w-xl mx-auto leading-relaxed">
+          إدارة التحصيلات اليومية، كشوف حسابات العملاء، المديونيات، والمناديب في مكان واحد — متزامن لحظياً مع Google Sheets ويدعم التحليل التلقائي عبر Gemini.
+        </p>
+        <div id="homeAlertBadge" class="hidden inline-flex items-center gap-2 bg-rose-500/20 border border-rose-300/40 text-rose-100 text-xs font-bold px-3.5 py-1.5 rounded-full"></div>
+        <div class="pt-2">
+          <button id="homeEnterAppBtn" type="button" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base px-8 py-3.5 rounded-2xl shadow-xl shadow-emerald-950/50 transition-all hover:scale-[1.02] cursor-pointer">
+            <span>ابدأ العمل الآن</span>
+            <span class="text-lg leading-none">←</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-3.5 text-center space-y-1">
+          <div class="text-[11px] font-bold text-emerald-200/90">تحصيل اليوم</div>
+          <div id="homeKpiToday" class="text-base sm:text-lg font-extrabold text-white">0 ج.م</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-3.5 text-center space-y-1">
+          <div class="text-[11px] font-bold text-indigo-200/90">عدد العملاء</div>
+          <div id="homeKpiClients" class="text-base sm:text-lg font-extrabold text-white">0</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-3.5 text-center space-y-1">
+          <div class="text-[11px] font-bold text-amber-200/90">إجمالي المديونيات</div>
+          <div id="homeKpiDebts" class="text-base sm:text-lg font-extrabold text-white">0 ج.م</div>
+        </div>
+        <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm p-3.5 text-center space-y-1">
+          <div class="text-[11px] font-bold text-teal-200/90">المناديب</div>
+          <div id="homeKpiReps" class="text-base sm:text-lg font-extrabold text-white">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <button type="button" data-home-tab="collections" class="group rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 p-3.5 text-right transition-all cursor-pointer backdrop-blur-sm">
+          <div class="text-lg mb-1">💰</div>
+          <div class="text-xs sm:text-sm font-extrabold text-white group-hover:text-emerald-200">التحصيلات اليومية</div>
+          <div class="text-[10px] sm:text-[11px] text-emerald-100/75 mt-0.5">تسجيل ومتابعة التحصيل</div>
+        </button>
+        <button type="button" data-home-tab="clients" class="group rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 p-3.5 text-right transition-all cursor-pointer backdrop-blur-sm">
+          <div class="text-lg mb-1">👥</div>
+          <div class="text-xs sm:text-sm font-extrabold text-white group-hover:text-emerald-200">العملاء وكشوف الحساب</div>
+          <div class="text-[10px] sm:text-[11px] text-emerald-100/75 mt-0.5">الأرصدة وطباعة PDF</div>
+        </button>
+        <button type="button" data-home-tab="expenses" class="group rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 p-3.5 text-right transition-all cursor-pointer backdrop-blur-sm">
+          <div class="text-lg mb-1">🧾</div>
+          <div class="text-xs sm:text-sm font-extrabold text-white group-hover:text-emerald-200">المصروفات والموردين</div>
+          <div class="text-[10px] sm:text-[11px] text-emerald-100/75 mt-0.5">تسجيل المصروف والسداد</div>
+        </button>
+        <button type="button" data-home-tab="trips" class="group rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 p-3.5 text-right transition-all cursor-pointer backdrop-blur-sm">
+          <div class="text-lg mb-1">🚚</div>
+          <div class="text-xs sm:text-sm font-extrabold text-white group-hover:text-emerald-200">تجهيز الرحلة</div>
+          <div class="text-[10px] sm:text-[11px] text-emerald-100/75 mt-0.5">خطوط السير والفواتير</div>
+        </button>
+        <button type="button" data-home-tab="ai-upload" class="group rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 p-3.5 text-right transition-all cursor-pointer backdrop-blur-sm">
+          <div class="text-lg mb-1">📂</div>
+          <div class="text-xs sm:text-sm font-extrabold text-white group-hover:text-emerald-200">رفع الملفات (Gemini)</div>
+          <div class="text-[10px] sm:text-[11px] text-emerald-100/75 mt-0.5">مجلد PDF ومديونية وكشوف</div>
+        </button>
+        <button type="button" data-home-tab="settings" class="group rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 p-3.5 text-right transition-all cursor-pointer backdrop-blur-sm">
+          <div class="text-lg mb-1">⚙️</div>
+          <div class="text-xs sm:text-sm font-extrabold text-white group-hover:text-emerald-200">الإعدادات والمزامنة</div>
+          <div class="text-[10px] sm:text-[11px] text-emerald-100/75 mt-0.5">المناديب وجوجل شيت</div>
+        </button>
+      </div>
+
+      <div class="text-center text-[11px] text-emerald-100/60">
+        جميع البيانات محفوظة محلياً ومربوطة بـ Google Sheets
+      </div>
+    </div>
+  </div>
+
   <main class="max-w-2xl lg:max-w-5xl mx-auto space-y-5 no-print">
     <!-- رأس التطبيق + اختيار تاريخ اليومية -->
     <header id="dailyHeaderCard" class="bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white rounded-3xl p-4 sm:p-6 shadow-lg shadow-emerald-900/15 space-y-4">
@@ -62,8 +157,9 @@
             <h1 id="appHeaderTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">تحصيل</h1>
             <div class="flex items-center gap-2 flex-wrap mt-0.5">
               <p id="activeDateLabel" class="text-emerald-100/90 text-xs sm:text-sm font-medium">يومية اليوم</p>
-              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v4.9</span>
+              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v5.3</span>
               <span id="headerDevicePill" class="hidden text-[10px] font-bold bg-sky-500/25 border border-sky-200/40 text-white px-2 py-0.5 rounded-full"></span>
+              <button id="openHomeScreenBtn" type="button" class="text-[10px] font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white px-2 py-0.5 rounded-full cursor-pointer">الرئيسية</button>
             </div>
           </div>
         </div>
@@ -2021,6 +2117,21 @@
     </div>
   </div>
 
+  <!-- إشعار عند فتح البرنامج بالتعديلات والحركات الجديدة من باقي الأجهزة -->
+  <div id="recentChangesBanner" class="hidden fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-md z-50 bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-500/40 p-4 space-y-2.5 no-print" dir="rtl">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p id="recentChangesTitle" class="text-sm font-extrabold text-emerald-300">🔔 تعديلات جديدة منذ آخر فتح</p>
+        <p id="recentChangesSub" class="text-[11px] text-slate-300 mt-0.5"></p>
+      </div>
+      <button id="dismissRecentChangesBtn" type="button" class="text-slate-400 hover:text-white text-sm font-bold px-1.5 cursor-pointer">✕</button>
+    </div>
+    <div id="recentChangesList" class="max-h-52 overflow-y-auto space-y-1.5 text-xs"></div>
+    <div class="flex items-center justify-end gap-2 pt-1">
+      <button id="okRecentChangesBtn" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-xl cursor-pointer">تم الاطلاع</button>
+    </div>
+  </div>
+
   <!-- قالب الطباعة الحرارية (80mm) - تباين عالٍ أسود خالص -->
   <div id="thermalPrintWrapper" style="position: fixed; left: -10000px; top: 0; width: 280px; background: #ffffff; color: #000000; padding: 10px 8px; font-family: 'Cairo', 'Tahoma', Arial, sans-serif; -webkit-font-smoothing: none;" dir="rtl">
     <section id="thermalPrintContent" style="color:#000000; background:#ffffff; text-align:right; font-size:13px; font-weight:700; line-height:1.5;">
@@ -2137,6 +2248,95 @@
       category: item.category || 'general',
       date: item.date || (item.createdAt ? item.createdAt.slice(0, 10) : getTodayDateString())
     }));
+
+    const DELETED_LOG_KEY = 'daily_deleted_tombstones_v1';
+    function loadDeletedTombstones() {
+      try {
+        const raw = localStorage.getItem(DELETED_LOG_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveDeletedTombstones(arr) {
+      try { localStorage.setItem(DELETED_LOG_KEY, JSON.stringify((arr || []).slice(-500))); } catch (e) {}
+    }
+    function makeEntrySig(type, dateStr, amount, note) {
+      return [
+        String(type || ''),
+        String(dateStr || '').slice(0, 10),
+        Number(amount || 0).toFixed(2),
+        String(note || '').trim().toLowerCase()
+      ].join('|');
+    }
+    function applyRemoteDeletions(deletedLog) {
+      const localTombs = loadDeletedTombstones();
+      if (Array.isArray(deletedLog)) {
+        deletedLog.forEach((d) => {
+          const tType = String(d['النوع'] || d.type || '').trim();
+          const tId = String(d['معرف العملية'] || d.id || '').trim();
+          const tSig = String(d['التوقيع'] || d.sig || '').trim();
+          if (!tId && !tSig) return;
+          if (!localTombs.some((x) => (tId && x.id === tId) || (tSig && x.sig === tSig))) {
+            localTombs.push({ type: tType, id: tId, sig: tSig });
+          }
+        });
+        saveDeletedTombstones(localTombs);
+      }
+      const deletedIdSet = new Set(localTombs.map((t) => String(t.id || '').trim()).filter(Boolean));
+      const deletedSigSet = new Set(localTombs.map((t) => String(t.sig || '').trim()).filter(Boolean));
+
+      const beforeCols = collections.length;
+      collections = collections.filter((c) => {
+        const sig = makeEntrySig('collection', c.date, c.amount, c.note);
+        return !deletedIdSet.has(String(c.id || '').trim()) && !deletedSigSet.has(sig);
+      });
+      const removedCols = beforeCols - collections.length;
+      if (removedCols > 0) saveArray(COLLECTIONS_KEY, collections);
+
+      const beforeExps = expenses.length;
+      expenses = expenses.filter((ex) => {
+        const sig = makeEntrySig('expense', ex.date, ex.amount, ex.note);
+        return !deletedIdSet.has(String(ex.id || '').trim()) && !deletedSigSet.has(sig);
+      });
+      const removedExps = beforeExps - expenses.length;
+      if (removedExps > 0) saveArray(EXPENSES_KEY, expenses);
+
+      return { deletedIdSet, deletedSigSet, removedCols, removedExps };
+    }
+    function recordAndSyncDeletion(type, entry) {
+      if (!entry) return;
+      const eid = String(entry.id || '').trim();
+      const dateStr = String(entry.date || '').slice(0, 10);
+      const amount = Number(entry.amount) || 0;
+      const note = String(entry.note || (type === 'collection' ? 'عميل نقدي' : '')).trim();
+      const sig = makeEntrySig(type, dateStr, amount, note);
+      const list = loadDeletedTombstones();
+      if (!list.some((t) => (eid && t.id === eid) || t.sig === sig)) {
+        list.push({ type, id: eid, sig, date: dateStr, amount, note, deletedAt: new Date().toISOString() });
+        saveDeletedTombstones(list);
+      }
+      try {
+        const url = localStorage.getItem(GSHEET_URL_KEY) || '';
+        if (url && url.startsWith('https://script.google.com/')) {
+          const payload = {
+            action: type === 'collection' ? 'delete_collection' : 'delete_expense',
+            id: eid,
+            sig,
+            date: dateStr,
+            amount,
+            note,
+            clientId: entry.clientId || '',
+            deviceName: (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : ''),
+            repName: (typeof getActiveRepObj === 'function' && getActiveRepObj() ? getActiveRepObj().name : '')
+          };
+          fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
 
     const PDF_SEED_FLAG = 'daily_clients_pdf_seeded_v1';
     const DEFAULT_PDF_CLIENTS = [{"id": "pdf-1", "code": "7760", "name": "ADVICE COSMO STORE", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7760", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 11420.2, "repId": "", "repName": ""}, {"id": "pdf-2", "code": "7764", "name": "دمياط الجديده pipa", "phone": "", "governorate": "دمياط", "route": "", "address": "كود: 7764", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 882.04, "repId": "", "repName": ""}, {"id": "pdf-3", "code": "00500064", "name": "tato", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500064", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 29.35, "repId": "", "repName": ""}, {"id": "pdf-4", "code": "6641", "name": "أميرة السقا", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6641", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 990.0, "repId": "", "repName": ""}, {"id": "pdf-5", "code": "6472", "name": "ا جمال الموجي المنصوره", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 6472", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 6458.11, "repId": "", "repName": ""}, {"id": "pdf-6", "code": "7753", "name": "ا محمد (فوه )", "phone": "", "governorate": "كفر الشيخ", "route": "", "address": "كود: 7753", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 0.44, "repId": "", "repName": ""}, {"id": "pdf-7", "code": "8790", "name": "ا مصطفي الصعيدي", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 8790", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 22590.0, "repId": "", "repName": ""}, {"id": "pdf-8", "code": "2403", "name": "ابراهيم الغزاوى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 2403", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 219145.0, "repId": "", "repName": ""}, {"id": "pdf-9", "code": "00500174", "name": "احمد سمير الدسوقى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500174", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 4821.06, "repId": "", "repName": ""}, {"id": "pdf-10", "code": "00500081", "name": "احمد عبد الكريم قلين", "phone": "", "governorate": "كفر الشيخ", "route": "", "address": "كود: 00500081", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -43759.02, "repId": "", "repName": ""}, {"id": "pdf-11", "code": "00500137", "name": "احمد مجدى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500137", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 26132.33, "repId": "", "repName": ""}, {"id": "pdf-12", "code": "297", "name": "ارت المشاية", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 297", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 18094.1, "repId": "", "repName": ""}, {"id": "pdf-13", "code": "00500041", "name": "اسامه قمريين", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500041", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 120131.49, "repId": "", "repName": ""}, {"id": "pdf-14", "code": "7752", "name": "اسراء منصور", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7752", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 2318.9, "repId": "", "repName": ""}, {"id": "pdf-15", "code": "00500035", "name": "اسلام عزززت", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500035", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 494.82, "repId": "", "repName": ""}, {"id": "pdf-16", "code": "00500166", "name": "the one اسماء", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500166", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 10000.0, "repId": "", "repName": ""}, {"id": "pdf-17", "code": "00500168", "name": "اكرم عماد", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500168", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1787.0, "repId": "", "repName": ""}, {"id": "pdf-18", "code": "6528", "name": "الاء ابراهيم", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6528", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 2451.12, "repId": "", "repName": ""}, {"id": "pdf-19", "code": "8817", "name": "الاء مجدى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 8817", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1625.0, "repId": "", "repName": ""}, {"id": "pdf-20", "code": "8808", "name": "البارون جمصه", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 8808", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 0.0, "repId": "", "repName": ""}, {"id": "pdf-21", "code": "00500018", "name": "الدولية", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500018", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -44643.56, "repId": "", "repName": ""}, {"id": "pdf-22", "code": "00500020", "name": "الشونى بنها", "phone": "", "governorate": "القليوبية", "route": "", "address": "كود: 00500020", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 0.5, "repId": "", "repName": ""}, {"id": "pdf-23", "code": "7734", "name": "العلا ستور المنصوره", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 7734", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1182.79, "repId": "", "repName": ""}, {"id": "pdf-24", "code": "6585", "name": "انجى اونلاين ٢٠٢٣", "phone": "", "governorate": "أونلاين", "route": "", "address": "كود: 6585", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 11161.66, "repId": "", "repName": ""}, {"id": "pdf-25", "code": "300", "name": "اون لاين ٢٠٢٠", "phone": "", "governorate": "أونلاين", "route": "", "address": "كود: 300", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1485.94, "repId": "", "repName": ""}, {"id": "pdf-26", "code": "00500228", "name": "اون لاين جمله", "phone": "", "governorate": "أونلاين", "route": "", "address": "كود: 00500228", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 5451.08, "repId": "", "repName": ""}, {"id": "pdf-27", "code": "7710", "name": "اياد فاقوس", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 7710", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 14713.68, "repId": "", "repName": ""}, {"id": "pdf-28", "code": "6600", "name": "ايمان السويس", "phone": "", "governorate": "السويس", "route": "", "address": "كود: 6600", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 439.93, "repId": "", "repName": ""}, {"id": "pdf-29", "code": "2404", "name": "ايمان ذكى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 2404", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 2311.0, "repId": "", "repName": ""}, {"id": "pdf-30", "code": "2327", "name": "ايمن سوبر ماركت", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 2327", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 3600.0, "repId": "", "repName": ""}, {"id": "pdf-31", "code": "6500", "name": "ايه عرفات", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6500", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -87700.0, "repId": "", "repName": ""}, {"id": "pdf-32", "code": "00500128", "name": "بابا نويل", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500128", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 0.84, "repId": "", "repName": ""}, {"id": "pdf-33", "code": "00500005", "name": "بابلي شربين", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 00500005", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1.0, "repId": "", "repName": ""}, {"id": "pdf-34", "code": "8812", "name": "بسمة اونلاين", "phone": "", "governorate": "أونلاين", "route": "", "address": "كود: 8812", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 3031.7, "repId": "", "repName": ""}, {"id": "pdf-35", "code": "6586", "name": "بسمة اونلاين ٢٠٢٣", "phone": "", "governorate": "أونلاين", "route": "", "address": "كود: 6586", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 32064.52, "repId": "", "repName": ""}, {"id": "pdf-36", "code": "00500007", "name": "بلو ليدي شبين", "phone": "", "governorate": "المنوفية", "route": "", "address": "كود: 00500007", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 16000.0, "repId": "", "repName": ""}, {"id": "pdf-37", "code": "299", "name": "بنجور الاقصر", "phone": "", "governorate": "الأقصر", "route": "", "address": "كود: 299", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 0.8, "repId": "", "repName": ""}, {"id": "pdf-38", "code": "6477", "name": "بنك شربين", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 6477", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 662.68, "repId": "", "repName": ""}, {"id": "pdf-39", "code": "00500103", "name": "بوسي اسماعيلية", "phone": "", "governorate": "الإسماعيلية", "route": "", "address": "كود: 00500103", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -71185.96, "repId": "", "repName": ""}, {"id": "pdf-40", "code": "2365", "name": "بيوتى سنتر المطرية", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 2365", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 14941.78, "repId": "", "repName": ""}, {"id": "pdf-41", "code": "7767", "name": "تامر فرست", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7767", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 250.0, "repId": "", "repName": ""}, {"id": "pdf-42", "code": "6576", "name": "جبر منيا القمح", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 6576", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 18749.3, "repId": "", "repName": ""}, {"id": "pdf-43", "code": "7771", "name": "جلامور بنها", "phone": "", "governorate": "القليوبية", "route": "", "address": "كود: 7771", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 12652.78, "repId": "", "repName": ""}, {"id": "pdf-44", "code": "00500212", "name": "جون", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500212", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 5269.76, "repId": "", "repName": ""}, {"id": "pdf-45", "code": "6607", "name": "جون الزقازيق ( الفلل)", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 6607", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 13255.52, "repId": "", "repName": ""}, {"id": "pdf-46", "code": "00500172", "name": "جيرلز دمنهور", "phone": "", "governorate": "البحيرة", "route": "", "address": "كود: 00500172", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 11720.4, "repId": "", "repName": ""}, {"id": "pdf-47", "code": "00500190", "name": "جيرلش دمياط", "phone": "", "governorate": "دمياط", "route": "", "address": "كود: 00500190", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 18004.62, "repId": "", "repName": ""}, {"id": "pdf-48", "code": "2386", "name": "حازم", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 2386", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 12391.16, "repId": "", "repName": ""}, {"id": "pdf-49", "code": "4420", "name": "حريم السلطان", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 4420", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 2386.24, "repId": "", "repName": ""}, {"id": "pdf-50", "code": "7742", "name": "حسام حسنى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7742", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 78314.82, "repId": "", "repName": ""}, {"id": "pdf-51", "code": "00500109", "name": "حسنى بنها", "phone": "", "governorate": "القليوبية", "route": "", "address": "كود: 00500109", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 245641.78, "repId": "", "repName": ""}, {"id": "pdf-52", "code": "00500030", "name": "حمودة دمياط", "phone": "", "governorate": "دمياط", "route": "", "address": "كود: 00500030", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 62984.58, "repId": "", "repName": ""}, {"id": "pdf-53", "code": "6489", "name": "خالد تيتو", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6489", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 89414.85, "repId": "", "repName": ""}, {"id": "pdf-54", "code": "00500196", "name": "د جون (المنصوره )", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 00500196", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 5189.34, "repId": "", "repName": ""}, {"id": "pdf-55", "code": "276", "name": "د جون سيكرت", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 276", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 3826.49, "repId": "", "repName": ""}, {"id": "pdf-56", "code": "00500125", "name": "د جون شربين صيد مختار", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 00500125", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 0.86, "repId": "", "repName": ""}, {"id": "pdf-57", "code": "6571", "name": "د نهي انور", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6571", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 43652.27, "repId": "", "repName": ""}, {"id": "pdf-58", "code": "2323", "name": "داليا مسعود", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 2323", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 4050.99, "repId": "", "repName": ""}, {"id": "pdf-59", "code": "6667", "name": "دكتور يوسف نصر", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6667", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 6480.1, "repId": "", "repName": ""}, {"id": "pdf-60", "code": "00500049", "name": "دودى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500049", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 13039.35, "repId": "", "repName": ""}, {"id": "pdf-61", "code": "6688", "name": "ذا ليدي المنصوره", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 6688", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -0.27, "repId": "", "repName": ""}, {"id": "pdf-62", "code": "8800", "name": "ذكريا الغريب", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 8800", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 3318.5, "repId": "", "repName": ""}, {"id": "pdf-63", "code": "6614", "name": "رضوى هشام المنصورة", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 6614", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -1.12, "repId": "", "repName": ""}, {"id": "pdf-64", "code": "5467", "name": "روان احمد ربيع", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 5467", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 6124.2, "repId": "", "repName": ""}, {"id": "pdf-65", "code": "00500012", "name": "روج دمياط", "phone": "", "governorate": "دمياط", "route": "", "address": "كود: 00500012", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 28006.46, "repId": "", "repName": ""}, {"id": "pdf-66", "code": "6471", "name": "ريهام الحديدى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6471", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 948.0, "repId": "", "repName": ""}, {"id": "pdf-67", "code": "00500011", "name": "زووم منيه النصر", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 00500011", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 10451.34, "repId": "", "repName": ""}, {"id": "pdf-68", "code": "6649", "name": "سالى مجدى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6649", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 44.0, "repId": "", "repName": ""}, {"id": "pdf-69", "code": "00500042", "name": "ساندى الزقازيق", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 00500042", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -1179.41, "repId": "", "repName": ""}, {"id": "pdf-70", "code": "7774", "name": "سكره دمياط القديمه", "phone": "", "governorate": "دمياط", "route": "", "address": "كود: 7774", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 129754.12, "repId": "", "repName": ""}, {"id": "pdf-71", "code": "8813", "name": "سلطانه لاروز", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 8813", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 43.0, "repId": "", "repName": ""}, {"id": "pdf-72", "code": "00500119", "name": "سنتر امجد", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500119", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 6702.47, "repId": "", "repName": ""}, {"id": "pdf-73", "code": "7786", "name": "سيلفر فلاور", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7786", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 31499.72, "repId": "", "repName": ""}, {"id": "pdf-74", "code": "00500088", "name": "شادى فاقوس", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 00500088", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1904.99, "repId": "", "repName": ""}, {"id": "pdf-75", "code": "6657", "name": "شروق سمير", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6657", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -26.0, "repId": "", "repName": ""}, {"id": "pdf-76", "code": "8791", "name": "ص امل الجوهرى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 8791", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -477.61, "repId": "", "repName": ""}, {"id": "pdf-77", "code": "00500106", "name": "ص بازيد اشمون", "phone": "", "governorate": "المنوفية", "route": "", "address": "كود: 00500106", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 11794.32, "repId": "", "repName": ""}, {"id": "pdf-78", "code": "00500177", "name": "ص طيبة فاقوس", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 00500177", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 16750.25, "repId": "", "repName": ""}, {"id": "pdf-79", "code": "2369", "name": "ص عمر فاقوس", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 2369", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 12535.56, "repId": "", "repName": ""}, {"id": "pdf-80", "code": "7719", "name": "ص محمود نجم", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7719", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 491.07, "repId": "", "repName": ""}, {"id": "pdf-81", "code": "256", "name": "ص. طيبة الزقازيق", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 256", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 3005.08, "repId": "", "repName": ""}, {"id": "pdf-82", "code": "00500024", "name": "ص. نهى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500024", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 6929.75, "repId": "", "repName": ""}, {"id": "pdf-83", "code": "7723", "name": "صابر الاشقر", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7723", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 35938.0, "repId": "", "repName": ""}, {"id": "pdf-84", "code": "6563", "name": "صبايا المنصوره", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 6563", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -23226.0, "repId": "", "repName": ""}, {"id": "pdf-85", "code": "00500089", "name": "صبايا فاقوس العدوى", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 00500089", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 36.58, "repId": "", "repName": ""}, {"id": "pdf-86", "code": "6494", "name": "صيد الية حمزة", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6494", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 4034.93, "repId": "", "repName": ""}, {"id": "pdf-87", "code": "00500124", "name": "صيدالية مروة فاقوس", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 00500124", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 48.44, "repId": "", "repName": ""}, {"id": "pdf-88", "code": "6544", "name": "صيدلية الدوحة", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6544", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 32767.24, "repId": "", "repName": ""}, {"id": "pdf-89", "code": "00500214", "name": "صيدليه دراهم", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500214", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 3696.75, "repId": "", "repName": ""}, {"id": "pdf-90", "code": "00500175", "name": "ضي القمر الزرقا مصطفي شعلان", "phone": "", "governorate": "دمياط", "route": "", "address": "كود: 00500175", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -1034.63, "repId": "", "repName": ""}, {"id": "pdf-91", "code": "00500149", "name": "عبد السلام تلا", "phone": "", "governorate": "المنوفية", "route": "", "address": "كود: 00500149", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 8674.01, "repId": "", "repName": ""}, {"id": "pdf-92", "code": "245", "name": "عجز المخزن", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 245", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1.0, "repId": "", "repName": ""}, {"id": "pdf-93", "code": "6541", "name": "عمر السحيتي", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6541", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 2505.0, "repId": "", "repName": ""}, {"id": "pdf-94", "code": "2335", "name": "عمر مورا", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 2335", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 8638.4, "repId": "", "repName": ""}, {"id": "pdf-95", "code": "6681", "name": "عمر يحيي بورسعيد", "phone": "", "governorate": "بورسعيد", "route": "", "address": "كود: 6681", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 459.88, "repId": "", "repName": ""}, {"id": "pdf-96", "code": "00500010", "name": "عمرو باريس", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500010", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 6047.44, "repId": "", "repName": ""}, {"id": "pdf-97", "code": "00500050", "name": "عمرو محل فيميل", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500050", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 12519.93, "repId": "", "repName": ""}, {"id": "pdf-98", "code": "6484", "name": "عويضه كفر الشيخ", "phone": "", "governorate": "كفر الشيخ", "route": "", "address": "كود: 6484", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 4094.9, "repId": "", "repName": ""}, {"id": "pdf-99", "code": "2353", "name": "غزاله المنيا", "phone": "", "governorate": "المنيا", "route": "", "address": "كود: 2353", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 5996.64, "repId": "", "repName": ""}, {"id": "pdf-100", "code": "00500082", "name": "فاضل السكه الجديده", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 00500082", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -1597.79, "repId": "", "repName": ""}, {"id": "pdf-101", "code": "6599", "name": "فرح اشرف", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6599", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1274.0, "repId": "", "repName": ""}, {"id": "pdf-102", "code": "00500026", "name": "فور يو بنها", "phone": "", "governorate": "القليوبية", "route": "", "address": "كود: 00500026", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 6101.51, "repId": "", "repName": ""}, {"id": "pdf-103", "code": "7747", "name": "فيكتوريا فاقوس", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 7747", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 0.52, "repId": "", "repName": ""}, {"id": "pdf-104", "code": "00500029", "name": "فيونكه ديرب", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 00500029", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 489.59, "repId": "", "repName": ""}, {"id": "pdf-105", "code": "00500091", "name": "قرطبة", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500091", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 29417.23, "repId": "", "repName": ""}, {"id": "pdf-106", "code": "2377", "name": "كارولين لطيف", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 2377", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 2.82, "repId": "", "repName": ""}, {"id": "pdf-107", "code": "6483", "name": ".كاريزما دمياط", "phone": "", "governorate": "دمياط", "route": "", "address": "كود: 6483", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1552.07, "repId": "", "repName": ""}, {"id": "pdf-108", "code": "262", "name": "كراويه كفر الشيخ", "phone": "", "governorate": "كفر الشيخ", "route": "", "address": "كود: 262", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 219671.54, "repId": "", "repName": ""}, {"id": "pdf-109", "code": "00500112", "name": "كريم فاقوس", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 00500112", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -28.25, "repId": "", "repName": ""}, {"id": "pdf-110", "code": "2343", "name": "لارا محمد", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 2343", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 3683.0, "repId": "", "repName": ""}, {"id": "pdf-111", "code": "00500031", "name": "لاروز محمد", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500031", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 42688.74, "repId": "", "repName": ""}, {"id": "pdf-112", "code": "00500133", "name": "لمسه جمال دمياط", "phone": "", "governorate": "دمياط", "route": "", "address": "كود: 00500133", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 15882.09, "repId": "", "repName": ""}, {"id": "pdf-113", "code": "8805", "name": "لوكاس الزقازيق ٢", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 8805", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 65.0, "repId": "", "repName": ""}, {"id": "pdf-114", "code": "00500017", "name": "مجدي دمياط", "phone": "", "governorate": "دمياط", "route": "", "address": "كود: 00500017", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 10000.0, "repId": "", "repName": ""}, {"id": "pdf-115", "code": "6655", "name": "lavery محل", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6655", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 12540.0, "repId": "", "repName": ""}, {"id": "pdf-116", "code": "263", "name": "محل روج السويس", "phone": "", "governorate": "السويس", "route": "", "address": "كود: 263", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -1088.17, "repId": "", "repName": ""}, {"id": "pdf-117", "code": "7737", "name": "محل روز شبين القناطر", "phone": "", "governorate": "القليوبية", "route": "", "address": "كود: 7737", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 11430.19, "repId": "", "repName": ""}, {"id": "pdf-118", "code": "5437", "name": "محل سيفورا", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 5437", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 11186.96, "repId": "", "repName": ""}, {"id": "pdf-119", "code": "6692", "name": "محل كنوز", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6692", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 9.88, "repId": "", "repName": ""}, {"id": "pdf-120", "code": "7757", "name": "محل لوكاس الزقازبق", "phone": "", "governorate": "الشرقية", "route": "", "address": "كود: 7757", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 57.0, "repId": "", "repName": ""}, {"id": "pdf-121", "code": "00500058", "name": "محمد السقا", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500058", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1010.0, "repId": "", "repName": ""}, {"id": "pdf-122", "code": "00500094", "name": "محمد حشيش", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500094", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 5750.26, "repId": "", "repName": ""}, {"id": "pdf-123", "code": "304", "name": "محمد دكرنس", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 304", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 21798.94, "repId": "", "repName": ""}, {"id": "pdf-124", "code": "00500078", "name": "محمود شوقي", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500078", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 93.0, "repId": "", "repName": ""}, {"id": "pdf-125", "code": "6546", "name": "محمود عبد الرحمن ميركاتو كايرو", "phone": "", "governorate": "القاهرة", "route": "", "address": "كود: 6546", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 26222.99, "repId": "", "repName": ""}, {"id": "pdf-126", "code": "00500032", "name": "مروان", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500032", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -212.95, "repId": "", "repName": ""}, {"id": "pdf-127", "code": "00500003", "name": "مزايا دسوق", "phone": "", "governorate": "كفر الشيخ", "route": "", "address": "كود: 00500003", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 27700.0, "repId": "", "repName": ""}, {"id": "pdf-128", "code": "00500115", "name": "مزايا فارسكور", "phone": "", "governorate": "دمياط", "route": "", "address": "كود: 00500115", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 10216.31, "repId": "", "repName": ""}, {"id": "pdf-129", "code": "00500156", "name": "مسايا مول", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500156", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 2339.18, "repId": "", "repName": ""}, {"id": "pdf-130", "code": "00500068", "name": "معتز دكرنس", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 00500068", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 1004.6, "repId": "", "repName": ""}, {"id": "pdf-131", "code": "6522", "name": "منى ابو المجد بيلا", "phone": "", "governorate": "كفر الشيخ", "route": "", "address": "كود: 6522", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 939.15, "repId": "", "repName": ""}, {"id": "pdf-132", "code": "6631", "name": "نانسى مكرم", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 6631", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 5686.75, "repId": "", "repName": ""}, {"id": "pdf-133", "code": "259", "name": "نسمه", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 259", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 4925.78, "repId": "", "repName": ""}, {"id": "pdf-134", "code": "7746", "name": "نهلة السبكى", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7746", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 325.0, "repId": "", "repName": ""}, {"id": "pdf-135", "code": "7713", "name": "نيرمين شرف", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7713", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -93.71, "repId": "", "repName": ""}, {"id": "pdf-136", "code": "8811", "name": "هالة جلال", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 8811", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 278.0, "repId": "", "repName": ""}, {"id": "pdf-137", "code": "00500004", "name": "هاي لايت شبين", "phone": "", "governorate": "المنوفية", "route": "", "address": "كود: 00500004", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 23746.0, "repId": "", "repName": ""}, {"id": "pdf-138", "code": "7783", "name": "هبة جلال", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7783", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 750.0, "repId": "", "repName": ""}, {"id": "pdf-139", "code": "00500132", "name": "وسيم ميراج", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 00500132", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 2085.0, "repId": "", "repName": ""}, {"id": "pdf-140", "code": "6552", "name": "وفاء عبد الخالق المنصورة", "phone": "", "governorate": "الدقهلية", "route": "", "address": "كود: 6552", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 270.0, "repId": "", "repName": ""}, {"id": "pdf-141", "code": "8818", "name": "وليد خالد", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 8818", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 14716.99, "repId": "", "repName": ""}, {"id": "pdf-142", "code": "274", "name": "وليد وام", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 274", "createdAt": "2026-12-16T18:33:00.000Z", "balance": -54.74, "repId": "", "repName": ""}, {"id": "pdf-143", "code": "7706", "name": "يمنى محمد", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 7706", "createdAt": "2026-12-16T18:33:00.000Z", "balance": 4517.0, "repId": "", "repName": ""}, {"id": "pdf-2362", "code": "2362", "name": "المكتب", "phone": "", "governorate": "غير محدد", "route": "", "address": "كود: 2362", "createdAt": "2026-12-17T16:28:00.000Z", "balance": 35.0, "repId": "", "repName": ""}];
@@ -3376,9 +3576,13 @@
           deleteBtn.textContent = 'حذف';
           deleteBtn.className = 'text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer';
           deleteBtn.addEventListener('click', () => {
+            const delName = client.name || '';
             clients = clients.filter((c) => c.id !== client.id);
             saveArray(CLIENTS_KEY, clients);
             renderClients();
+            if (typeof autoPushClientsAndRoutes === 'function') {
+              autoPushClientsAndRoutes('حذف عميل', delName);
+            }
           });
 
           actionsDiv.appendChild(collectBtn);
@@ -3514,9 +3718,13 @@
                 ? { ...c, balance: Number(((Number(c.balance) || 0) + (Number(entry.amount) || 0)).toFixed(2)) }
                 : c);
               saveArray(CLIENTS_KEY, clients);
+              if (typeof autoPushClientsAndRoutes === 'function') {
+                autoPushClientsAndRoutes('استرجاع رصيد بعد حذف تحصيل', entry.note || '');
+              }
             }
             collections = collections.filter((item) => item.id !== entry.id);
             saveArray(COLLECTIONS_KEY, collections);
+            recordAndSyncDeletion('collection', entry);
             render();
           });
 
@@ -3604,6 +3812,7 @@
           deleteBtn.addEventListener('click', () => {
             expenses = expenses.filter((item) => item.id !== exp.id);
             saveArray(EXPENSES_KEY, expenses);
+            recordAndSyncDeletion('expense', exp);
             render();
           });
 
@@ -3864,6 +4073,7 @@
 
       if (editingTarget.kind === 'collection') {
         const oldCol = collections.find((item) => item.id === editingTarget.id);
+        const balChanged = Boolean(oldCol && oldCol.clientId && Math.abs(newAmount - (Number(oldCol.amount) || 0)) >= 0.01);
         if (oldCol && oldCol.clientId) {
           const diff = newAmount - (Number(oldCol.amount) || 0);
           clients = clients.map((c) => c.id === oldCol.clientId
@@ -3871,15 +4081,65 @@
             : c);
           saveArray(CLIENTS_KEY, clients);
         }
-        collections = collections.map((item) => item.id === editingTarget.id
-          ? { ...item, method: editTypeSelect.value, amount: newAmount, note: editNoteInput.value.trim(), notes: editDetailsNoteInput.value.trim() }
-          : item);
+        let updatedCol = null;
+        collections = collections.map((item) => {
+          if (item.id === editingTarget.id) {
+            updatedCol = { ...item, method: editTypeSelect.value, amount: newAmount, note: editNoteInput.value.trim(), notes: editDetailsNoteInput.value.trim() };
+            return updatedCol;
+          }
+          return item;
+        });
         saveArray(COLLECTIONS_KEY, collections);
+        if (updatedCol && typeof postGsheetAction === 'function') {
+          postGsheetAction({
+            action: 'update_collection',
+            oldId: oldCol ? oldCol.id : updatedCol.id,
+            oldDate: oldCol ? oldCol.date : updatedCol.date,
+            oldAmount: oldCol ? Number(oldCol.amount) || 0 : newAmount,
+            oldNote: oldCol ? (oldCol.note || 'عميل نقدي') : (updatedCol.note || 'عميل نقدي'),
+            entry: {
+              id: updatedCol.id,
+              date: updatedCol.date,
+              time: updatedCol.createdAt ? formatTime(updatedCol.createdAt) : '',
+              note: updatedCol.note || 'عميل نقدي',
+              methodLabel: (METHOD_META[updatedCol.method] || METHOD_META.cash).label,
+              amount: Number(updatedCol.amount) || 0,
+              notes: updatedCol.notes || ''
+            }
+          }, '✓ تم تعديل التحصيل');
+          if (balChanged && typeof autoPushClientsAndRoutes === 'function') {
+            autoPushClientsAndRoutes('تعديل تحصيل وتحديث رصيد', updatedCol.note || '');
+          }
+        }
       } else {
-        expenses = expenses.map((item) => item.id === editingTarget.id
-          ? { ...item, category: editTypeSelect.value, amount: newAmount, note: editNoteInput.value.trim(), notes: editDetailsNoteInput.value.trim() }
-          : item);
+        const oldExp = expenses.find((item) => item.id === editingTarget.id);
+        let updatedExp = null;
+        expenses = expenses.map((item) => {
+          if (item.id === editingTarget.id) {
+            updatedExp = { ...item, category: editTypeSelect.value, amount: newAmount, note: editNoteInput.value.trim(), notes: editDetailsNoteInput.value.trim() };
+            return updatedExp;
+          }
+          return item;
+        });
         saveArray(EXPENSES_KEY, expenses);
+        if (updatedExp && typeof postGsheetAction === 'function') {
+          postGsheetAction({
+            action: 'update_expense',
+            oldId: oldExp ? oldExp.id : updatedExp.id,
+            oldDate: oldExp ? oldExp.date : updatedExp.date,
+            oldAmount: oldExp ? Number(oldExp.amount) || 0 : newAmount,
+            oldNote: oldExp ? (oldExp.note || '') : (updatedExp.note || ''),
+            entry: {
+              id: updatedExp.id,
+              date: updatedExp.date,
+              time: updatedExp.createdAt ? formatTime(updatedExp.createdAt) : '',
+              categoryLabel: (EXPENSE_META[updatedExp.category] || EXPENSE_META.general).label,
+              note: updatedExp.note || '',
+              amount: Number(updatedExp.amount) || 0,
+              notes: updatedExp.notes || ''
+            }
+          }, '✓ تم تعديل المصروف');
+        }
       }
 
       editingTarget = null;
@@ -5332,6 +5592,12 @@
       return jsonOut_({ ok: true, action: action });
     }
 
+    if (action === 'sync_reps' && Array.isArray(payload.reps)) {
+      writeRepsSheet_(ss, payload.reps);
+      appendAuditLog_(ss, deviceName, actorRep, 'تحديث المناديب', payload.logDetail || ('عدد المناديب: ' + payload.reps.length), 0, payload.logId || '');
+      return jsonOut_({ ok: true, action: action });
+    }
+
     if (action === 'sync_routes' && Array.isArray(payload.customRoutes)) {
       writeRoutesSheet_(ss, payload.customRoutes);
       appendAuditLog_(ss, deviceName, actorRep, 'تحديث خطوط السير', payload.logDetail || ('عدد الخطوط: ' + payload.customRoutes.length), 0, payload.logId || '');
@@ -5344,6 +5610,44 @@
       return jsonOut_({ ok: true, action: action });
     }
 
+    if (action === 'delete_collection') {
+      var delColRes = deleteRowByIdOrSig_(ss, 'التحصيلات', payload.id, 'التاريخ', payload.date, 'المبلغ', payload.amount, 'اسم العميل', payload.note);
+      appendTombstone_(ss, 'collection', payload.id, payload.sig, payload.deviceName || deviceName);
+      appendAuditLog_(ss, deviceName, actorRep, 'حذف تحصيل', (payload.note || 'عميل نقدي') + (delColRes ? ' (حُذف من الشيت)' : ' (سُجّل بالمحذوفات)'), Number(payload.amount) || 0, payload.id || '');
+      return jsonOut_({ ok: true, action: action, deleted: delColRes });
+    }
+
+    if (action === 'update_collection' && payload.entry) {
+      var uCol = updateRowByIdOrSig_(ss, 'التحصيلات', payload.oldId || payload.entry.id, 'التاريخ', payload.oldDate || payload.entry.date, 'المبلغ', payload.oldAmount, 'اسم العميل', payload.oldNote, {
+        'المبلغ': Number(payload.entry.amount) || 0,
+        'طريقة التحصيل': payload.entry.methodLabel || 'دفع نقدي',
+        'اسم العميل': payload.entry.note || 'عميل نقدي',
+        'ملاحظات': payload.entry.notes || ''
+      });
+      if (!uCol) appendCollectionSafe_(ss, payload.entry);
+      appendAuditLog_(ss, deviceName, actorRep, 'تعديل تحصيل', (payload.entry.note || 'عميل نقدي') + ' (' + (payload.entry.methodLabel || '') + ')', Number(payload.entry.amount) || 0, payload.entry.id || '');
+      return jsonOut_({ ok: true, action: action, updated: uCol });
+    }
+
+    if (action === 'update_expense' && payload.entry) {
+      var uExp = updateRowByIdOrSig_(ss, 'المصروفات والموردين', payload.oldId || payload.entry.id, 'التاريخ', payload.oldDate || payload.entry.date, 'المبلغ', payload.oldAmount, 'البيان / المورد', payload.oldNote, {
+        'المبلغ': Number(payload.entry.amount) || 0,
+        'التصنيف': payload.entry.categoryLabel || 'مصروف عام',
+        'البيان / المورد': payload.entry.note || '',
+        'ملاحظات': payload.entry.notes || ''
+      });
+      if (!uExp) appendExpenseSafe_(ss, payload.entry);
+      appendAuditLog_(ss, deviceName, actorRep, 'تعديل مصروف', (payload.entry.note || '') + ' (' + (payload.entry.categoryLabel || '') + ')', Number(payload.entry.amount) || 0, payload.entry.id || '');
+      return jsonOut_({ ok: true, action: action, updated: uExp });
+    }
+
+    if (action === 'delete_expense') {
+      var delExpRes = deleteRowByIdOrSig_(ss, 'المصروفات والموردين', payload.id, 'التاريخ', payload.date, 'المبلغ', payload.amount, 'البيان / المورد', payload.note);
+      appendTombstone_(ss, 'expense', payload.id, payload.sig, payload.deviceName || deviceName);
+      appendAuditLog_(ss, deviceName, actorRep, 'حذف مصروف', (payload.note || '') + (delExpRes ? ' (حُذف من الشيت)' : ' (سُجّل بالمحذوفات)'), Number(payload.amount) || 0, payload.id || '');
+      return jsonOut_({ ok: true, action: action, deleted: delExpRes });
+    }
+
     if (action === 'sync_sales' && Array.isArray(payload.dailySales)) {
       payload.dailySales.forEach(function(sl) { appendSaleSafe_(ss, sl); });
       if (Array.isArray(payload.clients)) writeClientsSheet_(ss, payload.clients);
@@ -5353,8 +5657,34 @@
 
     if (Array.isArray(payload.clients)) writeClientsSheet_(ss, payload.clients);
     if (Array.isArray(payload.customRoutes)) writeRoutesSheet_(ss, payload.customRoutes);
-    if (Array.isArray(payload.collections)) payload.collections.forEach(function(col) { appendCollectionSafe_(ss, col); });
-    if (Array.isArray(payload.expenses)) payload.expenses.forEach(function(ex) { appendExpenseSafe_(ss, ex); });
+    if (Array.isArray(payload.reps)) writeRepsSheet_(ss, payload.reps);
+    if (Array.isArray(payload.deletedItems)) {
+      payload.deletedItems.forEach(function(d) {
+        if (!d) return;
+        if (d.type === 'collection') {
+          deleteRowByIdOrSig_(ss, 'التحصيلات', d.id, 'التاريخ', d.date, 'المبلغ', d.amount, 'اسم العميل', d.note);
+          appendTombstone_(ss, 'collection', d.id, d.sig, deviceName);
+        } else if (d.type === 'expense') {
+          deleteRowByIdOrSig_(ss, 'المصروفات والموردين', d.id, 'التاريخ', d.date, 'المبلغ', d.amount, 'البيان / المورد', d.note);
+          appendTombstone_(ss, 'expense', d.id, d.sig, deviceName);
+        }
+      });
+    }
+    var tombMap = readTombstoneMap_(ss);
+    if (Array.isArray(payload.collections)) {
+      payload.collections.forEach(function(col) {
+        var cSig = 'collection|' + String(col.date || '').slice(0, 10) + '|' + Number(col.amount || 0).toFixed(2) + '|' + String(col.note || 'عميل نقدي').trim().toLowerCase();
+        if (tombMap[String(col.id || '').trim()] || tombMap[cSig]) return;
+        appendCollectionSafe_(ss, col);
+      });
+    }
+    if (Array.isArray(payload.expenses)) {
+      payload.expenses.forEach(function(ex) {
+        var eSig = 'expense|' + String(ex.date || '').slice(0, 10) + '|' + Number(ex.amount || 0).toFixed(2) + '|' + String(ex.note || '').trim().toLowerCase();
+        if (tombMap[String(ex.id || '').trim()] || tombMap[eSig]) return;
+        appendExpenseSafe_(ss, ex);
+      });
+    }
     if (Array.isArray(payload.trips)) writeTripsSheet_(ss, payload.trips, deviceName);
     if (Array.isArray(payload.dailySales)) payload.dailySales.forEach(function(sl) { appendSaleSafe_(ss, sl); });
     appendAuditLog_(ss, deviceName, actorRep, 'مزامنة شاملة', 'إرسال كافة البيانات إلى الشيت', 0, '');
@@ -5373,11 +5703,13 @@ function doGet() {
     ok: true,
     clients: readSheetObjects_(ss, 'العملاء'),
     customRoutes: readSheetObjects_(ss, 'خطوط السير'),
+    reps: readSheetObjects_(ss, 'المندوبين'),
     collections: readSheetObjects_(ss, 'التحصيلات'),
     expenses: readSheetObjects_(ss, 'المصروفات والموردين'),
     trips: readSheetObjects_(ss, 'تجهيز الرحلات'),
     dailySales: readSheetObjects_(ss, 'المبيعات اليومية'),
-    auditLog: readSheetObjects_(ss, 'سجل الحركات')
+    auditLog: readSheetObjects_(ss, 'سجل الحركات'),
+    deletedLog: readSheetObjects_(ss, 'المحذوفات')
   });
 }
 
@@ -5462,6 +5794,116 @@ function appendAuditLog_(ss, deviceName, repName, actionType, detail, amount, re
   ensureHeaders_(sh, headers);
   var ts = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone() || 'Africa/Cairo', 'yyyy-MM-dd HH:mm:ss');
   sh.appendRow([ts, deviceName || 'غير مسمّى', repName || '', actionType || '', detail || '', Number(amount) || 0, refId || '']);
+}
+
+function writeRepsSheet_(ss, reps) {
+  var headers = ['معرف المندوب', 'اسم المندوب', 'رقم الهاتف'];
+  var sh = ss.getSheetByName('المندوبين') || ss.insertSheet('المندوبين');
+  sh.clearContents();
+  sh.appendRow(headers);
+  if (!reps || !reps.length) return;
+  var rows = reps.map(function(r) {
+    return [String(r.id || ''), String(r.name || ''), String(r.phone || '')];
+  });
+  sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+}
+
+function appendTombstone_(ss, type, id, sig, deviceName) {
+  var sh = ss.getSheetByName('المحذوفات') || ss.insertSheet('المحذوفات');
+  var cols = ensureHeaders_(sh, ['النوع', 'معرف العملية', 'التوقيع', 'تاريخ الحذف', 'الجهاز']);
+  var eid = String(id || '').trim();
+  var s = String(sig || '').trim();
+  if (sh.getLastRow() > 1) {
+    var vals = sh.getRange(2, 1, sh.getLastRow() - 1, cols.length).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var rId = String(vals[i][1] || '').trim();
+      var rSig = String(vals[i][2] || '').trim();
+      if ((eid && rId === eid) || (s && rSig === s)) return;
+    }
+  }
+  sh.appendRow([String(type || ''), eid, s, new Date().toISOString(), String(deviceName || '')]);
+}
+
+function readTombstoneMap_(ss) {
+  var map = {};
+  var sh = ss.getSheetByName('المحذوفات');
+  if (!sh || sh.getLastRow() < 2) return map;
+  var vals = sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(3, sh.getLastColumn())).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var rId = String(vals[i][1] || '').trim();
+    var rSig = String(vals[i][2] || '').trim();
+    if (rId) map[rId] = true;
+    if (rSig) map[rSig] = true;
+  }
+  return map;
+}
+
+function deleteRowByIdOrSig_(ss, sheetName, id, dateCol, dateVal, amtCol, amtVal, noteCol, noteVal) {
+  var sh = ss.getSheetByName(sheetName);
+  if (!sh || sh.getLastRow() < 2) return false;
+  var headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  var idIdx = headers.indexOf('معرف العملية');
+  var dIdx = headers.indexOf(dateCol);
+  var aIdx = headers.indexOf(amtCol);
+  var nIdx = headers.indexOf(noteCol);
+  var eid = String(id || '').trim();
+  var targetD = String(dateVal || '').slice(0, 10);
+  var targetA = Number(amtVal || 0);
+  var targetN = String(noteVal || '').trim().toLowerCase();
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  var deleted = false;
+  for (var i = rows.length - 1; i >= 0; i--) {
+    var row = rows[i];
+    var rId = idIdx >= 0 ? String(row[idIdx] || '').trim() : '';
+    var matchById = eid && rId && rId === eid;
+    var rD = '';
+    if (dIdx >= 0 && row[dIdx]) {
+      rD = (row[dIdx] instanceof Date) ? Utilities.formatDate(row[dIdx], 'Africa/Cairo', 'yyyy-MM-dd') : String(row[dIdx]).slice(0, 10);
+    }
+    var rA = aIdx >= 0 ? Number(row[aIdx] || 0) : 0;
+    var rN = nIdx >= 0 ? String(row[nIdx] || '').trim().toLowerCase() : '';
+    var matchBySig = targetD && targetA > 0 && rD === targetD && Math.abs(rA - targetA) < 0.01 && (!targetN || rN === targetN);
+    if (matchById || matchBySig) {
+      sh.deleteRow(i + 2);
+      deleted = true;
+    }
+  }
+  return deleted;
+}
+
+function updateRowByIdOrSig_(ss, sheetName, id, dateCol, dateVal, amtCol, amtVal, noteCol, noteVal, updates) {
+  var sh = ss.getSheetByName(sheetName);
+  if (!sh || sh.getLastRow() < 2) return false;
+  var headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  var idIdx = headers.indexOf('معرف العملية');
+  var dIdx = headers.indexOf(dateCol);
+  var aIdx = headers.indexOf(amtCol);
+  var nIdx = headers.indexOf(noteCol);
+  var eid = String(id || '').trim();
+  var targetD = String(dateVal || '').slice(0, 10);
+  var targetA = Number(amtVal || 0);
+  var targetN = String(noteVal || '').trim().toLowerCase();
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  for (var i = rows.length - 1; i >= 0; i--) {
+    var row = rows[i];
+    var rId = idIdx >= 0 ? String(row[idIdx] || '').trim() : '';
+    var matchById = eid && rId && rId === eid;
+    var rD = '';
+    if (dIdx >= 0 && row[dIdx]) {
+      rD = (row[dIdx] instanceof Date) ? Utilities.formatDate(row[dIdx], 'Africa/Cairo', 'yyyy-MM-dd') : String(row[dIdx]).slice(0, 10);
+    }
+    var rA = aIdx >= 0 ? Number(row[aIdx] || 0) : 0;
+    var rN = nIdx >= 0 ? String(row[nIdx] || '').trim().toLowerCase() : '';
+    var matchBySig = targetD && targetA > 0 && rD === targetD && Math.abs(rA - targetA) < 0.01 && (!targetN || rN === targetN);
+    if (matchById || matchBySig) {
+      Object.keys(updates || {}).forEach(function(colName) {
+        var cIdx = headers.indexOf(colName);
+        if (cIdx >= 0) sh.getRange(i + 2, cIdx + 1).setValue(updates[colName]);
+      });
+      return true;
+    }
+  }
+  return false;
 }
 
 function appendCollectionSafe_(ss, col) {
@@ -5630,6 +6072,8 @@ function readSheetObjects_(ss, name) {
       const payload = {
         deviceName: (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : ''),
         repName: (getActiveRepObj() ? getActiveRepObj().name : ''),
+        deletedItems: loadDeletedTombstones(),
+        reps: reps,
         customRoutes: customRoutes,
         dailySales: dailySales.map((s) => ({ ...s, deviceName: s.deviceName || (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : '') })),
         clients: clients.map((c) => ({
@@ -5746,6 +6190,8 @@ function readSheetObjects_(ss, name) {
           saveArray(CLIENTS_KEY, clients);
         }
 
+        const addedReps = mergeRemoteReps(data.reps);
+        const { deletedIdSet, deletedSigSet, removedCols, removedExps } = applyRemoteDeletions(data.deletedLog);
         let newCols = 0;
         if (Array.isArray(data.collections)) {
           data.collections.forEach((row) => {
@@ -5753,11 +6199,14 @@ function readSheetObjects_(ss, name) {
             const dateVal = normalizeGsheetDate(row['التاريخ']);
             const note = String(row['اسم العميل'] || '').trim();
             if (amount <= 0 || !dateVal) return;
+            const rowId = String(row['معرف العملية'] || '').trim();
+            const rowSig = makeEntrySig('collection', dateVal, amount, note || 'عميل نقدي');
+            if ((rowId && deletedIdSet.has(rowId)) || deletedSigSet.has(rowSig)) return;
             const method = mapMethodFromLabel(row['طريقة التحصيل']);
-            const exists = collections.some((c) => c.date === dateVal && Number(c.amount) === amount && (c.note || '') === note && c.method === method);
+            const exists = collections.some((c) => (rowId && c.id === rowId) || (c.date === dateVal && Number(c.amount) === amount && (c.note || '') === note && c.method === method));
             if (!exists) {
               collections.push({
-                id: 'col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                id: rowId || ('col_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
                 date: dateVal,
                 amount,
                 method,
@@ -5780,11 +6229,14 @@ function readSheetObjects_(ss, name) {
             const dateVal = normalizeGsheetDate(row['التاريخ']);
             const note = String(row['البيان / المورد'] || '').trim();
             if (amount <= 0 || !dateVal) return;
+            const expRowId = String(row['معرف العملية'] || '').trim();
+            const expRowSig = makeEntrySig('expense', dateVal, amount, note);
+            if ((expRowId && deletedIdSet.has(expRowId)) || deletedSigSet.has(expRowSig)) return;
             const category = String(row['التصنيف'] || '').includes('مورد') ? 'supplier' : 'general';
-            const exists = expenses.some((ex) => ex.date === dateVal && Number(ex.amount) === amount && (ex.note || '') === note && ex.category === category);
+            const exists = expenses.some((ex) => (expRowId && ex.id === expRowId) || (ex.date === dateVal && Number(ex.amount) === amount && (ex.note || '') === note && ex.category === category));
             if (!exists) {
               expenses.push({
-                id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                id: expRowId || ('exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
                 date: dateVal,
                 amount,
                 category,
@@ -5799,7 +6251,7 @@ function readSheetObjects_(ss, name) {
         }
 
         render();
-        showGsheetStatus(`تم الجلب بنجاح: عملاء جدد (${addedCount})، عملاء محدّثون (${updatedCount})، تحصيلات جديدة (${newCols})، مصروفات جديدة (${newExps}).`);
+        showGsheetStatus(`تم الجلب بنجاح: عملاء جدد (${addedCount})، عملاء محدّثون (${updatedCount})، مناديب جدد (${addedReps})، تحصيلات جديدة (${newCols})، محذوفة (${removedCols})، مصروفات جديدة (${newExps})، مصروفات محذوفة (${removedExps}).`);
       } catch (err) {
         showGsheetStatus('تعذر جلب البيانات (' + (err && err.message ? err.message : 'CORS/Network') + '). لو بتفتح البرنامج من داخل نافذة المعاينة، نزّل الملف على سطح المكتب وافتحه بـ Chrome وجرّب مرة أخرى.', true);
       }
@@ -6444,7 +6896,7 @@ function readSheetObjects_(ss, name) {
     });
 
     // --- إصدار البرنامج وزر تحديث النسخة ---
-    const APP_VERSION = '4.9';
+    const APP_VERSION = '5.3';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -6527,8 +6979,59 @@ function readSheetObjects_(ss, name) {
     let assignModalMode = null;
     let assignModalSelectedIds = new Set();
 
+    function syncRepsToSheetQuiet(detailText) {
+      try {
+        const url = localStorage.getItem(GSHEET_URL_KEY) || '';
+        if (!url || !url.startsWith('https://script.google.com/')) return;
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sync_reps',
+            reps: reps,
+            deviceName: (typeof getCurrentDeviceName === 'function' ? getCurrentDeviceName() : ''),
+            repName: (typeof getActiveRepObj === 'function' && getActiveRepObj() ? getActiveRepObj().name : ''),
+            logDetail: detailText || ('عدد المناديب: ' + reps.length)
+          })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function mergeRemoteReps(remoteReps) {
+      if (!Array.isArray(remoteReps) || remoteReps.length === 0) return 0;
+      let added = 0;
+      let changed = false;
+      remoteReps.forEach((row) => {
+        const rId = String(row['معرف المندوب'] || row.id || '').trim();
+        const rName = String(row['اسم المندوب'] || row.name || '').trim();
+        const rPhone = String(row['رقم الهاتف'] || row.phone || '').trim();
+        if (!rName) return;
+        const idx = reps.findIndex((x) => (rId && x.id === rId) || normalizeArName(x.name) === normalizeArName(rName));
+        if (idx >= 0) {
+          if (rPhone && !reps[idx].phone) {
+            reps[idx] = { ...reps[idx], phone: rPhone };
+            changed = true;
+          }
+        } else {
+          reps.push({ id: rId || ('rep-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5)), name: rName, phone: rPhone });
+          added++;
+          changed = true;
+        }
+      });
+      if (changed) {
+        saveArray(REPS_KEY, reps);
+        if (typeof renderActiveRepSwitcher === 'function') renderActiveRepSwitcher();
+        if (typeof renderRepsList === 'function') renderRepsList();
+        if (typeof renderRepSummary === 'function') renderRepSummary();
+        if (typeof refreshHomeScreenStats === 'function') refreshHomeScreenStats();
+      }
+      return added;
+    }
+
     function saveReps() {
       saveArray(REPS_KEY, reps);
+      syncRepsToSheetQuiet();
+      if (typeof refreshHomeScreenStats === 'function') refreshHomeScreenStats();
     }
 
     function renderActiveRepSwitcher() {
@@ -7305,7 +7808,7 @@ function readSheetObjects_(ss, name) {
     // =========================================================
     // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'مزامنة شاملة لكل البيانات (خطوط السير، الرحلات، الحسابات المرفوعة والمبيعات اليومية، وتعيينات العملاء) + إعطاء كل نسخة اسماً + سجل حركات كامل يوضح الجهاز الذي نفّذ كل حركة.';
+    const APP_RELEASE_NOTE = 'ترحيب شخصي باسم صاحب النسخة (أهلاً بك يا ... / Welcome) + مزامنة كاملة 100% لجميع عمليات الإضافة والتعديل والحذف (التحصيلات، المصروفات، العملاء، المناديب، خطوط السير، الرحلات، والمبيعات اليومية) عبر Google Sheets بين كل الأجهزة تلقائياً.';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -7337,6 +7840,123 @@ function readSheetObjects_(ss, name) {
       }
     } catch {}
 
+    // =========================================================
+    // الإصدار 5.1: إشعار التعديلات الجديدة عند فتح البرنامج (من سجل الحركات بجوجل شيت)
+    // =========================================================
+    const LAST_SEEN_AUDIT_KEY = 'daily_last_seen_audit_ts_v1';
+    const recentChangesBanner = document.getElementById('recentChangesBanner');
+    const recentChangesTitle = document.getElementById('recentChangesTitle');
+    const recentChangesSub = document.getElementById('recentChangesSub');
+    const recentChangesList = document.getElementById('recentChangesList');
+    const dismissRecentChangesBtn = document.getElementById('dismissRecentChangesBtn');
+    const okRecentChangesBtn = document.getElementById('okRecentChangesBtn');
+    let latestAuditTimestampSeen = '';
+
+    function markRecentChangesSeen() {
+      if (latestAuditTimestampSeen) {
+        try { localStorage.setItem(LAST_SEEN_AUDIT_KEY, latestAuditTimestampSeen); } catch {}
+      }
+      if (recentChangesBanner) recentChangesBanner.classList.add('hidden');
+    }
+    if (dismissRecentChangesBtn) dismissRecentChangesBtn.addEventListener('click', markRecentChangesSeen);
+    if (okRecentChangesBtn) okRecentChangesBtn.addEventListener('click', markRecentChangesSeen);
+
+    function checkAndShowRecentAuditChanges(auditLogArr, showIfFirstTime = false) {
+      if (!recentChangesBanner || !recentChangesList || !Array.isArray(auditLogArr) || auditLogArr.length === 0) return;
+
+      const parsed = auditLogArr.map((row) => {
+        const rawTime = String(row['الوقت'] || row['التاريخ والوقت'] || row['التاريخ'] || row.timestamp || '').trim();
+        const type = String(row['النوع'] || row['نوع الحركة'] || row.type || 'تعديل').trim();
+        const detail = String(row['التفاصيل'] || row['البيان'] || row.detail || '').trim();
+        const dev = String(row['الجهاز'] || row['اسم الجهاز'] || row.deviceName || '').trim();
+        const rep = String(row['المندوب'] || row.repName || '').trim();
+        const amt = parseNumericValue(row['المبلغ'] || row.amount || 0);
+        const dt = rawTime ? Date.parse(rawTime) : NaN;
+        return { rawTime, dt: Number.isNaN(dt) ? 0 : dt, type, detail, dev, rep, amt };
+      }).filter((x) => x.rawTime || x.detail);
+
+      if (parsed.length === 0) return;
+
+      parsed.sort((a, b) => (b.dt - a.dt) || (b.rawTime > a.rawTime ? 1 : -1));
+      const newestStamp = parsed[0].rawTime || String(parsed.length);
+      latestAuditTimestampSeen = newestStamp;
+
+      let lastSeen = '';
+      try { lastSeen = localStorage.getItem(LAST_SEEN_AUDIT_KEY) || ''; } catch {}
+
+      if (!lastSeen && !showIfFirstTime) {
+        // أول مرة يفتح الجهاز الجديد: نعرض آخر 5 حركات ليعرف المستخدم آخر ما تم ثم يحفظ العلامة
+        const initialItems = parsed.slice(0, 5);
+        if (recentChangesTitle) recentChangesTitle.textContent = `🔔 آخر التعديلات المسجلة (${initialItems.length})`;
+        if (recentChangesSub) recentChangesSub.textContent = 'ملخص أحدث الحركات القادمة من باقي الأجهزة';
+        recentChangesList.innerHTML = initialItems.map((it) => {
+          const amtTxt = it.amt > 0 ? `<span class="text-emerald-300 font-extrabold">${formatCurrency(it.amt)}</span>` : '';
+          const meta = [it.dev, it.rep, it.rawTime.slice(0, 16).replace('T', ' ')].filter(Boolean).join(' • ');
+          return `<div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 space-y-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-white">${escapeHtml(it.type)}</span>
+              ${amtTxt}
+            </div>
+            ${it.detail ? `<div class="text-[11px] text-slate-300">${escapeHtml(it.detail)}</div>` : ''}
+            ${meta ? `<div class="text-[10px] text-slate-400">${escapeHtml(meta)}</div>` : ''}
+          </div>`;
+        }).join('');
+        recentChangesBanner.classList.remove('hidden');
+        return;
+      }
+
+      if (lastSeen === newestStamp) return;
+
+      const lastSeenMs = Date.parse(lastSeen);
+      const newerItems = parsed.filter((it) => {
+        if (!Number.isNaN(lastSeenMs) && it.dt > 0) return it.dt > lastSeenMs;
+        return it.rawTime !== lastSeen;
+      }).slice(0, 10);
+
+      if (newerItems.length === 0) return;
+
+      if (recentChangesTitle) recentChangesTitle.textContent = `🔔 ${newerItems.length} تعديل جديد منذ آخر فتح`;
+      if (recentChangesSub) recentChangesSub.textContent = 'حركات مسجلة في جوجل شيت من أجهزتك الأخرى';
+      recentChangesList.innerHTML = newerItems.map((it) => {
+        const amtTxt = it.amt > 0 ? `<span class="text-emerald-300 font-extrabold">${formatCurrency(it.amt)}</span>` : '';
+        const meta = [it.dev, it.rep, it.rawTime.slice(0, 16).replace('T', ' ')].filter(Boolean).join(' • ');
+        const isDel = it.type.includes('حذف');
+        const borderCls = isDel ? 'border-rose-500/50' : 'border-slate-700';
+        const typeCls = isDel ? 'text-rose-300' : 'text-white';
+        return `<div class="bg-slate-800/90 border ${borderCls} rounded-xl px-3 py-2 space-y-0.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold ${typeCls}">${escapeHtml(it.type)}</span>
+            ${amtTxt}
+          </div>
+          ${it.detail ? `<div class="text-[11px] text-slate-300">${escapeHtml(it.detail)}</div>` : ''}
+          ${meta ? `<div class="text-[10px] text-slate-400">${escapeHtml(meta)}</div>` : ''}
+        </div>`;
+      }).join('');
+      recentChangesBanner.classList.remove('hidden');
+    }
+
+    // فحص صامت عند فتح التطبيق لجلب أحدث سجل تعديلات من جوجل شيت
+    setTimeout(() => {
+      try {
+        const url = localStorage.getItem(GSHEET_URL_KEY) || '';
+        if (!url || !url.startsWith('https://script.google.com/')) return;
+        fetch(url, { method: 'GET' })
+          .then((r) => r.ok ? r.json() : null)
+          .then((data) => {
+            if (data && data.ok) {
+              if (Array.isArray(data.reps)) mergeRemoteReps(data.reps);
+              if (Array.isArray(data.deletedLog)) {
+                const dRes = applyRemoteDeletions(data.deletedLog);
+                if (dRes.removedCols > 0 || dRes.removedExps > 0) render();
+              }
+              if (Array.isArray(data.auditLog)) {
+                checkAndShowRecentAuditChanges(data.auditLog, false);
+              }
+            }
+          })
+          .catch(() => {});
+      } catch (e) {}
+    }, 1400);
 
     // =========================================================
     // الإصدار 3.0: إظهار رصيد العميل الحالي والمتبقي تلقائياً عند إدخال التحصيل
@@ -8098,6 +8718,8 @@ function readSheetObjects_(ss, name) {
           if (clientsChanged) saveArray(CLIENTS_KEY, clients);
         }
 
+        if (Array.isArray(data.reps)) mergeRemoteReps(data.reps);
+        const quickDel = applyRemoteDeletions(data.deletedLog);
         if (Array.isArray(data.collections)) {
           data.collections.forEach((row) => {
             const amount = parseNumericValue(row['المبلغ']);
@@ -8105,16 +8727,25 @@ function readSheetObjects_(ss, name) {
             const note = String(row['اسم العميل'] || '').trim();
             if (amount <= 0 || !dateVal) return;
             const remoteId = String(row['معرف العملية'] || '').trim();
+            const remoteSig = makeEntrySig('collection', dateVal, amount, note || 'عميل نقدي');
+            if ((remoteId && quickDel.deletedIdSet.has(remoteId)) || quickDel.deletedSigSet.has(remoteSig)) return;
             const mLabel = String(row['طريقة التحصيل'] || '');
             const isSplit = mLabel.includes('مقس') || mLabel.includes('تحويل') && mLabel.includes('نقدي');
             const method = isSplit ? 'split' : mapMethodFromLabel(mLabel);
             const repName = String(row['المندوب'] || '').trim();
             const repId = String(row['معرف المندوب'] || '').trim();
-            const exists = collections.some((c) =>
+            const existingIdx = collections.findIndex((c) =>
               (remoteId && c.id === remoteId) ||
               (c.date === dateVal && (c.note || '') === note && Math.abs((Number(c.amount) || 0) - amount) < 0.01 && (c.repName || '') === repName)
             );
-            if (!exists) {
+            if (existingIdx >= 0) {
+              const cur = collections[existingIdx];
+              const newNotes = String(row['ملاحظات'] || '').trim();
+              if (Math.abs((Number(cur.amount) || 0) - amount) >= 0.01 || (cur.note || '') !== (note || 'عميل نقدي') || cur.method !== method || (cur.notes || '') !== newNotes) {
+                collections[existingIdx] = { ...cur, amount, note: note || 'عميل نقدي', method, notes: newNotes };
+                newCols++;
+              }
+            } else {
               const entry = {
                 id: remoteId || ('gs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
                 date: dateVal,
@@ -9315,6 +9946,12 @@ function readSheetObjects_(ss, name) {
         batchProcessAllBtn.disabled = false;
         renderClients();
         render();
+        if (summary.debtFiles > 0 && typeof autoPushClientsAndRoutes === 'function') {
+          autoPushClientsAndRoutes('تحديث مديونيات (مجلد PDF)', `تحديث ${summary.debtUpdated} عميل / إضافة ${summary.debtAdded}`);
+        }
+        if (summary.salesFiles > 0 && summary.salesAdded > 0 && typeof autoPushDailySales === 'function') {
+          autoPushDailySales(summary.salesAdded);
+        }
 
         if (batchSummaryBox && batchSummaryContent) {
           const lines = [];
@@ -9340,6 +9977,116 @@ function readSheetObjects_(ss, name) {
       });
     }
 
+
+    // =========================================================
+    // الإصدار 5.2: الصفحة الرئيسية الجذابة (Home Screen)
+    // =========================================================
+    const appHomeScreen = document.getElementById('appHomeScreen');
+    const homeEnterAppBtn = document.getElementById('homeEnterAppBtn');
+    const openHomeScreenBtn = document.getElementById('openHomeScreenBtn');
+    const homeQuickSyncBtn = document.getElementById('homeQuickSyncBtn');
+    const homeDateLabel = document.getElementById('homeDateLabel');
+    const homeKpiToday = document.getElementById('homeKpiToday');
+    const homeKpiClients = document.getElementById('homeKpiClients');
+    const homeKpiDebts = document.getElementById('homeKpiDebts');
+    const homeKpiReps = document.getElementById('homeKpiReps');
+    const homeAlertBadge = document.getElementById('homeAlertBadge');
+
+    function refreshHomeScreenStats() {
+      if (!appHomeScreen) return;
+      const todayStr = getTodayDateString();
+      const homeWelcomeTitle = document.getElementById('homeWelcomeTitle');
+      if (homeWelcomeTitle) {
+        let ownerName = '';
+        try { ownerName = (typeof getCurrentDeviceName === 'function' ? String(getCurrentDeviceName() || '').trim() : ''); } catch {}
+        if (!ownerName) {
+          try {
+            const repObj = (typeof getActiveRepObj === 'function' ? getActiveRepObj() : null);
+            if (repObj && repObj.name) ownerName = String(repObj.name).trim();
+          } catch {}
+        }
+        homeWelcomeTitle.innerHTML = ownerName
+          ? `أهلاً بك يا <span class="text-emerald-300">${escapeHtml(ownerName)}</span>`
+          : `Welcome`;
+      }
+      if (homeDateLabel) {
+        try {
+          const d = new Date();
+          homeDateLabel.textContent = d.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        } catch {
+          homeDateLabel.textContent = todayStr;
+        }
+      }
+      const todayTotal = (Array.isArray(collections) ? collections : [])
+        .filter((c) => c.date === todayStr)
+        .reduce((s, c) => s + (Number(c.amount) || 0), 0);
+      const totalDebts = (Array.isArray(clients) ? clients : [])
+        .reduce((s, c) => s + (Number(c.balance) || 0), 0);
+      if (homeKpiToday) homeKpiToday.textContent = formatCurrency(todayTotal);
+      if (homeKpiClients) homeKpiClients.textContent = String((Array.isArray(clients) ? clients : []).length);
+      if (homeKpiDebts) homeKpiDebts.textContent = formatCurrency(totalDebts);
+      if (homeKpiReps) homeKpiReps.textContent = String((Array.isArray(reps) ? reps : []).length);
+
+      if (homeAlertBadge) {
+        let missingCnt = 0;
+        let chgCnt = 0;
+        try {
+          const mp = loadMissingPaymentAlerts();
+          Object.keys(mp).forEach((k) => { if (mp[k] && Array.isArray(mp[k].items)) missingCnt += mp[k].items.length; });
+        } catch {}
+        try {
+          const ch = loadStmtChangesAlerts();
+          Object.keys(ch).forEach((k) => { if (ch[k] && Array.isArray(ch[k].items)) chgCnt += ch[k].items.length; });
+        } catch {}
+        if (missingCnt > 0 || chgCnt > 0) {
+          const parts = [];
+          if (missingCnt > 0) parts.push(`${missingCnt} دفعة غير موجودة بالكشف`);
+          if (chgCnt > 0) parts.push(`${chgCnt} تعديل على حركات سابقة`);
+          homeAlertBadge.textContent = '⚠️ ' + parts.join(' • ');
+          homeAlertBadge.classList.remove('hidden');
+        } else {
+          homeAlertBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    function hideHomeScreen(targetTab) {
+      if (targetTab) {
+        const tabBtn = document.querySelector(`[data-tab="${targetTab}"]`);
+        if (tabBtn) tabBtn.click();
+      }
+      if (!appHomeScreen) return;
+      appHomeScreen.style.opacity = '0';
+      setTimeout(() => {
+        appHomeScreen.classList.add('hidden');
+      }, 220);
+    }
+
+    function showHomeScreen() {
+      if (!appHomeScreen) return;
+      refreshHomeScreenStats();
+      appHomeScreen.classList.remove('hidden');
+      requestAnimationFrame(() => { appHomeScreen.style.opacity = '1'; });
+    }
+
+    if (homeEnterAppBtn) homeEnterAppBtn.addEventListener('click', () => hideHomeScreen());
+    if (openHomeScreenBtn) openHomeScreenBtn.addEventListener('click', showHomeScreen);
+    document.querySelectorAll('[data-home-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => hideHomeScreen(btn.getAttribute('data-home-tab')));
+    });
+    if (homeQuickSyncBtn) {
+      homeQuickSyncBtn.addEventListener('click', () => {
+        homeQuickSyncBtn.textContent = 'جاري المزامنة...';
+        if (typeof gsheetPullBtn !== 'undefined' && gsheetPullBtn) gsheetPullBtn.click();
+        setTimeout(() => {
+          refreshHomeScreenStats();
+          homeQuickSyncBtn.textContent = 'تمت المزامنة ✓';
+          setTimeout(() => { homeQuickSyncBtn.textContent = 'مزامنة الآن ↻'; }, 1800);
+        }, 1200);
+      });
+    }
+
+    refreshHomeScreenStats();
     render();
     renderGlobalMissingPaymentsBanner();
     renderGlobalStmtChangesBanner();
