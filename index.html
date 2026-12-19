@@ -11,6 +11,7 @@
   <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
   <link rel="dns-prefetch" href="https://cdn.sheetjs.com" />
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -251,7 +252,15 @@
     </div>
 
     <!-- شريط التبويبات -->
-    <nav class="bg-white/95 backdrop-blur-sm p-1.5 rounded-2xl shadow-sm border border-slate-200/90 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5" role="tablist" aria-label="أقسام اليومية">
+    <nav class="bg-white/95 backdrop-blur-sm p-1.5 rounded-2xl shadow-sm border border-slate-200/90 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5" role="tablist" aria-label="أقسام اليومية">
+      <button
+        id="homeNavTabBtn"
+        type="button"
+        data-home-tab-trigger="1"
+        class="py-2.5 px-2 rounded-xl text-xs font-extrabold transition-colors cursor-pointer bg-slate-900 text-emerald-300 hover:bg-slate-800 border border-slate-800"
+      >
+        🏠 الرئيسية
+      </button>
       <button
         type="button"
         role="tab"
@@ -1214,6 +1223,71 @@
 
     <!-- تبويب 6: الإعدادات والربط والنسخ الاحتياطي وقراءة ملفات PDF بـ Gemini -->
     <div id="tab-settings" class="tab-panel hidden space-y-5">
+      <!-- ربط قاعدة البيانات اللحظية Supabase Realtime -->
+      <section id="supabaseSettingsCard" class="bg-white rounded-2xl p-5 shadow-sm border-2 border-emerald-400 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-emerald-900 flex items-center gap-2">
+              ⚡ المزامنة اللحظية (Supabase Realtime)
+            </h2>
+            <p class="text-xs text-slate-600 mt-0.5">أي إضافة أو تعديل أو حذف على أي موبايل أو كمبيوتر يظهر على باقي الأجهزة خلال أقل من ثانية.</p>
+          </div>
+          <span id="sbConnBadge" class="text-[11px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full">جاري الاتصال...</span>
+        </div>
+
+        <div id="sbMigrationAlert" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+          <span class="font-bold">قاعدة Supabase فارغة حالياً — اضغط زر «رفع البيانات الحالية إلى Supabase» لنقل كل بيانات هذا الجهاز مرة واحدة.</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="sbUrlInput" class="block text-[11px] font-bold text-slate-600 mb-1">رابط مشروع Supabase (URL)</label>
+            <input
+              id="sbUrlInput"
+              type="url"
+              dir="ltr"
+              placeholder="https://xxxx.supabase.co"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+          <div>
+            <label for="sbAnonKeyInput" class="block text-[11px] font-bold text-slate-600 mb-1">المفتاح العام (Publishable / Anon Key)</label>
+            <input
+              id="sbAnonKeyInput"
+              type="text"
+              dir="ltr"
+              placeholder="sb_publishable_..."
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            id="sbSaveTestBtn"
+            type="button"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+          >
+            حفظ واختبار الاتصال
+          </button>
+          <button
+            id="sbPullAllBtn"
+            type="button"
+            class="bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+          >
+            مزامنة وجلب الكل ↻
+          </button>
+          <button
+            id="sbMigrateAllBtn"
+            type="button"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
+          >
+            رفع البيانات الحالية إلى Supabase ⬆
+          </button>
+        </div>
+        <p id="sbStatusText" class="hidden text-xs font-bold"></p>
+      </section>
+
       <!-- إصدار البرنامج وتحديث جميع الأجهزة -->
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2304,6 +2378,9 @@
       return { deletedIdSet, deletedSigSet, removedCols, removedExps };
     }
     function recordAndSyncDeletion(type, entry) {
+      if (entry && entry.id && typeof sbDeleteEntry === 'function') {
+        sbDeleteEntry(type, entry);
+      }
       if (!entry) return;
       const eid = String(entry.id || '').trim();
       const dateStr = String(entry.date || '').slice(0, 10);
@@ -3576,13 +3653,13 @@
           deleteBtn.textContent = 'حذف';
           deleteBtn.className = 'text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer';
           deleteBtn.addEventListener('click', () => {
+            const delId = client.id;
             const delName = client.name || '';
-            clients = clients.filter((c) => c.id !== client.id);
+            clients = clients.filter((c) => c.id !== delId);
             saveArray(CLIENTS_KEY, clients);
             renderClients();
-            if (typeof autoPushClientsAndRoutes === 'function') {
-              autoPushClientsAndRoutes('حذف عميل', delName);
-            }
+            if (typeof sbDeleteClient === 'function') sbDeleteClient(delId, delName);
+            else if (typeof autoPushClientsAndRoutes === 'function') autoPushClientsAndRoutes('حذف عميل', delName);
           });
 
           actionsDiv.appendChild(collectBtn);
@@ -4090,6 +4167,14 @@
           return item;
         });
         saveArray(COLLECTIONS_KEY, collections);
+        if (updatedCol && typeof sbUpsertCollection === 'function') {
+          sbUpsertCollection(updatedCol);
+          if (balChanged && oldCol && oldCol.clientId) {
+            const cObj = clients.find((c) => c.id === oldCol.clientId);
+            if (cObj && typeof sbUpsertClient === 'function') sbUpsertClient(cObj);
+          }
+          if (typeof sbLogAudit === 'function') sbLogAudit('تعديل تحصيل', updatedCol.note || '', Number(updatedCol.amount) || 0, updatedCol.id);
+        }
         if (updatedCol && typeof postGsheetAction === 'function') {
           postGsheetAction({
             action: 'update_collection',
@@ -4122,6 +4207,10 @@
           return item;
         });
         saveArray(EXPENSES_KEY, expenses);
+        if (updatedExp && typeof sbUpsertExpense === 'function') {
+          sbUpsertExpense(updatedExp);
+          if (typeof sbLogAudit === 'function') sbLogAudit('تعديل مصروف', updatedExp.note || '', Number(updatedExp.amount) || 0, updatedExp.id);
+        }
         if (updatedExp && typeof postGsheetAction === 'function') {
           postGsheetAction({
             action: 'update_expense',
@@ -6900,7 +6989,7 @@ function readSheetObjects_(ss, name) {
     });
 
     // --- إصدار البرنامج وزر تحديث النسخة ---
-    const APP_VERSION = '5.4';
+    const APP_VERSION = '6.0';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -6984,6 +7073,10 @@ function readSheetObjects_(ss, name) {
     let assignModalSelectedIds = new Set();
 
     function syncRepsToSheetQuiet(detailText) {
+      if (typeof sbUpsertReps === 'function' && isSupabaseReady()) {
+        sbUpsertReps(detailText);
+        return;
+      }
       try {
         const url = localStorage.getItem(GSHEET_URL_KEY) || '';
         if (!url || !url.startsWith('https://script.google.com/')) return;
@@ -7135,11 +7228,13 @@ function readSheetObjects_(ss, name) {
           } else if (action === 'delete-rep') {
             if (!confirm(`هل تريد حذف المندوب "${rep.name}"؟ (لن تُحذف بيانات العملاء أو التحصيلات)`)) return;
             reps = reps.filter((r) => r.id !== id);
+            const affectedClients = [];
             clients.forEach((c) => {
-              if (c.repId === id) { c.repId = ''; c.repName = ''; }
+              if (c.repId === id) { c.repId = ''; c.repName = ''; affectedClients.push(c); }
             });
             saveReps();
             saveArray(CLIENTS_KEY, clients);
+            if (typeof sbDeleteRep === 'function') sbDeleteRep(id, rep.name, affectedClients);
             if (activeRepId === id) {
               activeRepId = '__all__';
               try { localStorage.setItem(ACTIVE_REP_KEY, '__all__'); } catch {}
@@ -8588,6 +8683,14 @@ function readSheetObjects_(ss, name) {
     }
 
     async function autoPushCollectionToSheet(entry, clientObj, newClientBalance) {
+      if (typeof sbUpsertCollection === 'function' && isSupabaseReady()) {
+        await sbUpsertCollection(entry);
+        if (clientObj && typeof newClientBalance === 'number') {
+          await sbUpsertClient({ ...clientObj, balance: newClientBalance });
+        }
+        if (typeof sbLogAudit === 'function') sbLogAudit('إضافة تحصيل', entry.note || 'عميل نقدي', Number(entry.amount) || 0, entry.id || '');
+        return;
+      }
       const url = getActiveGsheetUrl();
       if (!url || !navigator.onLine) return;
       flashSyncBtn('↑ إرسال...', 0);
@@ -8628,6 +8731,11 @@ function readSheetObjects_(ss, name) {
     }
 
     async function autoPushExpenseToSheet(ex) {
+      if (typeof sbUpsertExpense === 'function' && isSupabaseReady()) {
+        await sbUpsertExpense(ex);
+        if (typeof sbLogAudit === 'function') sbLogAudit('إضافة مصروف', ex.note || '', Number(ex.amount) || 0, ex.id || '');
+        return;
+      }
       const url = getActiveGsheetUrl();
       if (!url || !navigator.onLine) return;
       flashSyncBtn('↑ إرسال...', 0);
@@ -8982,6 +9090,10 @@ function readSheetObjects_(ss, name) {
     }
 
     function autoPushClientsAndRoutes(logType, logDetail) {
+      if (typeof sbUpsertAllClientsAndRoutes === 'function' && isSupabaseReady()) {
+        sbUpsertAllClientsAndRoutes(logType, logDetail);
+        return;
+      }
       postGsheetAction({
         action: 'sync_clients',
         logType: logType || 'تحديث عملاء',
@@ -9004,6 +9116,10 @@ function readSheetObjects_(ss, name) {
     }
 
     function autoPushRoutesOnly(logDetail) {
+      if (typeof sbUpsertRoutes === 'function' && isSupabaseReady()) {
+        sbUpsertRoutes(logDetail);
+        return;
+      }
       postGsheetAction({
         action: 'sync_routes',
         logDetail: logDetail || '',
@@ -9012,6 +9128,10 @@ function readSheetObjects_(ss, name) {
     }
 
     function autoPushTrips(logDetail) {
+      if (typeof sbUpsertTrips === 'function' && isSupabaseReady()) {
+        sbUpsertTrips(logDetail);
+        return;
+      }
       postGsheetAction({
         action: 'sync_trips',
         logDetail: logDetail || '',
@@ -9020,6 +9140,10 @@ function readSheetObjects_(ss, name) {
     }
 
     function autoPushDailySales(addedCount) {
+      if (typeof sbUpsertDailySales === 'function' && isSupabaseReady()) {
+        sbUpsertDailySales(addedCount);
+        return;
+      }
       postGsheetAction({
         action: 'sync_sales',
         logDetail: `رفع ${addedCount || dailySales.length} فاتورة مبيعات يومية`,
@@ -9041,7 +9165,13 @@ function readSheetObjects_(ss, name) {
     }
 
     if (headerSyncBtn) {
-      headerSyncBtn.addEventListener('click', () => autoPullFromGoogleSheet(false));
+      headerSyncBtn.addEventListener('click', () => {
+        if (typeof sbPullAll === 'function' && isSupabaseReady()) {
+          sbPullAll(false);
+        } else {
+          autoPullFromGoogleSheet(false);
+        }
+      });
     }
 
     setTimeout(() => autoPullFromGoogleSheet(true), 1200);
@@ -10078,17 +10208,704 @@ function readSheetObjects_(ss, name) {
     document.querySelectorAll('[data-home-tab]').forEach((btn) => {
       btn.addEventListener('click', () => hideHomeScreen(btn.getAttribute('data-home-tab')));
     });
-    if (homeQuickSyncBtn) {
-      homeQuickSyncBtn.addEventListener('click', () => {
-        homeQuickSyncBtn.textContent = 'جاري المزامنة...';
-        if (typeof gsheetPullBtn !== 'undefined' && gsheetPullBtn) gsheetPullBtn.click();
-        setTimeout(() => {
-          refreshHomeScreenStats();
-          homeQuickSyncBtn.textContent = 'تمت المزامنة ✓';
-          setTimeout(() => { homeQuickSyncBtn.textContent = 'مزامنة الآن ↻'; }, 1800);
-        }, 1200);
+
+    // =========================================================
+    // الإصدار 6.0: محرك المزامنة اللحظية (Supabase Realtime)
+    // =========================================================
+    const DEFAULT_SUPABASE_URL = 'https://ztpbzmfwxtecopaxelzl.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable__wuq9y0t8S-H6WOzepuoMQ_D2g0wkJF';
+    const SB_URL_KEY = 'tahseel_supabase_url_v1';
+    const SB_ANON_KEY = 'tahseel_supabase_anon_v1';
+
+    let sbClient = null;
+    let sbChannel = null;
+    let _sbApplyingRemote = false;
+    let _sbPullInFlight = false;
+
+    const sbUrlInput = document.getElementById('sbUrlInput');
+    const sbAnonKeyInput = document.getElementById('sbAnonKeyInput');
+    const sbConnBadge = document.getElementById('sbConnBadge');
+    const sbStatusText = document.getElementById('sbStatusText');
+    const sbMigrationAlert = document.getElementById('sbMigrationAlert');
+    const sbSaveTestBtn = document.getElementById('sbSaveTestBtn');
+    const sbPullAllBtn = document.getElementById('sbPullAllBtn');
+    const sbMigrateAllBtn = document.getElementById('sbMigrateAllBtn');
+    const homeNavTabBtn = document.getElementById('homeNavTabBtn');
+
+    if (homeNavTabBtn) {
+      homeNavTabBtn.addEventListener('click', () => {
+        if (typeof showHomeScreen === 'function') showHomeScreen();
       });
     }
+
+    function getSbConfig() {
+      let url = DEFAULT_SUPABASE_URL;
+      let key = DEFAULT_SUPABASE_ANON_KEY;
+      try {
+        url = (localStorage.getItem(SB_URL_KEY) || '').trim() || DEFAULT_SUPABASE_URL;
+        key = (localStorage.getItem(SB_ANON_KEY) || '').trim() || DEFAULT_SUPABASE_ANON_KEY;
+      } catch (e) {}
+      return { url, key };
+    }
+
+    function isSupabaseReady() {
+      return Boolean(sbClient && navigator.onLine);
+    }
+
+    function setSbBadge(state, label) {
+      if (!sbConnBadge) return;
+      if (state === 'ok') {
+        sbConnBadge.className = 'text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-1 rounded-full';
+        sbConnBadge.textContent = label || 'متصل لحظياً ✓';
+      } else if (state === 'sync') {
+        sbConnBadge.className = 'text-[11px] font-extrabold bg-amber-50 text-amber-800 border border-amber-300 px-3 py-1 rounded-full';
+        sbConnBadge.textContent = label || 'جاري المزامنة...';
+      } else {
+        sbConnBadge.className = 'text-[11px] font-extrabold bg-rose-50 text-rose-700 border border-rose-300 px-3 py-1 rounded-full';
+        sbConnBadge.textContent = label || 'غير متصل';
+      }
+    }
+
+    function showSbStatus(msg, isError) {
+      if (!sbStatusText) return;
+      sbStatusText.textContent = msg;
+      sbStatusText.className = 'text-xs font-bold ' + (isError ? 'text-rose-600' : 'text-emerald-700');
+      sbStatusText.classList.remove('hidden');
+    }
+
+    function safeDeviceName() {
+      try { return typeof getCurrentDeviceName === 'function' ? (getCurrentDeviceName() || 'غير مسمّى') : 'غير مسمّى'; }
+      catch { return 'غير مسمّى'; }
+    }
+
+    // ---- Row Mappers (Local <-> Postgres) ----
+    function toDbRep(r) {
+      return { id: String(r.id), name: String(r.name || '').trim(), phone: String(r.phone || '').trim() };
+    }
+    function fromDbRep(row) {
+      return { id: String(row.id), name: String(row.name || '').trim(), phone: String(row.phone || '').trim() };
+    }
+
+    function toDbClient(c) {
+      return {
+        id: String(c.id),
+        code: String(c.code || '').trim(),
+        name: String(c.name || '').trim(),
+        governorate: String(c.governorate || 'غير محدد').trim(),
+        phone: String(c.phone || '').trim(),
+        route: String(c.route || '').trim(),
+        balance: Number(c.balance) || 0,
+        rep_id: String(c.repId || '').trim(),
+        rep_name: String(c.repName || '').trim(),
+        notes: String(c.notes || '').trim(),
+        last_date: String(c.lastDate || '').trim(),
+        last_invoice_amount: c.lastInvoiceAmount !== undefined && c.lastInvoiceAmount !== '' ? (Number(c.lastInvoiceAmount) || 0) : null,
+        last_invoice_date: String(c.lastInvoiceDate || '').trim(),
+        updated_at: new Date().toISOString()
+      };
+    }
+    function fromDbClient(row) {
+      const obj = {
+        id: String(row.id),
+        code: String(row.code || '').trim(),
+        name: String(row.name || '').trim(),
+        governorate: String(row.governorate || 'غير محدد').trim(),
+        phone: String(row.phone || '').trim(),
+        route: String(row.route || '').trim(),
+        balance: Number(row.balance) || 0,
+        repId: String(row.rep_id || '').trim(),
+        repName: String(row.rep_name || '').trim(),
+        notes: String(row.notes || '').trim(),
+        lastDate: String(row.last_date || '').trim()
+      };
+      if (row.last_invoice_amount !== null && row.last_invoice_amount !== undefined) obj.lastInvoiceAmount = Number(row.last_invoice_amount) || 0;
+      if (row.last_invoice_date) obj.lastInvoiceDate = String(row.last_invoice_date).trim();
+      return obj;
+    }
+
+    function toDbCollection(col) {
+      return {
+        id: String(col.id),
+        date: String(col.date || getTodayDateString()).trim(),
+        method: String(col.method || 'cash').trim(),
+        amount: Number(col.amount) || 0,
+        cash_amount: col.method === 'split' ? (Number(col.cashAmount) || 0) : null,
+        transfer_amount: col.method === 'split' ? (Number(col.transferAmount) || 0) : null,
+        transfer_method: col.method === 'split' ? String(col.transferMethod || 'instapay') : '',
+        note: String(col.note || 'عميل نقدي').trim(),
+        notes: String(col.notes || '').trim(),
+        client_id: String(col.clientId || '').trim(),
+        governorate: String(col.governorate || '').trim(),
+        rep_id: String(col.repId || '').trim(),
+        rep_name: String(col.repName || '').trim(),
+        device_name: String(col.deviceName || safeDeviceName()).trim(),
+        created_at: col.createdAt || new Date().toISOString()
+      };
+    }
+    function fromDbCollection(row) {
+      const obj = {
+        id: String(row.id),
+        date: String(row.date || '').trim(),
+        method: String(row.method || 'cash').trim(),
+        amount: Number(row.amount) || 0,
+        note: String(row.note || 'عميل نقدي').trim(),
+        notes: String(row.notes || '').trim(),
+        clientId: String(row.client_id || '').trim(),
+        governorate: String(row.governorate || '').trim(),
+        repId: String(row.rep_id || '').trim(),
+        repName: String(row.rep_name || '').trim(),
+        deviceName: String(row.device_name || '').trim(),
+        createdAt: row.created_at || new Date().toISOString()
+      };
+      if (obj.method === 'split') {
+        obj.cashAmount = Number(row.cash_amount) || 0;
+        obj.transferAmount = Number(row.transfer_amount) || 0;
+        obj.transferMethod = String(row.transfer_method || 'instapay');
+      }
+      return obj;
+    }
+
+    function toDbExpense(ex) {
+      return {
+        id: String(ex.id),
+        date: String(ex.date || getTodayDateString()).trim(),
+        category: String(ex.category || 'general').trim(),
+        amount: Number(ex.amount) || 0,
+        note: String(ex.note || '').trim(),
+        notes: String(ex.notes || '').trim(),
+        rep_id: String(ex.repId || '').trim(),
+        rep_name: String(ex.repName || '').trim(),
+        device_name: String(ex.deviceName || safeDeviceName()).trim(),
+        created_at: ex.createdAt || new Date().toISOString()
+      };
+    }
+    function fromDbExpense(row) {
+      return {
+        id: String(row.id),
+        date: String(row.date || '').trim(),
+        category: String(row.category || 'general').trim(),
+        amount: Number(row.amount) || 0,
+        note: String(row.note || '').trim(),
+        notes: String(row.notes || '').trim(),
+        repId: String(row.rep_id || '').trim(),
+        repName: String(row.rep_name || '').trim(),
+        deviceName: String(row.device_name || '').trim(),
+        createdAt: row.created_at || new Date().toISOString()
+      };
+    }
+
+    function toDbTrip(tr) {
+      return {
+        id: String(tr.id),
+        date: String(tr.date || getTodayDateString()).trim(),
+        route: String(tr.route || '').trim(),
+        rep_name: String(tr.repName || '').trim(),
+        device_name: String(tr.deviceName || safeDeviceName()).trim(),
+        status: String(tr.status || 'active').trim(),
+        data: tr,
+        updated_at: new Date().toISOString()
+      };
+    }
+    function fromDbTrip(row) {
+      if (row && row.data && typeof row.data === 'object') return { ...row.data, id: String(row.id) };
+      return { id: String(row.id), date: row.date || '', route: row.route || '', repName: row.rep_name || '', status: row.status || 'active' };
+    }
+
+    function toDbSale(s) {
+      return {
+        id: String(s.id),
+        date: String(s.date || getTodayDateString()).trim(),
+        client_id: String(s.clientId || '').trim(),
+        client_name: String(s.clientName || '').trim(),
+        amount: Number(s.amount) || 0,
+        notes: String(s.notes || '').trim(),
+        device_name: String(s.deviceName || safeDeviceName()).trim(),
+        created_at: s.createdAt || new Date().toISOString()
+      };
+    }
+    function fromDbSale(row) {
+      return {
+        id: String(row.id),
+        date: String(row.date || '').trim(),
+        clientId: String(row.client_id || '').trim(),
+        clientName: String(row.client_name || '').trim(),
+        amount: Number(row.amount) || 0,
+        notes: String(row.notes || '').trim(),
+        deviceName: String(row.device_name || '').trim(),
+        createdAt: row.created_at || new Date().toISOString()
+      };
+    }
+
+    // ---- Dedupe helper for reps ----
+    function dedupeRepsList(list) {
+      const seen = new Set();
+      const out = [];
+      (Array.isArray(list) ? list : []).forEach((r) => {
+        if (!r || !r.name) return;
+        const k = normalizeArName(r.name);
+        if (!k || seen.has(k)) return;
+        seen.add(k);
+        out.push(r);
+      });
+      return out;
+    }
+
+    // ---- Chunked batch upsert helper ----
+    async function sbBatchUpsert(table, rows, conflictCol) {
+      if (!sbClient || !Array.isArray(rows) || rows.length === 0) return;
+      const chunkSize = 100;
+      for (let i = 0; i < rows.length; i += chunkSize) {
+        const chunk = rows.slice(i, i + chunkSize);
+        const { error } = await sbClient.from(table).upsert(chunk, { onConflict: conflictCol || 'id' });
+        if (error) throw error;
+      }
+    }
+
+    // ---- CRUD Helpers ----
+    async function sbLogAudit(actionType, detail, amount, refId) {
+      if (!isSupabaseReady()) return;
+      try {
+        await sbClient.from('audit_log').insert({
+          action_type: String(actionType || '').trim(),
+          detail: String(detail || '').trim(),
+          amount: Number(amount) || 0,
+          device_name: safeDeviceName(),
+          rep_name: (typeof getActiveRepObj === 'function' && getActiveRepObj()) ? getActiveRepObj().name : '',
+          ref_id: String(refId || '').trim()
+        });
+      } catch (e) {}
+    }
+
+    async function sbUpsertCollection(entry) {
+      if (!isSupabaseReady() || !entry || _sbApplyingRemote) return;
+      flashSyncBtn('↑ حفظ...', 0);
+      try {
+        const { error } = await sbClient.from('collections').upsert(toDbCollection(entry), { onConflict: 'id' });
+        if (error) throw error;
+        flashSyncBtn('✓ متزامن', 2000);
+        setSbBadge('ok', 'متصل لحظياً ✓');
+      } catch (e) {
+        console.error('Supabase upsert collection failed:', e);
+        flashSyncBtn('! خطأ حفظ', 3000);
+        setSbBadge('err', 'خطأ اتصال');
+      }
+    }
+
+    async function sbUpsertExpense(ex) {
+      if (!isSupabaseReady() || !ex || _sbApplyingRemote) return;
+      flashSyncBtn('↑ حفظ...', 0);
+      try {
+        const { error } = await sbClient.from('expenses').upsert(toDbExpense(ex), { onConflict: 'id' });
+        if (error) throw error;
+        flashSyncBtn('✓ متزامن', 2000);
+        setSbBadge('ok', 'متصل لحظياً ✓');
+      } catch (e) {
+        console.error('Supabase upsert expense failed:', e);
+        flashSyncBtn('! خطأ حفظ', 3000);
+        setSbBadge('err', 'خطأ اتصال');
+      }
+    }
+
+    async function sbUpsertClient(c) {
+      if (!isSupabaseReady() || !c || _sbApplyingRemote) return;
+      try {
+        const { error } = await sbClient.from('clients').upsert(toDbClient(c), { onConflict: 'id' });
+        if (error) throw error;
+      } catch (e) {
+        console.error('Supabase upsert client failed:', e);
+      }
+    }
+
+    async function sbUpsertAllClientsAndRoutes(logType, logDetail) {
+      if (!isSupabaseReady() || _sbApplyingRemote) return;
+      flashSyncBtn('↑ حفظ...', 0);
+      try {
+        const rRows = (Array.isArray(customRoutes) ? customRoutes : []).filter(Boolean).map((n) => ({ name: String(n).trim() }));
+        if (rRows.length > 0) await sbBatchUpsert('routes', rRows, 'name');
+        const cRows = (Array.isArray(clients) ? clients : []).map(toDbClient);
+        if (cRows.length > 0) await sbBatchUpsert('clients', cRows, 'id');
+        if (logType) sbLogAudit(logType, logDetail || '', 0, '');
+        flashSyncBtn('✓ متزامن', 2000);
+      } catch (e) {
+        console.error('Supabase sync clients/routes failed:', e);
+        flashSyncBtn('! خطأ حفظ', 3000);
+      }
+    }
+
+    async function sbUpsertRoutes(logDetail) {
+      if (!isSupabaseReady() || _sbApplyingRemote) return;
+      try {
+        const rRows = (Array.isArray(customRoutes) ? customRoutes : []).filter(Boolean).map((n) => ({ name: String(n).trim() }));
+        if (rRows.length > 0) await sbBatchUpsert('routes', rRows, 'name');
+        if (logDetail) sbLogAudit('تحديث خطوط السير', logDetail, 0, '');
+      } catch (e) {
+        console.error('Supabase sync routes failed:', e);
+      }
+    }
+
+    async function sbUpsertReps(detailText) {
+      if (!isSupabaseReady() || _sbApplyingRemote) return;
+      try {
+        const deduped = dedupeRepsList(reps);
+        const rows = deduped.map(toDbRep);
+        if (rows.length > 0) await sbBatchUpsert('reps', rows, 'id');
+        if (detailText) sbLogAudit('تحديث المناديب', detailText, 0, '');
+        flashSyncBtn('✓ تم حفظ المناديب', 2000);
+      } catch (e) {
+        console.error('Supabase sync reps failed:', e);
+      }
+    }
+
+    async function sbUpsertTrips(logDetail) {
+      if (!isSupabaseReady() || _sbApplyingRemote) return;
+      try {
+        const rows = (Array.isArray(trips) ? trips : []).map(toDbTrip);
+        if (rows.length > 0) await sbBatchUpsert('trips', rows, 'id');
+        if (logDetail) sbLogAudit('تحديث الرحلات', logDetail, 0, '');
+      } catch (e) {
+        console.error('Supabase sync trips failed:', e);
+      }
+    }
+
+    async function sbUpsertDailySales(addedCount) {
+      if (!isSupabaseReady() || _sbApplyingRemote) return;
+      try {
+        const sRows = (Array.isArray(dailySales) ? dailySales : []).map(toDbSale);
+        if (sRows.length > 0) await sbBatchUpsert('daily_sales', sRows, 'id');
+        const cRows = (Array.isArray(clients) ? clients : []).map(toDbClient);
+        if (cRows.length > 0) await sbBatchUpsert('clients', cRows, 'id');
+        sbLogAudit('رفع مبيعات يومية', `عدد ${addedCount || sRows.length}`, 0, '');
+      } catch (e) {
+        console.error('Supabase sync sales failed:', e);
+      }
+    }
+
+    async function sbDeleteEntry(type, entry) {
+      if (!isSupabaseReady() || !entry || !entry.id) return;
+      const table = type === 'expense' ? 'expenses' : 'collections';
+      flashSyncBtn('جاري الحذف...', 0);
+      try {
+        const { error } = await sbClient.from(table).delete().eq('id', String(entry.id));
+        if (error) throw error;
+        sbLogAudit(type === 'expense' ? 'حذف مصروف' : 'حذف تحصيل', entry.note || '', Number(entry.amount) || 0, entry.id);
+        flashSyncBtn('✓ تم الحذف من الكل', 2200);
+      } catch (e) {
+        console.error('Supabase delete entry failed:', e);
+        flashSyncBtn('! خطأ حذف', 3000);
+      }
+    }
+
+    async function sbDeleteClient(id, name) {
+      if (!isSupabaseReady() || !id) return;
+      try {
+        const { error } = await sbClient.from('clients').delete().eq('id', String(id));
+        if (error) throw error;
+        sbLogAudit('حذف عميل', name || '', 0, id);
+        flashSyncBtn('✓ تم حذف العميل', 2000);
+      } catch (e) {
+        console.error('Supabase delete client failed:', e);
+      }
+    }
+
+    async function sbDeleteRep(id, name, affectedClients) {
+      if (!isSupabaseReady() || !id) return;
+      try {
+        const { error } = await sbClient.from('reps').delete().eq('id', String(id));
+        if (error) throw error;
+        if (Array.isArray(affectedClients) && affectedClients.length > 0) {
+          await sbBatchUpsert('clients', affectedClients.map(toDbClient), 'id');
+        }
+        sbLogAudit('حذف مندوب', name || '', 0, id);
+        flashSyncBtn('✓ تم حذف المندوب', 2000);
+      } catch (e) {
+        console.error('Supabase delete rep failed:', e);
+      }
+    }
+
+    // ---- Pull ALL tables from Supabase ----
+    async function sbPullAll(silent) {
+      if (!isSupabaseReady() || _sbPullInFlight) return;
+      _sbPullInFlight = true;
+      if (!silent) {
+        setSbBadge('sync', 'جاري الجلب...');
+        flashSyncBtn('↓ جلب...', 0);
+      }
+      try {
+        const [rRes, rtRes, cRes, colRes, exRes, trRes, sRes] = await Promise.all([
+          sbClient.from('reps').select('*').order('created_at', { ascending: true }),
+          sbClient.from('routes').select('*').order('created_at', { ascending: true }),
+          sbClient.from('clients').select('*'),
+          sbClient.from('collections').select('*').order('created_at', { ascending: false }),
+          sbClient.from('expenses').select('*').order('created_at', { ascending: false }),
+          sbClient.from('trips').select('*').order('created_at', { ascending: false }),
+          sbClient.from('daily_sales').select('*').order('created_at', { ascending: false })
+        ]);
+        const firstErr = rRes.error || rtRes.error || cRes.error || colRes.error || exRes.error || trRes.error || sRes.error;
+        if (firstErr) throw firstErr;
+
+        const remoteEmpty =
+          (rRes.data || []).length === 0 &&
+          (cRes.data || []).length === 0 &&
+          (colRes.data || []).length === 0 &&
+          (exRes.data || []).length === 0;
+
+        if (remoteEmpty && ((clients || []).length > 0 || (collections || []).length > 0 || (reps || []).length > 0)) {
+          if (sbMigrationAlert) sbMigrationAlert.classList.remove('hidden');
+          setSbBadge('ok', 'متصل — بانتظار رفع البيانات');
+          if (!silent) showSbStatus('قاعدة Supabase متصلة وجاهزة لكنها فارغة حالياً — اضغط «رفع البيانات الحالية إلى Supabase ⬆» مرة واحدة.', false);
+          return;
+        }
+        if (sbMigrationAlert) sbMigrationAlert.classList.add('hidden');
+
+        _sbApplyingRemote = true;
+        try {
+          reps = dedupeRepsList((rRes.data || []).map(fromDbRep));
+          saveArray(REPS_KEY, reps);
+
+          customRoutes = Array.from(new Set((rtRes.data || []).map((x) => String(x.name || '').trim()).filter(Boolean)));
+          saveArray(CUSTOM_ROUTES_KEY, customRoutes);
+
+          clients = (cRes.data || []).map(fromDbClient);
+          saveArray(CLIENTS_KEY, clients);
+
+          collections = (colRes.data || []).map(fromDbCollection);
+          saveArray(COLLECTIONS_KEY, collections);
+
+          expenses = (exRes.data || []).map(fromDbExpense);
+          saveArray(EXPENSES_KEY, expenses);
+
+          trips = (trRes.data || []).map(fromDbTrip);
+          saveArray(TRIPS_KEY, trips);
+
+          dailySales = (sRes.data || []).map(fromDbSale);
+          saveArray(DAILY_SALES_KEY, dailySales);
+        } finally {
+          _sbApplyingRemote = false;
+        }
+
+        if (typeof renderActiveRepSwitcher === 'function') renderActiveRepSwitcher();
+        if (typeof renderRepsList === 'function') renderRepsList();
+        if (typeof renderRepSummary === 'function') renderRepSummary();
+        if (typeof renderClients === 'function') renderClients();
+        if (typeof render === 'function') render();
+        if (typeof renderTrips === 'function') renderTrips();
+        if (typeof refreshHomeScreenStats === 'function') refreshHomeScreenStats();
+        if (typeof renderGlobalMissingPaymentsBanner === 'function') renderGlobalMissingPaymentsBanner();
+
+        setSbBadge('ok', 'متصل لحظياً ✓');
+        flashSyncBtn('✓ متزامن', 2000);
+        if (!silent) {
+          showSbStatus(`تمت المزامنة اللحظية ✓ (${clients.length} عميل، ${collections.length} تحصيل، ${expenses.length} مصروف، ${reps.length} مندوب).`, false);
+        }
+      } catch (e) {
+        console.error('Supabase pull failed:', e);
+        setSbBadge('err', 'خطأ اتصال');
+        flashSyncBtn('! خطأ اتصال', 3000);
+        if (!silent) showSbStatus('تعذر الاتصال بـ Supabase: ' + (e && e.message ? e.message : String(e)), true);
+      } finally {
+        _sbPullInFlight = false;
+      }
+    }
+
+    // ---- 1-Click Migration: Push ALL existing local data to Supabase ----
+    async function sbMigrateAllLocalData() {
+      if (!isSupabaseReady()) {
+        showSbStatus('تأكد من الاتصال بالإنترنت وإعدادات Supabase أولاً.', true);
+        return;
+      }
+      setSbBadge('sync', 'جاري رفع البيانات...');
+      showSbStatus('جاري رفع جميع البيانات الحالية إلى Supabase...', false);
+      try {
+        const dedupedReps = dedupeRepsList(reps);
+        if (dedupedReps.length > 0) await sbBatchUpsert('reps', dedupedReps.map(toDbRep), 'id');
+        const rRows = (Array.isArray(customRoutes) ? customRoutes : []).filter(Boolean).map((n) => ({ name: String(n).trim() }));
+        if (rRows.length > 0) await sbBatchUpsert('routes', rRows, 'name');
+        if (clients.length > 0) await sbBatchUpsert('clients', clients.map(toDbClient), 'id');
+        if (collections.length > 0) await sbBatchUpsert('collections', collections.map(toDbCollection), 'id');
+        if (expenses.length > 0) await sbBatchUpsert('expenses', expenses.map(toDbExpense), 'id');
+        if (trips.length > 0) await sbBatchUpsert('trips', trips.map(toDbTrip), 'id');
+        if (dailySales.length > 0) await sbBatchUpsert('daily_sales', dailySales.map(toDbSale), 'id');
+        await sbLogAudit('ترحيل البيانات', `رفع ${clients.length} عميل، ${collections.length} تحصيل، ${expenses.length} مصروف، ${dedupedReps.length} مندوب`, 0, '');
+        if (sbMigrationAlert) sbMigrationAlert.classList.add('hidden');
+        setSbBadge('ok', 'متصل لحظياً ✓');
+        showSbStatus(`تم رفع كل البيانات بنجاح ✓ (${dedupedReps.length} مندوب، ${clients.length} عميل، ${collections.length} تحصيل، ${expenses.length} مصروف، ${trips.length} رحلة، ${dailySales.length} فاتورة مبيعات).`, false);
+        flashSyncBtn('✓ تم الرفع', 2500);
+      } catch (e) {
+        console.error('Supabase migration failed:', e);
+        setSbBadge('err', 'خطأ أثناء الرفع');
+        showSbStatus('تعذر رفع البيانات: ' + (e && e.message ? e.message : String(e)), true);
+      }
+    }
+
+    // ---- Realtime Subscription ----
+    function sbSubscribeRealtime() {
+      if (!sbClient) return;
+      if (sbChannel) {
+        try { sbClient.removeChannel(sbChannel); } catch (e) {}
+        sbChannel = null;
+      }
+
+      const refreshUI = () => {
+        if (typeof renderActiveRepSwitcher === 'function') renderActiveRepSwitcher();
+        if (typeof renderRepsList === 'function') renderRepsList();
+        if (typeof renderRepSummary === 'function') renderRepSummary();
+        if (typeof renderClients === 'function') renderClients();
+        if (typeof render === 'function') render();
+        if (typeof renderTrips === 'function') renderTrips();
+        if (typeof refreshHomeScreenStats === 'function') refreshHomeScreenStats();
+      };
+
+      const applyTableChange = (table, payload) => {
+        const ev = payload.eventType;
+        _sbApplyingRemote = true;
+        try {
+          if (table === 'collections') {
+            if (ev === 'DELETE' && payload.old && payload.old.id) {
+              collections = collections.filter((x) => String(x.id) !== String(payload.old.id));
+            } else if ((ev === 'INSERT' || ev === 'UPDATE') && payload.new) {
+              const row = fromDbCollection(payload.new);
+              const idx = collections.findIndex((x) => String(x.id) === String(row.id));
+              if (idx >= 0) collections[idx] = row;
+              else collections.unshift(row);
+            }
+            saveArray(COLLECTIONS_KEY, collections);
+          } else if (table === 'expenses') {
+            if (ev === 'DELETE' && payload.old && payload.old.id) {
+              expenses = expenses.filter((x) => String(x.id) !== String(payload.old.id));
+            } else if ((ev === 'INSERT' || ev === 'UPDATE') && payload.new) {
+              const row = fromDbExpense(payload.new);
+              const idx = expenses.findIndex((x) => String(x.id) === String(row.id));
+              if (idx >= 0) expenses[idx] = row;
+              else expenses.unshift(row);
+            }
+            saveArray(EXPENSES_KEY, expenses);
+          } else if (table === 'clients') {
+            if (ev === 'DELETE' && payload.old && payload.old.id) {
+              clients = clients.filter((x) => String(x.id) !== String(payload.old.id));
+            } else if ((ev === 'INSERT' || ev === 'UPDATE') && payload.new) {
+              const row = fromDbClient(payload.new);
+              const idx = clients.findIndex((x) => String(x.id) === String(row.id));
+              if (idx >= 0) clients[idx] = row;
+              else clients.push(row);
+            }
+            saveArray(CLIENTS_KEY, clients);
+          } else if (table === 'reps') {
+            if (ev === 'DELETE' && payload.old && payload.old.id) {
+              reps = reps.filter((x) => String(x.id) !== String(payload.old.id));
+            } else if ((ev === 'INSERT' || ev === 'UPDATE') && payload.new) {
+              const row = fromDbRep(payload.new);
+              const idx = reps.findIndex((x) => String(x.id) === String(row.id) || normalizeArName(x.name) === normalizeArName(row.name));
+              if (idx >= 0) reps[idx] = row;
+              else reps.push(row);
+            }
+            reps = dedupeRepsList(reps);
+            saveArray(REPS_KEY, reps);
+          } else if (table === 'routes') {
+            if (ev === 'DELETE' && payload.old && payload.old.name) {
+              customRoutes = customRoutes.filter((n) => n !== payload.old.name);
+            } else if ((ev === 'INSERT' || ev === 'UPDATE') && payload.new && payload.new.name) {
+              if (!customRoutes.includes(payload.new.name)) customRoutes.push(payload.new.name);
+            }
+            saveArray(CUSTOM_ROUTES_KEY, customRoutes);
+          } else if (table === 'trips') {
+            if (ev === 'DELETE' && payload.old && payload.old.id) {
+              trips = trips.filter((x) => String(x.id) !== String(payload.old.id));
+            } else if ((ev === 'INSERT' || ev === 'UPDATE') && payload.new) {
+              const row = fromDbTrip(payload.new);
+              const idx = trips.findIndex((x) => String(x.id) === String(row.id));
+              if (idx >= 0) trips[idx] = row;
+              else trips.unshift(row);
+            }
+            saveArray(TRIPS_KEY, trips);
+          } else if (table === 'daily_sales') {
+            if (ev === 'DELETE' && payload.old && payload.old.id) {
+              dailySales = dailySales.filter((x) => String(x.id) !== String(payload.old.id));
+            } else if ((ev === 'INSERT' || ev === 'UPDATE') && payload.new) {
+              const row = fromDbSale(payload.new);
+              const idx = dailySales.findIndex((x) => String(x.id) === String(row.id));
+              if (idx >= 0) dailySales[idx] = row;
+              else dailySales.unshift(row);
+            }
+            saveArray(DAILY_SALES_KEY, dailySales);
+          }
+        } finally {
+          _sbApplyingRemote = false;
+        }
+        refreshUI();
+        flashSyncBtn('⚡ تحديث لحظي', 1800);
+      };
+
+      const ch = sbClient.channel('next-tahseel-realtime');
+      ['collections', 'expenses', 'clients', 'reps', 'routes', 'trips', 'daily_sales'].forEach((tbl) => {
+        ch.on('postgres_changes', { event: '*', schema: 'public', table: tbl }, (payload) => applyTableChange(tbl, payload));
+      });
+      ch.subscribe((status) => {
+        if (status === 'SUBSCRIBED') setSbBadge('ok', 'متصل لحظياً ✓');
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setSbBadge('err', 'انقطع الاتصال اللحظي');
+      });
+      sbChannel = ch;
+    }
+
+    function initSupabase() {
+      const { url, key } = getSbConfig();
+      if (sbUrlInput) sbUrlInput.value = url;
+      if (sbAnonKeyInput) sbAnonKeyInput.value = key;
+      if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
+        setSbBadge('err', 'تعذر تحميل مكتبة Supabase');
+        return;
+      }
+      if (!url || !key) {
+        setSbBadge('err', 'أدخل بيانات Supabase');
+        return;
+      }
+      try {
+        sbClient = window.supabase.createClient(url, key, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        });
+        sbSubscribeRealtime();
+        sbPullAll(true);
+      } catch (e) {
+        console.error('Supabase init error:', e);
+        setSbBadge('err', 'خطأ تهيئة الاتصال');
+      }
+    }
+
+    if (sbSaveTestBtn) {
+      sbSaveTestBtn.addEventListener('click', () => {
+        const u = (sbUrlInput ? sbUrlInput.value.trim() : '');
+        const k = (sbAnonKeyInput ? sbAnonKeyInput.value.trim() : '');
+        if (!u || !k) {
+          showSbStatus('من فضلك أدخل رابط Supabase والمفتاح العام أولاً.', true);
+          return;
+        }
+        try {
+          localStorage.setItem(SB_URL_KEY, u);
+          localStorage.setItem(SB_ANON_KEY, k);
+        } catch (e) {}
+        initSupabase();
+        sbPullAll(false);
+      });
+    }
+    if (sbPullAllBtn) sbPullAllBtn.addEventListener('click', () => sbPullAll(false));
+    if (sbMigrateAllBtn) sbMigrateAllBtn.addEventListener('click', () => sbMigrateAllLocalData());
+
+    window.addEventListener('online', () => {
+      if (sbClient) { sbSubscribeRealtime(); sbPullAll(true); }
+    });
+
+    // Wire Home Screen quick sync button to Supabase
+    if (homeQuickSyncBtn) {
+      homeQuickSyncBtn.addEventListener('click', async () => {
+        homeQuickSyncBtn.textContent = 'جاري المزامنة...';
+        if (isSupabaseReady()) await sbPullAll(true);
+        refreshHomeScreenStats();
+        homeQuickSyncBtn.textContent = 'تمت المزامنة ✓';
+        setTimeout(() => { homeQuickSyncBtn.textContent = 'مزامنة الآن ↻'; }, 1600);
+      });
+    }
+
+    initSupabase();
+
 
     refreshHomeScreenStats();
     render();
