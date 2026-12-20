@@ -1412,6 +1412,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">العميل (من قاعدة v6.2)</label>
+            <input id="v610SaleClientSearch" type="text" placeholder="🔍 ابحث باسم العميل أو الكود..." class="w-full px-2.5 py-1.5 mb-1 rounded-xl border border-slate-200 bg-slate-50 text-[11px] outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
             <select id="v63SaleClientSel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="">-- اختر عميل --</option>
             </select>
@@ -1734,6 +1735,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div id="v67StmtEntityWrap" class="hidden">
             <label id="v67StmtEntityLabel" class="block text-[11px] font-bold text-slate-600 mb-1">اختر الجهة</label>
+            <input id="v610StmtEntitySearch" type="text" placeholder="🔍 ابحث باسم العميل / المورد / المندوب..." class="w-full px-2.5 py-1.5 mb-1 rounded-xl border border-slate-200 bg-slate-50 text-[11px] outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white" />
             <select id="v67StmtEntitySel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="">-- الكل --</option>
             </select>
@@ -7597,7 +7599,7 @@ function readSheetObjects_(ss, name) {
       return `${dayName} ${raw} (${ago})`;
     };
 
-    const APP_VERSION = '6.9';
+    const APP_VERSION = '6.10';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -8515,7 +8517,7 @@ function readSheetObjects_(ss, name) {
     // =========================================================
     // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'تسريع تحميل البرنامج بضغط قاعدة الأصناف بنسبة 73% (أصغر بـ 540KB تقريباً) + إضافة زر «إضافة لخط السير (تسليم وتحصيل)» للفواتير المرفوعة والمحفوظة لربطها مباشرة بتبويب تجهيز الرحلة.';
+    const APP_RELEASE_NOTE = 'إظهار جميع الفواتير المرفوعة من تبويب «رفع الملفات» تلقائياً داخل «فواتير البيع» و«كشف حساب» مع إمكانية إضافتها لخط السير + إضافة ميزة البحث الفوري داخل جميع خانات اختيار العميل.';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -10672,7 +10674,10 @@ function readSheetObjects_(ss, name) {
                 });
                 addedSales++;
               });
-              if (addedSales > 0) saveArray(DAILY_SALES_KEY, dailySales);
+              if (addedSales > 0) {
+                saveArray(DAILY_SALES_KEY, dailySales);
+                if (typeof window.v610RefreshUploadedInvoices === 'function') window.v610RefreshUploadedInvoices();
+              }
               summary.salesFiles++; summary.salesAdded += addedSales;
               item.status = 'done';
               item.kindLabel = 'مبيعات يومية ✓';
@@ -12042,28 +12047,57 @@ function readSheetObjects_(ss, name) {
         }
       }
 
+      function getV62DailySales() {
+        return (typeof dailySales !== 'undefined' && Array.isArray(dailySales)) ? dailySales : [];
+      }
+
       function renderSalesHistory() {
         const tb = document.getElementById('v63SalesHistoryTbody');
         if (!tb) return;
-        tb.innerHTML = v63Sales.length ? v63Sales.map((inv, idx) => `
+        const uploadedMapped = getV62DailySales().map(ds => ({
+          _fromUpload: true,
+          mode: 'sale',
+          invNo: String(ds.id || '').replace(/^sale_/, '').slice(0, 8) || 'مرفوع',
+          docNo: '',
+          date: ds.date || todayIso(),
+          clientName: ds.clientName || 'عميل',
+          totalQty: '-',
+          netTotal: Number(ds.amount || 0),
+          notes: ds.notes || '',
+          enteredAt: ds.createdAt || '',
+          lines: [{ b: '-', n: ds.notes || ('فاتورة مبيعات مرفوعة — ' + (ds.clientName || '')), qty: 1, price: Number(ds.amount || 0), disc: 0 }]
+        }));
+        const allShown = [
+          ...v63Sales.map((inv, idx) => ({ inv, src: 'v63', idx })),
+          ...uploadedMapped.map((inv, idx) => ({ inv, src: 'upload', idx }))
+        ];
+        allShown.sort((a, b) => fastStrCmp(String(b.inv.date || ''), String(a.inv.date || '')));
+
+        tb.innerHTML = allShown.length ? allShown.map((entry, rowIdx) => {
+          const inv = entry.inv;
+          const badge = entry.src === 'upload'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800">مرفوع PDF</span>'
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${inv.mode === 'return' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${inv.mode === 'return' ? 'مرتجع' : 'بيع'}</span>`;
+          return `
           <tr class="hover:bg-slate-50">
-            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${inv.mode === 'return' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${inv.mode === 'return' ? 'مرتجع' : 'بيع'}</span></td>
+            <td class="p-2.5">${badge}</td>
             <td class="p-2.5 font-mono text-[11px]">${escHtml(inv.invNo)} ${inv.docNo ? '/ إذن ' + escHtml(inv.docNo) : ''}</td>
             <td class="p-2.5 text-slate-600">${escHtml(inv.date)}</td>
             <td class="p-2.5 font-semibold">${escHtml(inv.clientName || 'نقدي')}</td>
             <td class="p-2.5 text-center">${inv.totalQty}</td>
             <td class="p-2.5 text-center font-bold">${fmtNum(inv.netTotal)} ج.م</td>
-            <td class="p-2.5 text-center flex justify-center gap-1.5">
-              <button type="button" data-pr-sale="${idx}" class="px-2 py-1 rounded-lg bg-slate-800 text-white hover:bg-slate-900 text-[10px] font-bold cursor-pointer">A4</button>
-              <button type="button" data-th-sale="${idx}" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[10px] font-bold cursor-pointer">حراري</button>
-              <button type="button" data-trip-sale="${idx}" class="px-2 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[10px] font-bold cursor-pointer">خط السير</button>
-              <button type="button" data-del-sale="${idx}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer">حذف</button>
+            <td class="p-2.5 text-center flex justify-center gap-1">
+              <button type="button" data-pr-any="${rowIdx}" class="px-2 py-1 rounded-lg bg-slate-800 text-white hover:bg-slate-900 text-[10px] font-bold cursor-pointer">A4</button>
+              <button type="button" data-th-any="${rowIdx}" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[10px] font-bold cursor-pointer">حراري</button>
+              <button type="button" data-trip-any="${rowIdx}" class="px-2 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[10px] font-bold cursor-pointer">خط السير</button>
+              ${entry.src === 'v63' ? `<button type="button" data-del-sale="${entry.idx}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer">حذف</button>` : ''}
             </td>
-          </tr>
-        `).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-400">لا توجد فواتير بيع محفوظة بعد</td></tr>';
-        tb.querySelectorAll('[data-pr-sale]').forEach(b => b.addEventListener('click', () => printSaleInvoice(v63Sales[Number(b.getAttribute('data-pr-sale'))])));
-        tb.querySelectorAll('[data-th-sale]').forEach(b => b.addEventListener('click', () => v68PrintThermalInvoice(v63Sales[Number(b.getAttribute('data-th-sale'))], 'sale')));
-        tb.querySelectorAll('[data-trip-sale]').forEach(b => b.addEventListener('click', () => v69AddInvoiceToTrip(v63Sales[Number(b.getAttribute('data-trip-sale'))])));
+          </tr>`;
+        }).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-400">لا توجد فواتير بيع محفوظة أو مرفوعة بعد</td></tr>';
+
+        tb.querySelectorAll('[data-pr-any]').forEach(b => b.addEventListener('click', () => printSaleInvoice(allShown[Number(b.getAttribute('data-pr-any'))].inv)));
+        tb.querySelectorAll('[data-th-any]').forEach(b => b.addEventListener('click', () => v68PrintThermalInvoice(allShown[Number(b.getAttribute('data-th-any'))].inv, 'sale')));
+        tb.querySelectorAll('[data-trip-any]').forEach(b => b.addEventListener('click', () => v69AddInvoiceToTrip(allShown[Number(b.getAttribute('data-trip-any'))].inv)));
         tb.querySelectorAll('[data-del-sale]').forEach(b => b.addEventListener('click', () => {
           v63Sales.splice(Number(b.getAttribute('data-del-sale')), 1);
           safeWrite(SALES_KEY, v63Sales);
@@ -13011,6 +13045,13 @@ function readSheetObjects_(ss, name) {
               else addRow(inv.date, 'فاتورة بيع', ref, Number(inv.netTotal || 0), 0, { kind: 'sale', data: inv });
             }
           });
+          // Uploaded PDF sales invoices from رفع الملفات (dailySales)
+          getV62DailySales().forEach(ds => {
+            if (String(ds.clientName || '').trim().toLowerCase() === clNameLow) {
+              const invWrap = { mode: 'sale', invNo: 'مرفوع', docNo: '', date: ds.date, clientName: ds.clientName, totalQty: '-', netTotal: Number(ds.amount || 0), enteredAt: ds.createdAt || '', lines: [{ b: '-', n: ds.notes || ('فاتورة مرفوعة — ' + ds.clientName), qty: 1, price: Number(ds.amount || 0), disc: 0 }] };
+              addRow(ds.date, 'فاتورة مرفوعة', `${ds.notes || 'فاتورة مبيعات مرفوعة'}`, Number(ds.amount || 0), 0, { kind: 'sale', data: invWrap });
+            }
+          });
         } else if (v67Mode === 'supplier') {
           v67LastTitle = entVal ? 'كشف حساب مورد: ' + entVal : 'كشف حساب الموردين';
           lblIn.textContent = 'إجمالي المشتريات (+)';
@@ -13049,6 +13090,12 @@ function readSheetObjects_(ss, name) {
             if (inv.mode === 'return') addRow(inv.date, 'مرتجع بيع', ref, 0, Number(inv.netTotal || 0), { kind: 'sale', data: inv });
             else addRow(inv.date, 'فاتورة بيع', ref, Number(inv.netTotal || 0), 0, { kind: 'sale', data: inv });
           });
+          getV62DailySales().forEach(ds => {
+            const cnLow = String(ds.clientName || '').trim().toLowerCase();
+            if (entVal && !repClients.has(cnLow)) return;
+            const invWrap = { mode: 'sale', invNo: 'مرفوع', docNo: '', date: ds.date, clientName: ds.clientName, totalQty: '-', netTotal: Number(ds.amount || 0), enteredAt: ds.createdAt || '', lines: [{ b: '-', n: ds.notes || ('فاتورة مرفوعة — ' + ds.clientName), qty: 1, price: Number(ds.amount || 0), disc: 0 }] };
+            addRow(ds.date, 'فاتورة مرفوعة', `${ds.clientName || 'عميل'} ${ds.notes ? '— ' + ds.notes : ''}`.trim(), Number(ds.amount || 0), 0, { kind: 'sale', data: invWrap });
+          });
         } else if (v67Mode === 'sales') {
           v67LastTitle = 'كشف حركة المبيعات والمرتجعات';
           lblIn.textContent = 'إجمالي المبيعات (+)';
@@ -13058,6 +13105,10 @@ function readSheetObjects_(ss, name) {
             const ref = `${inv.clientName || 'نقدي'} — فاتورة ${inv.invNo}${inv.docNo ? ' / إذن ' + inv.docNo : ''} (${inv.totalQty} قطعة)`;
             if (inv.mode === 'return') addRow(inv.date, 'مرتجع مبيعات', ref, 0, Number(inv.netTotal || 0), { kind: 'sale', data: inv });
             else addRow(inv.date, 'فاتورة بيع', ref, Number(inv.netTotal || 0), 0, { kind: 'sale', data: inv });
+          });
+          getV62DailySales().forEach(ds => {
+            const invWrap = { mode: 'sale', invNo: 'مرفوع', docNo: '', date: ds.date, clientName: ds.clientName, totalQty: '-', netTotal: Number(ds.amount || 0), enteredAt: ds.createdAt || '', lines: [{ b: '-', n: ds.notes || ('فاتورة مرفوعة — ' + ds.clientName), qty: 1, price: Number(ds.amount || 0), disc: 0 }] };
+            addRow(ds.date, 'فاتورة مرفوعة', `${ds.clientName || 'عميل'} ${ds.notes ? '— ' + ds.notes : ''}`.trim(), Number(ds.amount || 0), 0, { kind: 'sale', data: invWrap });
           });
         }
 
@@ -13541,6 +13592,87 @@ function readSheetObjects_(ss, name) {
           netTotal: net
         });
       });
+
+      // =========================================================
+      // الإصدار 6.10: بحث فوري في جميع خانات اختيار العميل/الجهة
+      // + تحديث تلقائي لسجل الفواتير بعد الرفع في تبويب «رفع الملفات»
+      // =========================================================
+      window.v610RefreshUploadedInvoices = function() {
+        try { renderSalesHistory(); } catch {}
+        try { if (typeof v67RenderStatement === 'function') v67RenderStatement(); } catch {}
+      };
+
+      // Filter helper for <select> using a paired search <input>
+      function v610BindSelectFilter(searchInputId, selectId, getItemsFn, placeholderTxt, onAutoSelect) {
+        const sInp = document.getElementById(searchInputId);
+        const sel = document.getElementById(selectId);
+        if (!sInp || !sel) return;
+        sInp.addEventListener('input', debounce(() => {
+          const q = sInp.value.trim().toLowerCase();
+          const all = getItemsFn();
+          const filtered = q
+            ? all.filter(it => (it.label + ' ' + (it.extra || '')).toLowerCase().includes(q))
+            : all;
+          const prev = sel.value;
+          sel.innerHTML = `<option value="">${placeholderTxt} (${filtered.length})</option>` +
+            filtered.map(it => `<option value="${escHtml(it.value)}">${escHtml(it.label)}</option>`).join('');
+          if (filtered.length === 1 && q.length >= 2) {
+            sel.value = filtered[0].value;
+            if (onAutoSelect) onAutoSelect();
+          } else if ([...sel.options].some(o => o.value === prev)) {
+            sel.value = prev;
+          }
+        }, 120));
+      }
+
+      v610BindSelectFilter(
+        'v610SaleClientSearch',
+        'v63SaleClientSel',
+        () => {
+          const list = (typeof clients !== 'undefined' && Array.isArray(clients)) ? clients : [];
+          return [...list]
+            .sort((a, b) => fastStrCmp(String(a.name || ''), String(b.name || '')))
+            .map(c => ({ value: String(c.id || c.name), label: `${c.name} (${fmtNum(c.balance || 0)} ج.م)`, extra: `${c.code || ''} ${c.phone || ''} ${c.repName || ''}` }));
+        },
+        '-- اختر عميل --',
+        () => updateSaleTotalsUI()
+      );
+
+      v610BindSelectFilter(
+        'v610StmtEntitySearch',
+        'v67StmtEntitySel',
+        () => {
+          if (v67Mode === 'client') {
+            return [...getV62Clients()]
+              .sort((a, b) => fastStrCmp(String(a.name || ''), String(b.name || '')))
+              .map(c => ({ value: String(c.id || c.name), label: `${c.name} (${fmtNum(c.balance || 0)})`, extra: `${c.code || ''} ${c.phone || ''} ${c.repName || ''}` }));
+          }
+          if (v67Mode === 'supplier') {
+            const names = new Set();
+            v63Purchases.forEach(p => { if (p.supplier) names.add(String(p.supplier).trim()); });
+            getV62Expenses().forEach(e => { if ((e.category === 'موردين' || /مورد/.test(String(e.note || ''))) && e.note) names.add(String(e.note).trim()); });
+            return [...names].sort(fastStrCmp).map(n => ({ value: n, label: n, extra: '' }));
+          }
+          const repNames = new Set();
+          getV62Reps().forEach(r => { if (r && r.name) repNames.add(String(r.name).trim()); });
+          getV62Clients().forEach(c => { if (c && c.repName) repNames.add(String(c.repName).trim()); });
+          getV62Collections().forEach(c => { if (c && c.repName) repNames.add(String(c.repName).trim()); });
+          return [...repNames].sort(fastStrCmp).map(n => ({ value: n, label: n, extra: '' }));
+        },
+        '-- اختر --',
+        () => v67RenderStatement()
+      );
+
+      // Clear search box when switching statement mode
+      document.querySelectorAll('.v67-stmt-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const si = document.getElementById('v610StmtEntitySearch');
+          if (si) si.value = '';
+        });
+      });
+
+      // Immediately render uploaded sales history even before gzip decompresses!
+      try { renderSalesHistory(); } catch {}
     })();
   </script>
 
