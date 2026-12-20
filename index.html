@@ -1032,7 +1032,7 @@
           >
             طباعة المديونية
           </button>
-        </div>
+        <button type="button" id="v80PushAllClientsBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer whitespace-nowrap">☁️ رفع الكل (814) لـ Supabase</button></div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input
@@ -8191,7 +8191,7 @@ function readSheetObjects_(ss, name) {
       return `${dayName} ${raw} (${ago})`;
     };
 
-    const APP_VERSION = '7.9';
+    const APP_VERSION = '8.1';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -9109,7 +9109,7 @@ function readSheetObjects_(ss, name) {
     // =========================================================
     // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'v7.9: إضافة طريقة الدفع الرابعة «نقدي + تحويل» (دفع مزدوج/مقسّم) للمصروفات وسداد الموردين بنفس تصميم التحصيلات، مع حساب تلقائي في تقرير المطابقة الموحّد.';
+    const APP_RELEASE_NOTE = 'v8.1: إصلاح اختفاء الأصناف من الفواتير بعد المزامنة مع Supabase — حفظ واسترجاع تفاصيل الأصناف ورقم الفاتورة والإذن تلقائياً عبر جميع الأجهزة مع زر «👁 الأصناف» بجانب كل فاتورة.';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -11720,29 +11720,93 @@ function readSheetObjects_(ss, name) {
       return { id: String(row.id), date: row.date || '', route: row.route || '', repName: row.rep_name || '', status: row.status || 'active' };
     }
 
+    const V81_SALE_META_MARKER = '\n__V81_META__:';
+    const V81_LINES_CACHE_KEY = 'next_v81_sale_lines_cache_v1';
+    function v81ReadLinesCache() {
+      try { const v = localStorage.getItem(V81_LINES_CACHE_KEY); return v ? JSON.parse(v) : {}; } catch { return {}; }
+    }
+    function v81WriteLinesCache(cache) {
+      try { localStorage.setItem(V81_LINES_CACHE_KEY, JSON.stringify(cache)); } catch {}
+    }
+    function v81CacheSaleMeta(s) {
+      if (!s || !s.id) return;
+      const hasLines = Array.isArray(s.lines) && s.lines.length > 0;
+      if (!hasLines && !s.invNo && !s.docNo) return;
+      const cache = v81ReadLinesCache();
+      cache[String(s.id)] = {
+        invNo: s.invNo || '',
+        docNo: s.docNo || '',
+        totalQty: s.totalQty || 0,
+        lines: hasLines ? s.lines : []
+      };
+      v81WriteLinesCache(cache);
+    }
     function toDbSale(s) {
+      v81CacheSaleMeta(s);
+      const rawNotes = String(s.notes || '').split(V81_SALE_META_MARKER)[0].trim();
+      const hasLines = Array.isArray(s.lines) && s.lines.length > 0;
+      let packedNotes = rawNotes;
+      if (hasLines || s.invNo || s.docNo) {
+        try {
+          const metaJson = JSON.stringify({
+            invNo: s.invNo || '',
+            docNo: s.docNo || '',
+            totalQty: s.totalQty || 0,
+            lines: hasLines ? s.lines : []
+          });
+          // Keep total notes comfortably under DB limits
+          if (metaJson.length < 30000) packedNotes = rawNotes + V81_SALE_META_MARKER + metaJson;
+        } catch {}
+      }
       return {
         id: String(s.id),
         date: String(s.date || getTodayDateString()).trim(),
         client_id: String(s.clientId || '').trim(),
         client_name: String(s.clientName || '').trim(),
         amount: Number(s.amount) || 0,
-        notes: String(s.notes || '').trim(),
+        notes: packedNotes,
         device_name: String(s.deviceName || safeDeviceName()).trim(),
         created_at: s.createdAt || new Date().toISOString()
       };
     }
     function fromDbSale(row) {
-      return {
-        id: String(row.id),
+      const id = String(row.id);
+      let rawNotes = String(row.notes || '');
+      let meta = null;
+      const markerIdx = rawNotes.indexOf(V81_SALE_META_MARKER);
+      if (markerIdx !== -1) {
+        const jsonPart = rawNotes.slice(markerIdx + V81_SALE_META_MARKER.length).trim();
+        rawNotes = rawNotes.slice(0, markerIdx).trim();
+        try { meta = JSON.parse(jsonPart); } catch {}
+      }
+      if (!meta || !Array.isArray(meta.lines) || meta.lines.length === 0) {
+        const cache = v81ReadLinesCache();
+        const cached = cache[id];
+        if (cached) {
+          meta = {
+            invNo: (meta && meta.invNo) || cached.invNo || '',
+            docNo: (meta && meta.docNo) || cached.docNo || '',
+            totalQty: (meta && meta.totalQty) || cached.totalQty || 0,
+            lines: Array.isArray(cached.lines) ? cached.lines : []
+          };
+        }
+      }
+      const out = {
+        id,
         date: String(row.date || '').trim(),
         clientId: String(row.client_id || '').trim(),
         clientName: String(row.client_name || '').trim(),
         amount: Number(row.amount) || 0,
-        notes: String(row.notes || '').trim(),
+        notes: rawNotes,
         deviceName: String(row.device_name || '').trim(),
-        createdAt: row.created_at || new Date().toISOString()
+        createdAt: row.created_at || new Date().toISOString(),
+        invNo: (meta && meta.invNo) || '',
+        docNo: (meta && meta.docNo) || '',
+        totalQty: (meta && meta.totalQty) || 0,
+        lines: (meta && Array.isArray(meta.lines)) ? meta.lines : []
       };
+      if (out.lines.length > 0 || out.invNo || out.docNo) v81CacheSaleMeta(out);
+      return out;
     }
 
     // ---- Dedupe helper for reps ----
@@ -11984,8 +12048,27 @@ function readSheetObjects_(ss, name) {
           customRoutes = Array.from(new Set((rtRes.data || []).map((x) => String(x.name || '').trim()).filter(Boolean)));
           saveArray(CUSTOM_ROUTES_KEY, customRoutes);
 
-          clients = (cRes.data || []).map(fromDbClient);
+          const _remoteClients = (cRes.data || []).map(fromDbClient);
+          // v8.0: Never let Supabase drop the remaining customers from DEFAULT_PDF_CLIENTS!
+          const _v80Norm = (s) => String(s || '').toLowerCase()
+            .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+            .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+            .replace(/\s+/g, ' ').trim();
+          const _haveNames = new Set(_remoteClients.map((c) => _v80Norm(c.name)));
+          const _haveIds = new Set(_remoteClients.map((c) => c.id));
+          const _missingToSeed = [];
+          if (typeof DEFAULT_PDF_CLIENTS !== 'undefined' && Array.isArray(DEFAULT_PDF_CLIENTS)) {
+            DEFAULT_PDF_CLIENTS.forEach((sc) => {
+              const nk = _v80Norm(sc.name);
+              if (!nk || _haveNames.has(nk) || _haveIds.has(sc.id)) return;
+              _haveNames.add(nk);
+              _haveIds.add(sc.id);
+              _missingToSeed.push({ ...sc });
+            });
+          }
+          clients = _remoteClients.concat(_missingToSeed);
           saveArray(CLIENTS_KEY, clients);
+          window.__v80MissingClients = _missingToSeed;
 
           collections = (colRes.data || []).map(fromDbCollection);
           saveArray(COLLECTIONS_KEY, collections);
@@ -11996,6 +12079,7 @@ function readSheetObjects_(ss, name) {
           trips = (trRes.data || []).map(fromDbTrip);
           saveArray(TRIPS_KEY, trips);
 
+          (Array.isArray(dailySales) ? dailySales : []).forEach(v81CacheSaleMeta);
           dailySales = (sRes.data || []).map(fromDbSale);
           saveArray(DAILY_SALES_KEY, dailySales);
         } finally {
@@ -15862,6 +15946,48 @@ function readSheetObjects_(ss, name) {
       document.querySelectorAll('input[name="expensePaymentMethod"]').forEach(r => r.addEventListener('change', v79SyncExpSplitUI));
       document.getElementById('expSplitCashInput')?.addEventListener('input', v79UpdateExpSplitTotal);
       document.getElementById('expSplitTransferInput')?.addEventListener('input', v79UpdateExpSplitTotal);
+
+      // v8.0: One-click push of all missing clients (from 814 seed) to Supabase in chunks of 100
+      document.getElementById('v80PushAllClientsBtn')?.addEventListener('click', async () => {
+        if (typeof isSupabaseReady !== 'function' || !isSupabaseReady() || typeof sbClient === 'undefined' || !sbClient) {
+          toast('يرجى التأكد من اتصال Supabase أولاً', true);
+          return;
+        }
+        const btn = document.getElementById('v80PushAllClientsBtn');
+        const list = (typeof clients !== 'undefined' && Array.isArray(clients)) ? clients : [];
+        if (!list.length) { toast('لا يوجد عملاء للرفع', true); return; }
+        const oldTxt = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري رفع العملاء...'; }
+        try {
+          const rows = list.map(c => (typeof toDbClient === 'function' ? toDbClient(c) : {
+            id: c.id,
+            code: c.code || '',
+            name: c.name || '',
+            phone: c.phone || '',
+            governorate: c.governorate || '',
+            route: c.route || '',
+            address: c.address || '',
+            balance: Number(c.balance || 0),
+            rep_id: c.repId || '',
+            rep_name: c.repName || '',
+            created_at: c.createdAt || new Date().toISOString()
+          }));
+          let uploaded = 0;
+          for (let i = 0; i < rows.length; i += 100) {
+            const chunk = rows.slice(i, i + 100);
+            const { error } = await sbClient.from('clients').upsert(chunk, { onConflict: 'id' });
+            if (error) throw error;
+            uploaded += chunk.length;
+            if (btn) btn.textContent = `⏳ تم رفع ${uploaded} / ${rows.length}...`;
+          }
+          window.__v80MissingClients = [];
+          toast(`✓ تم رفع ومزامنة جميع العملاء (${uploaded}) إلى Supabase بنجاح!`);
+        } catch (err) {
+          toast('تعذر الرفع: ' + (err.message || err), true);
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
+        }
+      });
 
     })();
   </script>
