@@ -1498,7 +1498,7 @@
       </section>
 
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <h3 class="text-sm font-bold text-slate-800">سجل فواتير البيع والمرتجعات المحفوظة</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-bold text-slate-800">سجل فواتير البيع والمرتجعات المحفوظة</h3><button type="button" id="v611CleanDupSalesBtn" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold cursor-pointer">🧹 تنظيف الفواتير المكررة</button></div>
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-xs text-right min-w-[650px]">
             <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
@@ -1651,6 +1651,54 @@
     </div>
 
     <div id="v63Toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
+
+    <!-- نافذة التأكيد اليدوي عند تعذر الفرز الآلي (v6.11) -->
+    <div id="v611ManualClassifyModal" class="hidden fixed inset-0 z-[97] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="px-4 py-3 bg-amber-600 text-white flex items-center justify-between">
+          <div class="text-sm font-extrabold">⚠️ تعذر الفرز الآلي — تأكيد يدوي</div>
+          <button type="button" id="v611ManCloseBtn" class="w-8 h-8 rounded-lg hover:bg-white/10 font-bold cursor-pointer">✕</button>
+        </div>
+        <div class="p-4 space-y-3 text-xs">
+          <p id="v611ManFileMsg" class="text-slate-700 font-semibold leading-relaxed"></p>
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" data-v611-pick="sales" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold text-right cursor-pointer">🧾 فاتورة بيع / مبيعات يومية (إدراج في فواتير البيع)</button>
+            <button type="button" data-v611-pick="purchase" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold text-right cursor-pointer">📥 فاتورة شراء / مورد (إدراج في فواتير الشراء)</button>
+            <button type="button" data-v611-pick="ignore" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-right cursor-pointer">تجاهل هذا الملف</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة مقارنة وتحديث فاتورة معدّلة (v6.13) -->
+    <div id="v613RevisionModal" class="hidden fixed inset-0 z-[99] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-amber-300 overflow-hidden">
+        <div class="px-4 py-3 bg-amber-600 text-white flex items-center justify-between">
+          <div class="text-sm font-extrabold">🔄 تم اكتشاف فاتورة معدّلة (ليست جديدة)</div>
+          <button type="button" id="v613RevCloseBtn" class="w-8 h-8 rounded-lg hover:bg-white/10 font-bold cursor-pointer">✕</button>
+        </div>
+        <div id="v613RevBody" class="p-4 space-y-3 text-xs"></div>
+        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2">
+          <button type="button" id="v613RevKeepOldBtn" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">تجاهل (إبقاء القديمة)</button>
+          <button type="button" id="v613RevUpdateBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">✓ تحديث الفاتورة الموجودة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة التحذير من فاتورة مكررة قبل الحفظ (v6.11) -->
+    <div id="v611ConfirmDupModal" class="hidden fixed inset-0 z-[98] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-amber-300 overflow-hidden">
+        <div class="px-4 py-3 bg-rose-600 text-white text-sm font-extrabold">🛑 تنبيه: فاتورة مكررة محتملة</div>
+        <div class="p-4 space-y-3 text-xs">
+          <p id="v611DupMsg" class="text-slate-800 font-semibold leading-relaxed"></p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="v611DupCancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">إلغاء (عدم التكرار)</button>
+            <button type="button" id="v611DupForceBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer">حفظ رغم ذلك</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
 
     <!-- نافذة عرض تفاصيل الحركة في كشف الحساب (v6.8) -->
     <div id="v68TxnDetailModal" class="hidden fixed inset-0 z-[96] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3">
@@ -7599,7 +7647,7 @@ function readSheetObjects_(ss, name) {
       return `${dayName} ${raw} (${ago})`;
     };
 
-    const APP_VERSION = '6.10';
+    const APP_VERSION = '6.13';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -8517,7 +8565,7 @@ function readSheetObjects_(ss, name) {
     // =========================================================
     // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'إظهار جميع الفواتير المرفوعة من تبويب «رفع الملفات» تلقائياً داخل «فواتير البيع» و«كشف حساب» مع إمكانية إضافتها لخط السير + إضافة ميزة البحث الفوري داخل جميع خانات اختيار العميل.';
+    const APP_RELEASE_NOTE = 'تمييز ذكي بين الفاتورة الجديدة والمكررة والمعدّلة: عند إعادة رفع فاتورة معدّلة بنفس الرقم أو الإذن يعرض البرنامج مقارنة (القديم مقابل الجديد) لتحديث النسخة الموجودة مكانها دون إنشاء فاتورة جديدة مكررة.';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -10514,7 +10562,7 @@ function readSheetObjects_(ss, name) {
 قواعد مصفوفة rows حسب نوع الملف:
 - إذا كان "debts" (تقرير مديونية عملاء): كل عنصر { "code": "نص بالأصفار البادئة", "name": "اسم العميل", "balance": رقم (السالب يبقى سالباً), "governorate": "المحافظة أو غير محدد", "phone": "" }
 - إذا كان "statement" (كشف حساب عميل واحد): كل عنصر { "n": رقم_السطر, "d": "YYYY-MM-DD", "t": "opening"|"invoice"|"payment"|"return", "db": رقم_أو_0, "cr": رقم_أو_0, "bl": رقم_الرصيد, "l": "وصف مختصر واضح للعميل مثل فاتورة بيع رقم 17373 أو سداد نقدي أو مرتجع مبيعات" }
-- إذا كان "sales" (تقرير مبيعات يومية/فواتير): كل عنصر { "date": "YYYY-MM-DD أو ${selectedDate}", "clientCode": "", "clientName": "اسم العميل", "amount": رقم, "notes": "رقم الفاتورة أو ملاحظة" }`;
+- إذا كان "sales" (فاتورة بيع أو تقرير مبيعات يومية): كل عنصر { "date": "YYYY-MM-DD أو ${selectedDate}", "clientCode": "", "clientName": "اسم العميل", "invoiceNo": "رقم الفاتورة إن ظهر", "docNo": "رقم إذن المخزن إن ظهر", "amount": رقم_الصافي, "notes": "ملاحظة إن وجدت", "items": [ { "barcode": "الباركود أو فارغ", "name": "اسم الصنف بالكامل", "qty": رقم_الكمية, "price": رقم_السعر, "disc": نسبة_الخصم_أو_0 } ] } — استخرج كل أصناف الفاتورة بالكامل داخل مصفوفة items عند وجودها`;
 
       const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-flash-latest'];
       const reqBody = JSON.stringify({
@@ -10657,19 +10705,110 @@ function readSheetObjects_(ss, name) {
               item.detail = `كشف «${clientStatements[key].clientName}» — ${mergeLabel} — الرصيد: ${formatCurrency(clientStatements[key].closingBalance)}${reconBatch.missing.length > 0 ? ` • ⚠️ ${reconBatch.missing.length} دفعة غير موجودة` : ''}`;
             } else if (docType === 'sales') {
               let addedSales = 0;
+              let skippedDup = 0;
+              const v63List = (typeof window.v611GetV63Sales === 'function') ? window.v611GetV63Sales() : [];
               rows.forEach((r) => {
                 const amt = parseNumericValue(r.amount);
                 if (amt <= 0) return;
                 const dVal = normalizeGsheetDate(r.date || selectedDate) || selectedDate;
                 const cName = String(r.clientName || 'عميل').trim();
                 const matched = clients.find((c) => normalizeArName(c.name) === normalizeArName(cName));
+                const finalName = matched ? matched.name : cName;
+                const normName = normalizeArName(finalName);
+                const notesStr = String(r.notes || '').trim();
+                const rInvNo = String(r.invoiceNo || '').trim();
+                const rDocNo = String(r.docNo || '').trim();
+                const matchExistingDaily = dailySales.find((ex) =>
+                  (rInvNo && ex.invNo && String(ex.invNo).trim() === rInvNo) ||
+                  (rDocNo && ex.docNo && String(ex.docNo).trim() === rDocNo) ||
+                  (normalizeArName(ex.clientName || '') === normName && String(ex.date || '').slice(0, 10) === String(dVal).slice(0, 10))
+                );
+                const matchExistingV63 = v63List.find((ex) =>
+                  (rInvNo && ex.invNo && String(ex.invNo).trim() === rInvNo) ||
+                  (rDocNo && ex.docNo && String(ex.docNo).trim() === rDocNo) ||
+                  (normalizeArName(ex.clientName || '') === normName && String(ex.date || '').slice(0, 10) === String(dVal).slice(0, 10))
+                );
+                const exactSameAmt = (exAmt) => Math.abs(Number(exAmt || 0) - amt) < 0.01;
+                if (matchExistingDaily) {
+                  const newItemsLen = Array.isArray(r.items) ? r.items.length : 0;
+                  const oldItemsLen = Array.isArray(matchExistingDaily.lines) ? matchExistingDaily.lines.length : 0;
+                  if (exactSameAmt(matchExistingDaily.amount) && newItemsLen === oldItemsLen) {
+                    skippedDup++;
+                    return;
+                  }
+                  // Modified invoice! Queue revision prompt instead of inserting duplicate
+                  const parsedItemsRev = Array.isArray(r.items) ? r.items.map((it) => ({
+                    b: String(it.barcode || it.b || '').trim(),
+                    n: String(it.name || it.n || '').trim(),
+                    qty: Number(it.qty || 1) || 1,
+                    price: Number(it.price || 0) || 0,
+                    disc: Number(it.disc || 0) || 0
+                  })).filter((it) => it.n) : [];
+                  if (typeof window.v613PromptRevision === 'function') {
+                    window.v613PromptRevision({
+                      source: 'daily',
+                      existing: matchExistingDaily,
+                      incoming: {
+                        date: dVal, clientName: finalName, invNo: rInvNo || matchExistingDaily.invNo || '',
+                        docNo: rDocNo || matchExistingDaily.docNo || '', amount: amt,
+                        totalQty: parsedItemsRev.reduce((s, it) => s + it.qty, 0) || matchExistingDaily.totalQty || '',
+                        notes: notesStr, lines: parsedItemsRev.length ? parsedItemsRev : (matchExistingDaily.lines || [])
+                      }
+                    });
+                  }
+                  item.status = 'done';
+                  item.kindLabel = 'فاتورة معدّلة ↻';
+                  item.detail = `تم اكتشاف تعديل على فاتورة ${finalName} (${matchExistingDaily.amount} ← ${amt}) — بانتظار موافقتك للتحديث`;
+                  return;
+                }
+                if (matchExistingV63) {
+                  if (exactSameAmt(matchExistingV63.netTotal)) {
+                    skippedDup++;
+                    return;
+                  }
+                  const parsedItemsRev = Array.isArray(r.items) ? r.items.map((it) => ({
+                    b: String(it.barcode || it.b || '').trim(),
+                    n: String(it.name || it.n || '').trim(),
+                    qty: Number(it.qty || 1) || 1,
+                    price: Number(it.price || 0) || 0,
+                    disc: Number(it.disc || 0) || 0
+                  })).filter((it) => it.n) : [];
+                  if (typeof window.v613PromptRevision === 'function') {
+                    window.v613PromptRevision({
+                      source: 'v63',
+                      existing: matchExistingV63,
+                      incoming: {
+                        date: dVal, clientName: finalName, invNo: rInvNo || matchExistingV63.invNo || '',
+                        docNo: rDocNo || matchExistingV63.docNo || '', netTotal: amt,
+                        totalQty: parsedItemsRev.reduce((s, it) => s + it.qty, 0) || matchExistingV63.totalQty || 0,
+                        lines: parsedItemsRev.length ? parsedItemsRev : (matchExistingV63.lines || [])
+                      }
+                    });
+                  }
+                  item.status = 'done';
+                  item.kindLabel = 'فاتورة معدّلة ↻';
+                  item.detail = `تم اكتشاف تعديل على فاتورة ${finalName} (${matchExistingV63.netTotal} ← ${amt}) — بانتظار موافقتك للتحديث`;
+                  return;
+                }
+                const parsedItems = Array.isArray(r.items) ? r.items.map((it) => ({
+                  b: String(it.barcode || it.b || '').trim(),
+                  n: String(it.name || it.n || '').trim(),
+                  qty: Number(it.qty || 1) || 1,
+                  price: Number(it.price || 0) || 0,
+                  disc: Number(it.disc || 0) || 0
+                })).filter((it) => it.n) : [];
+                const tQty = parsedItems.reduce((s, it) => s + it.qty, 0);
                 dailySales.unshift({
                   id: 'sale_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
                   date: dVal,
                   clientId: matched ? matched.id : '',
-                  clientName: matched ? matched.name : cName,
+                  clientName: finalName,
+                  invNo: String(r.invoiceNo || '').trim(),
+                  docNo: String(r.docNo || '').trim(),
+                  totalQty: tQty || '',
                   amount: amt,
-                  notes: String(r.notes || '').trim(),
+                  notes: notesStr,
+                  lines: parsedItems,
                   createdAt: new Date().toISOString()
                 });
                 addedSales++;
@@ -10680,10 +10819,18 @@ function readSheetObjects_(ss, name) {
               }
               summary.salesFiles++; summary.salesAdded += addedSales;
               item.status = 'done';
-              item.kindLabel = 'مبيعات يومية ✓';
-              item.detail = `تمت إضافة ${addedSales} فاتورة مبيعات`;
+              if (item.kindLabel !== 'فاتورة معدّلة ↻') {
+                item.kindLabel = addedSales > 0 ? 'مبيعات يومية ✓' : 'مكرر — تم التخطي ⚠️';
+                item.detail = `تمت إضافة ${addedSales} فاتورة` + (skippedDup > 0 ? ` — تم منع تكرار ${skippedDup} فاتورة مسجلة مسبقاً` : '');
+              }
             } else {
-              throw new Error('لم يتم التعرف على نوع الملف');
+              item.status = 'error';
+              item.kindLabel = 'يحتاج تأكيد يدوي ⚠️';
+              item.detail = 'لم يتم التعرف على نوع الملف تلقائياً — اختر نوعه يدوياً';
+              if (typeof window.v611PromptManualClassify === 'function') {
+                window.v611PromptManualClassify(item.file);
+              }
+              summary.errors.push(`${item.file.name}: لم يتم الفرز آلياً — بانتظار تأكيدك اليدوي`);
             }
           } catch (err) {
             item.status = 'error';
@@ -12054,30 +12201,45 @@ function readSheetObjects_(ss, name) {
       function renderSalesHistory() {
         const tb = document.getElementById('v63SalesHistoryTbody');
         if (!tb) return;
-        const uploadedMapped = getV62DailySales().map(ds => ({
-          _fromUpload: true,
-          mode: 'sale',
-          invNo: String(ds.id || '').replace(/^sale_/, '').slice(0, 8) || 'مرفوع',
-          docNo: '',
-          date: ds.date || todayIso(),
-          clientName: ds.clientName || 'عميل',
-          totalQty: '-',
-          netTotal: Number(ds.amount || 0),
-          notes: ds.notes || '',
-          enteredAt: ds.createdAt || '',
-          lines: [{ b: '-', n: ds.notes || ('فاتورة مبيعات مرفوعة — ' + (ds.clientName || '')), qty: 1, price: Number(ds.amount || 0), disc: 0 }]
-        }));
-        const allShown = [
-          ...v63Sales.map((inv, idx) => ({ inv, src: 'v63', idx })),
-          ...uploadedMapped.map((inv, idx) => ({ inv, src: 'upload', idx }))
-        ];
+        const uploadedMapped = getV62DailySales().map(ds => {
+          const hasLines = Array.isArray(ds.lines) && ds.lines.length > 0;
+          const sumQty = hasLines ? ds.lines.reduce((s, l) => s + Number(l.qty || 0), 0) : (ds.totalQty || '-');
+          return {
+            _fromUpload: true,
+            mode: 'sale',
+            invNo: ds.invNo || String(ds.id || '').replace(/^sale_/, '').slice(0, 8) || 'مرفوع',
+            docNo: ds.docNo || '',
+            date: ds.date || todayIso(),
+            clientName: ds.clientName || 'عميل',
+            totalQty: sumQty,
+            netTotal: Number(ds.amount || 0),
+            notes: ds.notes || '',
+            enteredAt: ds.updatedAt || ds.createdAt || '',
+            revisionCount: ds.revisionCount || 0,
+            prevAmount: ds.prevAmount != null ? ds.prevAmount : null,
+            lines: hasLines ? ds.lines : [{ b: '-', n: ds.notes || ('فاتورة مرفوعة بدون تفاصيل أصناف — ' + (ds.clientName || '')), qty: 1, price: Number(ds.amount || 0), disc: 0 }]
+          };
+        });
+        const seenSig = new Set();
+        const allShown = [];
+        const pushUnique = (entry) => {
+          const inv = entry.inv;
+          const sig = String(inv.clientName || '').trim().toLowerCase() + '|' + String(inv.date || '').slice(0, 10) + '|' + Number(inv.netTotal || 0).toFixed(2);
+          const invSig = (inv.invNo && inv.invNo !== 'مرفوع' && inv.invNo !== 'مسودة') ? 'INV:' + String(inv.invNo).trim() : '';
+          if (seenSig.has(sig) || (invSig && seenSig.has(invSig))) return;
+          seenSig.add(sig);
+          if (invSig) seenSig.add(invSig);
+          allShown.push(entry);
+        };
+        v63Sales.forEach((inv, idx) => pushUnique({ inv, src: 'v63', idx }));
+        uploadedMapped.forEach((inv, idx) => pushUnique({ inv, src: 'upload', idx }));
         allShown.sort((a, b) => fastStrCmp(String(b.inv.date || ''), String(a.inv.date || '')));
 
         tb.innerHTML = allShown.length ? allShown.map((entry, rowIdx) => {
           const inv = entry.inv;
           const badge = entry.src === 'upload'
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800">مرفوع PDF</span>'
-            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${inv.mode === 'return' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${inv.mode === 'return' ? 'مرتجع' : 'بيع'}</span>`;
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${inv.mode === 'return' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${inv.mode === 'return' ? 'مرتجع' : 'بيع'}</span>` + (inv.revisionCount ? ` <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300" title="القيمة السابقة: ${fmtNum(inv.prevAmount || 0)} ج.م">معدّلة ×${inv.revisionCount}</span>` : '');
           return `
           <tr class="hover:bg-slate-50">
             <td class="p-2.5">${badge}</td>
@@ -12089,7 +12251,7 @@ function readSheetObjects_(ss, name) {
             <td class="p-2.5 text-center flex justify-center gap-1">
               <button type="button" data-pr-any="${rowIdx}" class="px-2 py-1 rounded-lg bg-slate-800 text-white hover:bg-slate-900 text-[10px] font-bold cursor-pointer">A4</button>
               <button type="button" data-th-any="${rowIdx}" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-[10px] font-bold cursor-pointer">حراري</button>
-              <button type="button" data-trip-any="${rowIdx}" class="px-2 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[10px] font-bold cursor-pointer">خط السير</button>
+              <button type="button" data-trip-any="${rowIdx}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold cursor-pointer whitespace-nowrap">🚚 خط السير</button>
               ${entry.src === 'v63' ? `<button type="button" data-del-sale="${entry.idx}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer">حذف</button>` : ''}
             </td>
           </tr>`;
@@ -13048,7 +13210,7 @@ function readSheetObjects_(ss, name) {
           // Uploaded PDF sales invoices from رفع الملفات (dailySales)
           getV62DailySales().forEach(ds => {
             if (String(ds.clientName || '').trim().toLowerCase() === clNameLow) {
-              const invWrap = { mode: 'sale', invNo: 'مرفوع', docNo: '', date: ds.date, clientName: ds.clientName, totalQty: '-', netTotal: Number(ds.amount || 0), enteredAt: ds.createdAt || '', lines: [{ b: '-', n: ds.notes || ('فاتورة مرفوعة — ' + ds.clientName), qty: 1, price: Number(ds.amount || 0), disc: 0 }] };
+              const _hl = Array.isArray(ds.lines) && ds.lines.length > 0; const invWrap = { mode: 'sale', invNo: ds.invNo || 'مرفوع', docNo: ds.docNo || '', date: ds.date, clientName: ds.clientName, totalQty: _hl ? ds.lines.reduce((s,l)=>s+Number(l.qty||0),0) : (ds.totalQty || '-'), netTotal: Number(ds.amount || 0), enteredAt: ds.createdAt || '', lines: _hl ? ds.lines : [{ b: '-', n: ds.notes || ('فاتورة مرفوعة — ' + ds.clientName), qty: 1, price: Number(ds.amount || 0), disc: 0 }] };
               addRow(ds.date, 'فاتورة مرفوعة', `${ds.notes || 'فاتورة مبيعات مرفوعة'}`, Number(ds.amount || 0), 0, { kind: 'sale', data: invWrap });
             }
           });
@@ -13093,7 +13255,7 @@ function readSheetObjects_(ss, name) {
           getV62DailySales().forEach(ds => {
             const cnLow = String(ds.clientName || '').trim().toLowerCase();
             if (entVal && !repClients.has(cnLow)) return;
-            const invWrap = { mode: 'sale', invNo: 'مرفوع', docNo: '', date: ds.date, clientName: ds.clientName, totalQty: '-', netTotal: Number(ds.amount || 0), enteredAt: ds.createdAt || '', lines: [{ b: '-', n: ds.notes || ('فاتورة مرفوعة — ' + ds.clientName), qty: 1, price: Number(ds.amount || 0), disc: 0 }] };
+            const _hl = Array.isArray(ds.lines) && ds.lines.length > 0; const invWrap = { mode: 'sale', invNo: ds.invNo || 'مرفوع', docNo: ds.docNo || '', date: ds.date, clientName: ds.clientName, totalQty: _hl ? ds.lines.reduce((s,l)=>s+Number(l.qty||0),0) : (ds.totalQty || '-'), netTotal: Number(ds.amount || 0), enteredAt: ds.createdAt || '', lines: _hl ? ds.lines : [{ b: '-', n: ds.notes || ('فاتورة مرفوعة — ' + ds.clientName), qty: 1, price: Number(ds.amount || 0), disc: 0 }] };
             addRow(ds.date, 'فاتورة مرفوعة', `${ds.clientName || 'عميل'} ${ds.notes ? '— ' + ds.notes : ''}`.trim(), Number(ds.amount || 0), 0, { kind: 'sale', data: invWrap });
           });
         } else if (v67Mode === 'sales') {
@@ -13107,7 +13269,7 @@ function readSheetObjects_(ss, name) {
             else addRow(inv.date, 'فاتورة بيع', ref, Number(inv.netTotal || 0), 0, { kind: 'sale', data: inv });
           });
           getV62DailySales().forEach(ds => {
-            const invWrap = { mode: 'sale', invNo: 'مرفوع', docNo: '', date: ds.date, clientName: ds.clientName, totalQty: '-', netTotal: Number(ds.amount || 0), enteredAt: ds.createdAt || '', lines: [{ b: '-', n: ds.notes || ('فاتورة مرفوعة — ' + ds.clientName), qty: 1, price: Number(ds.amount || 0), disc: 0 }] };
+            const _hl = Array.isArray(ds.lines) && ds.lines.length > 0; const invWrap = { mode: 'sale', invNo: ds.invNo || 'مرفوع', docNo: ds.docNo || '', date: ds.date, clientName: ds.clientName, totalQty: _hl ? ds.lines.reduce((s,l)=>s+Number(l.qty||0),0) : (ds.totalQty || '-'), netTotal: Number(ds.amount || 0), enteredAt: ds.createdAt || '', lines: _hl ? ds.lines : [{ b: '-', n: ds.notes || ('فاتورة مرفوعة — ' + ds.clientName), qty: 1, price: Number(ds.amount || 0), disc: 0 }] };
             addRow(ds.date, 'فاتورة مرفوعة', `${ds.clientName || 'عميل'} ${ds.notes ? '— ' + ds.notes : ''}`.trim(), Number(ds.amount || 0), 0, { kind: 'sale', data: invWrap });
           });
         }
@@ -13143,7 +13305,7 @@ function readSheetObjects_(ss, name) {
           <tr data-v68-row="${idx}" class="hover:bg-emerald-50/70 cursor-pointer transition-colors" title="اضغط لعرض كافة تفاصيل الحركة">
             <td class="p-2.5 font-mono text-[11px] text-slate-600">${escHtml(r.d === '0000-00-00' ? '-' : r.d)}</td>
             <td class="p-2.5 font-bold text-slate-700">${escHtml(r.type)}</td>
-            <td class="p-2.5 text-slate-800">${escHtml(r.desc)}</td>
+            <td class="p-2.5 text-slate-800"><div class="flex flex-wrap items-center justify-between gap-2"><span>${escHtml(r.desc)}</span>${(r.ref && r.ref.kind === 'sale') ? `<button type="button" data-v612-trip="${idx}" class="px-2 py-0.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold cursor-pointer shrink-0 whitespace-nowrap">🚚 خط السير</button>` : ''}</div></td>
             <td class="p-2.5 text-center font-bold text-emerald-700">${r.inAmt ? fmtNum(r.inAmt) : '-'}</td>
             <td class="p-2.5 text-center font-bold text-rose-600">${r.outAmt ? fmtNum(r.outAmt) : '-'}</td>
             <td class="p-2.5 text-center font-extrabold ${r.bal >= 0 ? 'text-slate-900' : 'text-rose-700'}">${fmtNum(r.bal)}</td>
@@ -13514,6 +13676,13 @@ function readSheetObjects_(ss, name) {
       }
 
       document.getElementById('v67StmtTbody')?.addEventListener('click', (e) => {
+        const tripBtn = e.target.closest('button[data-v612-trip]');
+        if (tripBtn) {
+          e.stopPropagation();
+          const row = v67LastRows[Number(tripBtn.getAttribute('data-v612-trip'))];
+          if (row && row.ref && row.ref.kind === 'sale') v69AddInvoiceToTrip(row.ref.data);
+          return;
+        }
         const tr = e.target.closest('tr[data-v68-row]');
         if (!tr) return;
         const row = v67LastRows[Number(tr.getAttribute('data-v68-row'))];
@@ -13673,6 +13842,236 @@ function readSheetObjects_(ss, name) {
 
       // Immediately render uploaded sales history even before gzip decompresses!
       try { renderSalesHistory(); } catch {}
+
+      // =========================================================
+      // الإصدار 6.11: منع تكرار الفواتير + تنظيف المكرر + الفرز اليدوي
+      // =========================================================
+      window.v611GetV63Sales = () => v63Sales;
+
+      const dupModal = document.getElementById('v611ConfirmDupModal');
+      const dupMsg = document.getElementById('v611DupMsg');
+      let dupCallback = null;
+      const closeDup = () => { dupModal?.classList.add('hidden'); dupCallback = null; };
+      document.getElementById('v611DupCancelBtn')?.addEventListener('click', closeDup);
+      document.getElementById('v611DupForceBtn')?.addEventListener('click', () => {
+        const cb = dupCallback; closeDup(); if (cb) cb();
+      });
+      function v611AskDuplicateConfirm(msg, onForce) {
+        if (!dupModal || !dupMsg) { if (onForce) onForce(); return; }
+        dupMsg.textContent = msg;
+        dupCallback = onForce;
+        dupModal.classList.remove('hidden');
+      }
+
+      // Guard Sales Save button against duplicate invoices
+      const origSaveSale = document.getElementById('v63SaveSaleBtn');
+      if (origSaveSale) {
+        origSaveSale.addEventListener('click', (ev) => {
+          if (origSaveSale._v611Bypass) { origSaveSale._v611Bypass = false; return; }
+          const invNo = (document.getElementById('v63SaleInvNo')?.value || '').trim();
+          const docNo = (document.getElementById('v63SaleDocNo')?.value || '').trim();
+          const dateVal = (document.getElementById('v63SaleDate')?.value || todayIso()).slice(0, 10);
+          const { net } = calcSaleTotals();
+          const cl = getSelectedSaleClient();
+          const cName = cl ? cl.name : 'عميل نقدي';
+          const isDup = v63Sales.some(s =>
+            (invNo && String(s.invNo || '').trim() === invNo) ||
+            (docNo && String(s.docNo || '').trim() === docNo) ||
+            (String(s.clientName || '').trim().toLowerCase() === cName.toLowerCase() && String(s.date || '').slice(0, 10) === dateVal && Math.abs(Number(s.netTotal || 0) - net) < 0.01)
+          ) || getV62DailySales().some(ds =>
+            String(ds.clientName || '').trim().toLowerCase() === cName.toLowerCase() &&
+            String(ds.date || '').slice(0, 10) === dateVal &&
+            Math.abs(Number(ds.amount || 0) - net) < 0.01
+          );
+          if (isDup && v63SaleLines.length) {
+            ev.stopImmediatePropagation();
+            v611AskDuplicateConfirm(
+              `توجد فاتورة مسجلة مسبقاً للعميل «${cName}» بنفس الرقم (${invNo || '-'}) أو نفس التاريخ (${dateVal}) والمبلغ (${fmtNum(net)} ج.م). هل تريد إلغاء الحفظ لمنع التكرار؟`,
+              () => { origSaveSale._v611Bypass = true; origSaveSale.click(); }
+            );
+          }
+        }, true);
+      }
+
+      // Guard Purchase Save button against duplicate invoices
+      const origSavePurch = document.getElementById('v63SavePurchBtn');
+      if (origSavePurch) {
+        origSavePurch.addEventListener('click', (ev) => {
+          if (origSavePurch._v611Bypass) { origSavePurch._v611Bypass = false; return; }
+          const invNo = (document.getElementById('v63PurchInvNo')?.value || '').trim();
+          const sup = (document.getElementById('v63PurchSupplier')?.value || 'مورد عام').trim();
+          const dateVal = (document.getElementById('v63PurchDate')?.value || todayIso()).slice(0, 10);
+          let tn = 0; v63PurchLines.forEach(ln => { tn += Number(ln.qty || 0) * Number(ln.cost || 0); });
+          const isDup = v63Purchases.some(p =>
+            (invNo && String(p.invNo || '').trim() === invNo) ||
+            (String(p.supplier || '').trim().toLowerCase() === sup.toLowerCase() && String(p.date || '').slice(0, 10) === dateVal && Math.abs(Number(p.netTotal || 0) - tn) < 0.01)
+          );
+          if (isDup && v63PurchLines.length) {
+            ev.stopImmediatePropagation();
+            v611AskDuplicateConfirm(
+              `توجد فاتورة شراء مسجلة مسبقاً للمورد «${sup}» بنفس الرقم (${invNo || '-'}) أو نفس التاريخ (${dateVal}) والإجمالي (${fmtNum(tn)} ج.م). هل تريد إلغاء الحفظ لمنع التكرار؟`,
+              () => { origSavePurch._v611Bypass = true; origSavePurch.click(); }
+            );
+          }
+        }, true);
+      }
+
+      // Clean previously saved duplicate invoices (1 click!)
+      document.getElementById('v611CleanDupSalesBtn')?.addEventListener('click', () => {
+        let removed = 0;
+        const seenV63 = new Set();
+        const cleanV63 = [];
+        v63Sales.forEach(inv => {
+          const sig = String(inv.clientName || '').trim().toLowerCase() + '|' + String(inv.date || '').slice(0, 10) + '|' + Number(inv.netTotal || 0).toFixed(2);
+          if (seenV63.has(sig)) { removed++; return; }
+          seenV63.add(sig);
+          cleanV63.push(inv);
+        });
+        v63Sales = cleanV63;
+        safeWrite(SALES_KEY, v63Sales);
+
+        if (typeof dailySales !== 'undefined' && Array.isArray(dailySales)) {
+          const cleanDaily = [];
+          dailySales.forEach(ds => {
+            const sig = String(ds.clientName || '').trim().toLowerCase() + '|' + String(ds.date || '').slice(0, 10) + '|' + Number(ds.amount || 0).toFixed(2);
+            if (seenV63.has(sig)) { removed++; return; }
+            seenV63.add(sig);
+            cleanDaily.push(ds);
+          });
+          dailySales.length = 0;
+          cleanDaily.forEach(x => dailySales.push(x));
+          if (typeof saveArray === 'function' && typeof DAILY_SALES_KEY !== 'undefined') saveArray(DAILY_SALES_KEY, dailySales);
+        }
+        renderSalesHistory();
+        if (typeof v67RenderStatement === 'function') v67RenderStatement();
+        toast(removed > 0 ? `✓ تم حذف ${removed} فاتورة مكررة بنجاح` : 'لا توجد فواتير مكررة في السجل ✓');
+      });
+
+      // Manual Classification Modal when auto-sort fails
+      const manModal = document.getElementById('v611ManualClassifyModal');
+      const manMsg = document.getElementById('v611ManFileMsg');
+      let pendingManualFiles = [];
+      function v611ShowNextManual() {
+        if (!pendingManualFiles.length) { manModal?.classList.add('hidden'); return; }
+        const f = pendingManualFiles[0];
+        manMsg.textContent = `لم يتمكن النظام الذكي من تحديد نوع الملف: «${f.name}». من فضلك اختر نوع الملف يدوياً ليتم التعامل معه بشكل صحيح:`;
+        manModal.classList.remove('hidden');
+      }
+      window.v611PromptManualClassify = function(file) {
+        if (!file) return;
+        pendingManualFiles.push(file);
+        if (manModal?.classList.contains('hidden')) v611ShowNextManual();
+      };
+      document.getElementById('v611ManCloseBtn')?.addEventListener('click', () => {
+        pendingManualFiles.shift(); v611ShowNextManual();
+      });
+      document.querySelectorAll('[data-v611-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const kind = btn.getAttribute('data-v611-pick');
+          const file = pendingManualFiles.shift();
+          v611ShowNextManual();
+          if (!file || kind === 'ignore') return;
+          if (kind === 'sales') {
+            document.querySelector('[data-tab="sales"]')?.click();
+            if (typeof v66HandleAiInvoiceFile === 'function') v66HandleAiInvoiceFile(file, 'sale');
+          } else if (kind === 'purchase') {
+            document.querySelector('[data-tab="purchases"]')?.click();
+            if (typeof v66HandleAiInvoiceFile === 'function') v66HandleAiInvoiceFile(file, 'purchase');
+          }
+        });
+      });
+
+      // =========================================================
+      // الإصدار 6.13: كشف الفواتير المعدّلة وتحديثها مكانها بدون تكرار
+      // =========================================================
+      const revModal = document.getElementById('v613RevisionModal');
+      const revBody = document.getElementById('v613RevBody');
+      let revQueue = [];
+
+      function v613ShowNextRevision() {
+        if (!revQueue.length) { revModal?.classList.add('hidden'); return; }
+        const item = revQueue[0];
+        const ex = item.existing;
+        const inc = item.incoming;
+        const oldAmt = item.source === 'daily' ? Number(ex.amount || 0) : Number(ex.netTotal || 0);
+        const newAmt = item.source === 'daily' ? Number(inc.amount || 0) : Number(inc.netTotal || 0);
+        const diff = newAmt - oldAmt;
+        const oldCnt = Array.isArray(ex.lines) ? ex.lines.length : 0;
+        const newCnt = Array.isArray(inc.lines) ? inc.lines.length : 0;
+        revBody.innerHTML = `
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 font-semibold text-amber-900">
+            هذه الفاتورة مسجلة مسبقاً${inc.invNo ? ' برقم <b>' + escHtml(inc.invNo) + '</b>' : ''}${inc.docNo ? ' (إذن <b>' + escHtml(inc.docNo) + '</b>)' : ''} للعميل <b>${escHtml(inc.clientName)}</b>، لكن القيمة أو الأصناف تغيرت.
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+              <div class="text-[10px] font-bold text-slate-500">النسخة الحالية المسجلة</div>
+              <div>المبلغ: <strong class="text-slate-900">${fmtNum(oldAmt)} ج.م</strong></div>
+              <div>عدد الأصناف: <strong>${oldCnt || '-'}</strong></div>
+              <div>التاريخ: <strong class="font-mono">${escHtml(ex.date || '-')}</strong></div>
+            </div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-300 p-3 space-y-1">
+              <div class="text-[10px] font-bold text-emerald-700">النسخة المعدّلة الجديدة</div>
+              <div>المبلغ: <strong class="text-emerald-800">${fmtNum(newAmt)} ج.م</strong></div>
+              <div>عدد الأصناف: <strong>${newCnt || '-'}</strong></div>
+              <div>التاريخ: <strong class="font-mono">${escHtml(inc.date || '-')}</strong></div>
+            </div>
+          </div>
+          <div class="text-center font-bold ${diff >= 0 ? 'text-emerald-700' : 'text-rose-700'}">
+            الفرق: ${diff >= 0 ? '+' : ''}${fmtNum(diff)} ج.م
+          </div>
+          <p class="text-[11px] text-slate-500">عند اختيار «تحديث الفاتورة الموجودة» سيتم تعديل السجل القديم مكانه مع الاحتفاظ بالقيمة السابقة في السجل ولن تُنشأ فاتورة جديدة مكررة.</p>
+        `;
+        revModal.classList.remove('hidden');
+      }
+
+      window.v613PromptRevision = function(payload) {
+        if (!payload) return;
+        revQueue.push(payload);
+        if (revModal?.classList.contains('hidden')) v613ShowNextRevision();
+      };
+
+      const v613SkipRev = () => { revQueue.shift(); v613ShowNextRevision(); };
+      document.getElementById('v613RevCloseBtn')?.addEventListener('click', v613SkipRev);
+      document.getElementById('v613RevKeepOldBtn')?.addEventListener('click', () => {
+        v613SkipRev();
+        toast('تم الإبقاء على النسخة القديمة بدون تعديل');
+      });
+
+      document.getElementById('v613RevUpdateBtn')?.addEventListener('click', () => {
+        const item = revQueue.shift();
+        if (item) {
+          if (item.source === 'daily') {
+            const ex = item.existing;
+            ex.prevAmount = Number(ex.amount || 0);
+            ex.amount = Number(item.incoming.amount || 0);
+            ex.date = item.incoming.date || ex.date;
+            ex.invNo = item.incoming.invNo || ex.invNo;
+            ex.docNo = item.incoming.docNo || ex.docNo;
+            ex.totalQty = item.incoming.totalQty || ex.totalQty;
+            ex.notes = item.incoming.notes || ex.notes;
+            ex.lines = item.incoming.lines || ex.lines;
+            ex.revisionCount = (Number(ex.revisionCount) || 0) + 1;
+            ex.updatedAt = new Date().toISOString();
+            if (typeof saveArray === 'function' && typeof DAILY_SALES_KEY !== 'undefined') saveArray(DAILY_SALES_KEY, dailySales);
+          } else if (item.source === 'v63') {
+            const ex = item.existing;
+            ex.prevAmount = Number(ex.netTotal || 0);
+            ex.netTotal = Number(item.incoming.netTotal || 0);
+            ex.date = item.incoming.date || ex.date;
+            ex.invNo = item.incoming.invNo || ex.invNo;
+            ex.docNo = item.incoming.docNo || ex.docNo;
+            ex.totalQty = item.incoming.totalQty || ex.totalQty;
+            ex.lines = item.incoming.lines || ex.lines;
+            ex.revisionCount = (Number(ex.revisionCount) || 0) + 1;
+            ex.enteredAt = new Date().toLocaleString('ar-EG');
+            safeWrite(SALES_KEY, v63Sales);
+          }
+          renderSalesHistory();
+          if (typeof v67RenderStatement === 'function') v67RenderStatement();
+          toast('✓ تم تحديث الفاتورة المعدّلة مكانها بنجاح (بدون تكرار)');
+        }
+        v613ShowNextRevision();
+      });
     })();
   </script>
 
