@@ -1464,7 +1464,7 @@
               type="button"
               class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3.5 py-2 rounded-lg cursor-pointer shadow-sm"
             >
-              مزامنة التحديثات مع جوجل شيت
+              مزامنة التحديثات مع Supabase
             </button>
           </div>
           <div id="batchSummaryContent" class="text-xs text-slate-800 leading-relaxed space-y-1"></div>
@@ -2433,7 +2433,12 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
 
       <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-slate-800">قائمة الشيكات المسجلة (<span id="v72ChecksCount">0</span>)</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-800">قائمة الشيكات المسجلة (<span id="v72ChecksCount">0</span>)</h3>
+            <button type="button" id="v84PrintChecksPdfBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer">🖨️ طباعة / حفظ PDF</button>
+            <button type="button" id="v87SyncChecksBtn" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold cursor-pointer">☁️ مزامنة الشيكات</button>
+            <button type="button" id="v87CopyChecksSqlBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer" title="نسخ كود إنشاء جدول المتابعة في Supabase">📋 SQL</button>
+          </div>
           <div class="flex gap-1.5 text-[11px] font-bold">
             <button type="button" data-chk-filter="pending" class="v72-chk-flt px-2.5 py-1 rounded-lg bg-slate-800 text-white cursor-pointer">قيد الاستحقاق</button>
             <button type="button" data-chk-filter="all" class="v72-chk-flt px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 cursor-pointer">الكل</button>
@@ -2481,6 +2486,8 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
           <div class="flex items-end">
             <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">➕ إضافة للمتابعة</button>
           </div>
+          <div id="v85DueAutoStatus" class="hidden sm:col-span-5 rounded-xl px-3 py-2 text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-800"></div>
+          <div class="sm:col-span-5 text-[11px] text-slate-500">💡 <strong>طريقة الإضافة السريعة:</strong> اكتب اسم العميل واختر تاريخ الفاتورة ليُكمل البرنامج رقم الفاتورة والقيمة تلقائياً — أو اضغط زر <strong>«⏰ للمتابعة»</strong> بجانب أي فاتورة داخل <strong>الفواتير ← فواتير البيع</strong>.</div>
         </form>
       </section>
 
@@ -3298,7 +3305,8 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
         <div class="flex flex-wrap gap-2">
           <button id="printPreviewDoPrintBtn" type="button" class="bg-white text-emerald-900 hover:bg-emerald-50 text-xs font-extrabold px-3.5 py-2 rounded-lg cursor-pointer shadow-sm">طباعة / حفظ PDF</button>
           <button id="printPreviewDownloadBtn" type="button" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">تحميل PDF مباشر</button>
-          <button id="printPreviewCloseBtn" type="button" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">إغلاق</button>
+          <button id="v85PrintPreviewShareBtn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">📤 مشاركة</button>
+          <button id="printPreviewCloseBtn" type="button" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold px-3 py-2 rounded-lg cursor-pointer">✕ إغلاق</button>
         </div>
       </div>
       <iframe id="printPreviewIframe" class="w-full flex-1 bg-white border-0" title="معاينة التقرير"></iframe>
@@ -7647,7 +7655,7 @@ function readSheetObjects_(ss, name) {
         }
         testGeminiKeyBtn.disabled = true;
         showKeyInlineStatus('جاري اختبار اتصال مفتاح Gemini API...');
-        const testModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+        const testModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-1.5-flash'];
         let okModel = '';
         let lastErr = '';
         for (const m of testModels) {
@@ -7964,10 +7972,10 @@ function readSheetObjects_(ss, name) {
             : `اقرأ ملف PDF هذا (تقرير مبيعات يومية بالعربية). استخرج كل فواتير/عمليات المبيعات في مصفوفة JSON فقط بدون أي نص إضافي. كل عنصر يحتوي على المفاتيح التالية فقط: date (التاريخ بصيغة YYYY-MM-DD، وإذا لم يظهر استخدم ${selectedDate})، clientCode (كود العميل إن وجد أو نص فارغ)، clientName (اسم العميل)، amount (قيمة الفاتورة/المبيعات كرقم)، notes (رقم الفاتورة أو أي ملاحظة مختصرة).`;
 
         const candidateModels = [
-          'gemini-3.5-flash-lite',
-          'gemini-3.8-flash',
-          'gemini-4-hydrogen',
-          'gemini-flash-latest'
+          'gemini-2.5-flash',
+          'gemini-2.0-flash',
+          'gemini-flash-latest',
+          'gemini-1.5-flash'
         ];
         const reqBody = JSON.stringify({
           contents: [{
@@ -8203,7 +8211,7 @@ function readSheetObjects_(ss, name) {
       return `${dayName} ${raw} (${ago})`;
     };
 
-    const APP_VERSION = '8.3';
+    const APP_VERSION = '8.6';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -9121,7 +9129,7 @@ function readSheetObjects_(ss, name) {
     // =========================================================
     // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'v8.3: إصلاح قراءة صور الشيكات بالذكاء الاصطناعي (رفع دقة الصورة المرسلة لـ Gemini، دعم الصور المائلة/المقلوبة والأرقام العربية، استدعاء مباشر بدون DataTransfer مع تعدد نماذج Gemini احتياطياً، وعرض سبب الخطأ بوضوح).';
+    const APP_RELEASE_NOTE = 'v8.6: ترقية كبيرة لقارئ الباركود (تركيز تلقائي مستمر 1080p، زر فلاش للمخزن، التحقق من دعم EAN-13 قبل اختيار المحرك، وإطار مسح عريض 20fps مع تأكيد قراءة مزدوج لمنع الأخطاء).';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -9250,10 +9258,10 @@ function readSheetObjects_(ss, name) {
       recentChangesBanner.classList.remove('hidden');
     }
 
-    // فحص صامت عند فتح التطبيق لجلب أحدث سجل تعديلات من جوجل شيت
+    // v8.7: Legacy Google Sheets startup poll silenced (Supabase-only mode)
     setTimeout(() => {
       try {
-        const url = localStorage.getItem(GSHEET_URL_KEY) || '';
+        return; const url = localStorage.getItem(GSHEET_URL_KEY) || '';
         if (!url || !url.startsWith('https://script.google.com/')) return;
         fetch(url, { method: 'GET' })
           .then((r) => r.ok ? r.json() : null)
@@ -10384,8 +10392,7 @@ function readSheetObjects_(ss, name) {
       headerSyncBtn.addEventListener('click', () => {
         if (typeof sbPullAll === 'function' && isSupabaseReady()) {
           sbPullAll(false);
-        } else {
-          autoPullFromGoogleSheet(false);
+          if (typeof window.v87SyncAllFollowup === 'function') window.v87SyncAllFollowup(true);
         }
       });
     }
@@ -11100,8 +11107,13 @@ function readSheetObjects_(ss, name) {
       });
     }
     if (batchSyncSheetBtn) {
-      batchSyncSheetBtn.addEventListener('click', () => {
-        if (typeof gsheetPushBtn !== 'undefined' && gsheetPushBtn) gsheetPushBtn.click();
+      batchSyncSheetBtn.addEventListener('click', async () => {
+        if (typeof sbPullAll === 'function' && typeof isSupabaseReady === 'function' && isSupabaseReady()) {
+          await sbPullAll(false);
+          if (typeof window.v87SyncAllFollowup === 'function') await window.v87SyncAllFollowup(false);
+        } else {
+          alert('تأكد من الاتصال بالإنترنت وإعدادات Supabase أولاً.');
+        }
       });
     }
 
@@ -11120,7 +11132,7 @@ function readSheetObjects_(ss, name) {
 - إذا كان "statement" (كشف حساب عميل واحد): كل عنصر { "n": رقم_السطر, "d": "YYYY-MM-DD", "t": "opening"|"invoice"|"payment"|"return", "db": رقم_أو_0, "cr": رقم_أو_0, "bl": رقم_الرصيد, "l": "وصف مختصر واضح للعميل مثل فاتورة بيع رقم 17373 أو سداد نقدي أو مرتجع مبيعات" }
 - إذا كان "sales" (فاتورة بيع أو تقرير مبيعات يومية): كل عنصر { "date": "YYYY-MM-DD أو ${selectedDate}", "clientCode": "", "clientName": "اسم العميل", "invoiceNo": "رقم الفاتورة إن ظهر", "docNo": "رقم إذن المخزن إن ظهر", "amount": رقم_الصافي, "notes": "ملاحظة إن وجدت", "items": [ { "barcode": "الباركود أو فارغ", "name": "اسم الصنف بالكامل", "qty": رقم_الكمية, "price": رقم_السعر, "disc": نسبة_الخصم_أو_0 } ] } — استخرج كل أصناف الفاتورة بالكامل داخل مصفوفة items عند وجودها`;
 
-      const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-flash-latest'];
+      const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-1.5-flash'];
       const reqBody = JSON.stringify({
         contents: [{
           parts: [
@@ -12453,7 +12465,7 @@ function readSheetObjects_(ss, name) {
       const safeRead = (k, fb) => {
         try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; }
       };
-      const safeWrite = (k, val) => {
+      let safeWrite = (k, val) => {
         try { localStorage.setItem(k, JSON.stringify(val)); return true; } catch { return false; }
       };
       const debounce = (fn, ms) => {
@@ -13463,35 +13475,87 @@ function readSheetObjects_(ss, name) {
         }
       }
 
+      let v86TorchOn = false;
+      function v86SetupTorch(stream) {
+        const tBtn = document.getElementById('v86TorchBtn');
+        if (!tBtn) return;
+        v86TorchOn = false;
+        const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+        const caps = (track && track.getCapabilities) ? track.getCapabilities() : {};
+        if (caps && caps.torch) {
+          tBtn.classList.remove('hidden');
+          tBtn.onclick = async () => {
+            try {
+              v86TorchOn = !v86TorchOn;
+              await track.applyConstraints({ advanced: [{ torch: v86TorchOn }] });
+              tBtn.textContent = v86TorchOn ? '💡 إغلاق الفلاش' : '🔦 فلاش';
+            } catch {}
+          };
+        } else {
+          tBtn.classList.add('hidden');
+          tBtn.onclick = null;
+        }
+      }
+
       async function v64StartCamera() {
         await v64StopCamera();
+        const tBtn = document.getElementById('v86TorchBtn');
+        if (tBtn) tBtn.classList.add('hidden');
         if (scanOverlay) scanOverlay.classList.add('hidden');
         if (scanAim) scanAim.classList.remove('hidden');
-        if (scanStatus) scanStatus.textContent = 'جاري تشغيل الكاميرا...';
+        if (scanStatus) scanStatus.textContent = 'جاري تشغيل الكاميرا بدقة عالية...';
 
-        // Engine 1: Native BarcodeDetector (fastest, zero download)
+        // Engine 1: Native BarcodeDetector ONLY if ean_13 is genuinely supported
+        let canNative = false;
         if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            const supported = typeof BarcodeDetector.getSupportedFormats === 'function'
+              ? await BarcodeDetector.getSupportedFormats()
+              : [];
+            canNative = supported.includes('ean_13') && supported.includes('code_128');
+          } catch {}
+        }
+
+        if (canNative) {
           try {
             const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code', 'itf'] });
             v64Stream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: v64Facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+              video: {
+                facingMode: { ideal: v64Facing },
+                width: { ideal: 1920 },
+                height: { ideal: 1080 },
+                focusMode: { ideal: 'continuous' }
+              },
               audio: false
             });
+            v86SetupTorch(v64Stream);
             scanVideo.srcObject = v64Stream;
             await scanVideo.play();
-            if (scanStatus) scanStatus.textContent = 'وجّه الكاميرا نحو الباركود ليتم التقاطه تلقائياً...';
+            if (scanStatus) scanStatus.textContent = 'وجّه الكاميرا نحو الباركود (مسافة 10–15 سم)...';
             v64Busy = true;
-            const tick = async () => {
+            let lastRead = '';
+            let lastHits = 0;
+            let lastTs = 0;
+            const tick = async (ts) => {
               if (!v64Busy || !v64Stream) return;
-              try {
-                if (scanVideo.readyState >= 2) {
-                  const codes = await detector.detect(scanVideo);
-                  if (codes && codes.length && codes[0].rawValue) {
-                    v64HandleBarcodeResult(codes[0].rawValue);
-                    return;
+              if (ts - lastTs >= 65) {
+                lastTs = ts;
+                try {
+                  if (scanVideo.readyState >= 2) {
+                    const codes = await detector.detect(scanVideo);
+                    if (codes && codes.length && codes[0].rawValue) {
+                      const val = String(codes[0].rawValue).trim();
+                      if (val === lastRead) lastHits++;
+                      else { lastRead = val; lastHits = 1; }
+                      // Require 2 matching reads for rock-solid accuracy on shiny cosmetics labels
+                      if (lastHits >= 2 || val.length >= 12) {
+                        v64HandleBarcodeResult(val);
+                        return;
+                      }
+                    }
                   }
-                }
-              } catch {}
+                } catch {}
+              }
               v64LoopId = requestAnimationFrame(tick);
             };
             v64LoopId = requestAnimationFrame(tick);
@@ -13502,28 +13566,49 @@ function readSheetObjects_(ss, name) {
           }
         }
 
-        // Engine 2: Lazy html5-qrcode fallback (iPhone Safari & browsers without BarcodeDetector)
+        // Engine 2: Tuned html5-qrcode fallback (wide 1D barcode box, 20fps, all retail formats)
         try {
-          if (scanStatus) scanStatus.textContent = 'جاري تجهيز قارئ الباركود...';
+          if (scanStatus) scanStatus.textContent = 'جاري تجهيز قارئ الباركود المحسّن...';
           await v64LoadScriptOnce('https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js');
           if (!window.Html5Qrcode) throw new Error('Html5Qrcode unavailable');
           if (scanVideo) scanVideo.classList.add('hidden');
           if (scanAim) scanAim.classList.add('hidden');
           if (scanHtml5Div) scanHtml5Div.classList.remove('hidden');
-          v64Html5Instance = new window.Html5Qrcode('v64Html5Reader');
+
+          const fmts = window.Html5QrcodeSupportedFormats ? [
+            window.Html5QrcodeSupportedFormats.EAN_13,
+            window.Html5QrcodeSupportedFormats.EAN_8,
+            window.Html5QrcodeSupportedFormats.UPC_A,
+            window.Html5QrcodeSupportedFormats.UPC_E,
+            window.Html5QrcodeSupportedFormats.CODE_128,
+            window.Html5QrcodeSupportedFormats.CODE_39,
+            window.Html5QrcodeSupportedFormats.ITF,
+            window.Html5QrcodeSupportedFormats.QR_CODE
+          ] : undefined;
+
+          v64Html5Instance = new window.Html5Qrcode('v64Html5Reader', {
+            formatsToSupport: fmts,
+            experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+            verbose: false
+          });
           await v64Html5Instance.start(
             { facingMode: v64Facing },
-            { fps: 12, qrbox: { width: 250, height: 140 } },
+            {
+              fps: 20,
+              aspectRatio: 1.777,
+              qrbox: (vw, vh) => ({
+                width: Math.min(Math.round(vw * 0.88), 360),
+                height: Math.min(Math.round(vh * 0.48), 180)
+              }),
+              disableFlip: true
+            },
             (decodedText) => { if (decodedText) v64HandleBarcodeResult(decodedText); },
             () => {}
           );
-          if (scanStatus) scanStatus.textContent = 'وجّه الكاميرا نحو الباركود...';
+          if (scanStatus) scanStatus.textContent = 'وجّه الخط الأفقي على الباركود (مسافة 10–15 سم)...';
         } catch (err) {
-          if (scanOverlay) {
-            scanOverlay.textContent = 'تعذر تشغيل البث المباشر للكاميرا على هذا المتصفح. يمكنك الضغط على «📸 التقاط صورة» لتصوير الباركود أو كتابته يدوياً بالأسفل.';
-            scanOverlay.classList.remove('hidden');
-          }
-          if (scanStatus) scanStatus.textContent = 'استخدم زر «التقاط صورة» أو الإدخال اليدوي.';
+          if (scanStatus) scanStatus.textContent = 'تعذر تشغيل الكاميرا — استخدم زر «رفع صورة الباركود» بدلاً من ذلك.';
+          console.warn('html5-qrcode error:', err);
         }
       }
 
@@ -15968,14 +16053,22 @@ function readSheetObjects_(ss, name) {
       document.getElementById('v78ExpClrAll')?.addEventListener('click', () => { v78SelExps.clear(); window.v78RenderRecon(); });
       document.getElementById('v78ActualCashInput')?.addEventListener('input', v78UpdateKpis);
       document.getElementById('v78PrintA4Btn')?.addEventListener('click', () => {
-        const w = window.open('', '_blank');
-        if (!w) { toast('اسمح بالنوافذ المنبثقة للطباعة', true); return; }
-        w.document.write(v78BuildPrintHtml(false)); w.document.close();
+        const h = v78BuildPrintHtml(false);
+        if (typeof openPrintPreviewModal === 'function') {
+          openPrintPreviewModal('⚖️ تقرير المطابقة الموحّد (A4)', h, `مطابقة-نقدية-${todayIso()}.html`);
+        } else {
+          const w = window.open('', '_blank');
+          if (w) { w.document.write(h); w.document.close(); }
+        }
       });
       document.getElementById('v78PrintThBtn')?.addEventListener('click', () => {
-        const w = window.open('', '_blank');
-        if (!w) { toast('اسمح بالنوافذ المنبثقة للطباعة', true); return; }
-        w.document.write(v78BuildPrintHtml(true)); w.document.close();
+        const h = v78BuildPrintHtml(true);
+        if (typeof openPrintPreviewModal === 'function') {
+          openPrintPreviewModal('🧾 مطابقة نقدية حراري 80mm', h, `مطابقة-حراري-${todayIso()}.html`);
+        } else {
+          const w = window.open('', '_blank');
+          if (w) { w.document.write(h); w.document.close(); }
+        }
       });
 
       // v7.9: Expense Split Payment Box toggle + live total preview
@@ -16090,8 +16183,415 @@ function readSheetObjects_(ss, name) {
         try { localStorage.setItem(FLAG, '1'); } catch {}
       })();
 
+      // v8.4: Printable A4 PDF report for Checks (sorted by due date)
+      document.getElementById('v84PrintChecksPdfBtn')?.addEventListener('click', () => {
+        v72Checks = safeRead(V72_CHECKS_KEY, v72Checks);
+        const shown = v72Checks
+          .filter(c => v72CheckFilter === 'all' || c.status === v72CheckFilter)
+          .slice()
+          .sort((a, b) => fastStrCmp(String(a.dueDate || ''), String(b.dueDate || '')));
+        if (!shown.length) { toast('لا توجد شيكات في هذا التصنيف للطباعة', true); return; }
+
+        const fltLabel = v72CheckFilter === 'pending' ? 'قيد الاستحقاق' : (v72CheckFilter === 'collected' ? 'تم التحصيل' : (v72CheckFilter === 'bounced' ? 'مرتد' : 'الكل'));
+        const totalAmt = shown.reduce((s, c) => s + Number(c.amount || 0), 0);
+        const urgentList = shown.filter(c => c.status === 'pending' && v72DaysUntil(c.dueDate) <= 7);
+        const urgentAmt = urgentList.reduce((s, c) => s + Number(c.amount || 0), 0);
+
+        const rowsHtml = shown.map((c, idx) => {
+          const days = v72DaysUntil(c.dueDate);
+          const isUrg = c.status === 'pending' && days <= 7;
+          const remTxt = c.status !== 'pending'
+            ? (c.status === 'collected' ? 'محصّل' : 'مرتد')
+            : (days < 0 ? `متأخر ${Math.abs(days)} يوم` : (days === 0 ? 'اليوم' : `باقي ${days} يوم`));
+          const stTxt = c.status === 'collected' ? 'تم التحصيل' : (c.status === 'bounced' ? 'مرتد' : 'قيد الاستحقاق');
+          return `<tr style="${isUrg ? 'background:#fff1f2;' : ''}">
+            <td style="text-align:center;">${idx + 1}</td>
+            <td style="font-weight:700;">${escHtml(c.company || '-')}</td>
+            <td style="font-family:monospace;text-align:center;">${escHtml(c.checkNo || '-')}</td>
+            <td>${escHtml(c.bank || '-')}</td>
+            <td style="text-align:center;font-weight:700;">${escHtml(c.dueDate || '-')}</td>
+            <td style="text-align:center;${isUrg ? 'color:#be123c;font-weight:800;' : ''}">${remTxt}</td>
+            <td style="text-align:left;font-weight:800;${isUrg ? 'color:#be123c;' : ''}">${fmtNum(c.amount || 0)} ج.م</td>
+            <td style="text-align:center;">${stTxt}</td>
+          </tr>`;
+        }).join('');
+
+        const docHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الشيكات</title><style>
+          body{font-family:Tahoma,Arial,sans-serif;max-width:1000px;margin:18px auto;padding:16px;color:#0f172a}
+          .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #059669;padding-bottom:10px;margin-bottom:14px}
+          .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+          .kpi{border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center;background:#f8fafc}
+          .kpi.red{background:#fff1f2;border-color:#fda4af;color:#9f1239}
+          table{width:100%;border-collapse:collapse;font-size:12px}
+          th,td{border:1px solid #cbd5e1;padding:7px 8px;text-align:right;vertical-align:top}
+          th{background:#0f172a;color:#fff;font-weight:700}
+          tfoot td{background:#f1f5f9;font-weight:900;font-size:13px}
+          .btn{padding:8px 18px;background:#0f172a;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;margin-bottom:12px}
+          @media print{.btn{display:none} body{margin:0;padding:8px}}
+        </style></head><body>
+          <button class="btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+          <div class="hdr">
+            <div><h1 style="margin:0;font-size:20px;">📑 تقرير الشيكات ومواعيد الاستحقاق</h1><div style="font-size:12px;color:#475569;margin-top:4px;">التصنيف: <b>${fltLabel}</b> • مرتب حسب أقرب تاريخ استحقاق</div></div>
+            <div style="text-align:left;font-size:12px;color:#475569;">تاريخ الطباعة: <b>${todayIso()}</b></div>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><div style="font-size:11px;color:#64748b;">عدد الشيكات</div><div style="font-size:20px;font-weight:900;">${shown.length}</div></div>
+            <div class="kpi"><div style="font-size:11px;color:#64748b;">إجمالي القيمة</div><div style="font-size:20px;font-weight:900;color:#065f46;">${fmtNum(totalAmt)} ج.م</div></div>
+            <div class="kpi red"><div style="font-size:11px;">مستحق خلال 7 أيام / متأخر (${urgentList.length})</div><div style="font-size:20px;font-weight:900;">${fmtNum(urgentAmt)} ج.م</div></div>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>اسم الشركة / الساحب</th><th>رقم الشيك</th><th>البنك المسحوب عليه</th><th>تاريخ الاستحقاق</th><th>العدّاد</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot><tr><td colspan="6" style="text-align:left;">الإجمالي الكلي</td><td style="text-align:left;">${fmtNum(totalAmt)} ج.م</td><td></td></tr></tfoot>
+          </table>
+        </body></html>`;
+
+        if (typeof openPrintPreviewModal === 'function') {
+          openPrintPreviewModal('📑 تقرير الشيكات ومواعيد الاستحقاق', docHtml, `تقرير-الشيكات-${todayIso()}.html`);
+        } else {
+          const w = window.open('', '_blank');
+          if (!w) { toast('يرجى السماح بالنوافذ المنبثقة لفتح تقرير PDF', true); return; }
+          w.document.write(docHtml); w.document.close();
+        }
+      });
+
+      // v8.5: Unified Print Preview Share + Backdrop/Escape close
+      document.getElementById('v85PrintPreviewShareBtn')?.addEventListener('click', async () => {
+        try {
+          const title = document.getElementById('printPreviewTitle')?.textContent || 'تقرير PDF';
+          const htmlStr = (typeof currentPrintDocHtml === 'string' && currentPrintDocHtml) ? currentPrintDocHtml : '';
+          if (navigator.share) {
+            if (htmlStr && navigator.canShare) {
+              const file = new File([htmlStr], (typeof currentPrintFilename === 'string' && currentPrintFilename) ? currentPrintFilename : 'report.html', { type: 'text/html' });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ title, files: [file] });
+                return;
+              }
+            }
+            await navigator.share({ title, text: title + ' — تم التجهيز من برنامج تحصيل NEXT' });
+          } else {
+            document.getElementById('printPreviewDownloadBtn')?.click();
+            toast('تم تنزيل الملف — يمكنك مشاركته الآن عبر واتساب أو البريد');
+          }
+        } catch (err) {
+          if (err && err.name !== 'AbortError') toast('تعذرت المشاركة: ' + (err.message || err), true);
+        }
+      });
+
+      document.getElementById('printPreviewModal')?.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'printPreviewModal') {
+          e.target.classList.add('hidden');
+          const ifr = document.getElementById('printPreviewIframe');
+          if (ifr) ifr.srcdoc = '';
+        }
+      });
+      document.getElementById('v68TxnDetailModal')?.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'v68TxnDetailModal') e.target.classList.add('hidden');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const pm = document.getElementById('printPreviewModal');
+          if (pm && !pm.classList.contains('hidden')) {
+            pm.classList.add('hidden');
+            const ifr = document.getElementById('printPreviewIframe');
+            if (ifr) ifr.srcdoc = '';
+          }
+          document.getElementById('v68TxnDetailModal')?.classList.add('hidden');
+          document.getElementById('v72PhotoModal')?.classList.add('hidden');
+        }
+      });
+
+      // v8.5: Smart Auto-Fill for Unpaid Delivered Invoices (فواتير تحت التحصيل)
+      function v85TryAutoFillDue() {
+        const cEl = document.getElementById('v72DueClient');
+        const dEl = document.getElementById('v72DueDate');
+        const invEl = document.getElementById('v72DueInvNo');
+        const amtEl = document.getElementById('v72DueAmount');
+        const noteEl = document.getElementById('v72DueNotes');
+        const stEl = document.getElementById('v85DueAutoStatus');
+        if (!cEl || !stEl) return;
+
+        const cKey = v615NormAr(cEl.value || '');
+        if (cKey.length < 2) { stEl.classList.add('hidden'); return; }
+        const dt = String(dEl?.value || '').slice(0, 10);
+
+        const allInvs = (typeof window.v71GetAllInvoices === 'function') ? window.v71GetAllInvoices() : v63Sales;
+        // Prefer exact (client + date), then closest match for same client
+        let hit = allInvs.find(inv => v615NormAr(inv.clientName || '') === cKey && dt && String(inv.date || '').slice(0, 10) === dt);
+        let exactDate = Boolean(hit);
+        if (!hit) {
+          hit = allInvs
+            .filter(inv => v615NormAr(inv.clientName || '') === cKey || v615NormAr(inv.clientName || '').includes(cKey))
+            .sort((a, b) => fastStrCmp(String(b.date || ''), String(a.date || '')))[0];
+        }
+        if (hit) {
+          if (invEl) invEl.value = hit.invNo || '';
+          if (amtEl && Number(hit.netTotal || 0) > 0) amtEl.value = Number(hit.netTotal).toFixed(2);
+          if (dEl && !exactDate && hit.date) dEl.value = String(hit.date).slice(0, 10);
+          if (noteEl && !noteEl.value) {
+            const cnt = Array.isArray(hit.lines) ? hit.lines.length : 0;
+            noteEl.value = cnt > 0 ? `تلقائي (${cnt} صنف)` : 'إكمال تلقائي من سجل الفواتير';
+          }
+          stEl.className = 'sm:col-span-5 rounded-xl px-3 py-2 text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-800';
+          stEl.textContent = exactDate
+            ? `✓ تم إكمال بيانات الفاتورة تلقائياً: #${hit.invNo || '-'} — ${fmtNum(hit.netTotal || 0)} ج.م (${hit.date})`
+            : `✓ تم العثور على أحدث فاتورة للعميل: #${hit.invNo || '-'} — ${fmtNum(hit.netTotal || 0)} ج.م (${hit.date})`;
+          stEl.classList.remove('hidden');
+        } else {
+          stEl.className = 'sm:col-span-5 rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-800';
+          stEl.textContent = 'لم يتم العثور على فاتورة مطابقة في السجل — يمكنك إدخال الرقم والمبلغ يدوياً.';
+          stEl.classList.remove('hidden');
+        }
+      }
+      document.getElementById('v72DueClient')?.addEventListener('change', v85TryAutoFillDue);
+      document.getElementById('v72DueClient')?.addEventListener('blur', v85TryAutoFillDue);
+      document.getElementById('v72DueDate')?.addEventListener('change', v85TryAutoFillDue);
+
+    
+// ================================================================
+      // v8.7: Supabase Realtime Sync for Follow-up (Checks / Dues / COD)
+      // ================================================================
+      const V87_FOLLOWUP_SQL = `create table if not exists public.followup_items (
+  id text primary key,
+  kind text not null,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.followup_items disable row level security;
+alter publication supabase_realtime add table public.followup_items;`;
+
+      let _v87FollowupSub = null;
+      let _v87MissingTableNotified = false;
+
+      function v87HandleTableErr(err, quiet) {
+        const msg = String((err && (err.message || err.details || err.hint)) || err || '');
+        if (/followup_items|PGRST205|relation.*does not exist/i.test(msg)) {
+          if (!quiet && !_v87MissingTableNotified) {
+            _v87MissingTableNotified = true;
+            if (typeof toast === 'function') {
+              toast('أنشئ جدول followup_items في Supabase أولاً — اضغط زر «📋 SQL» ثم الصقه في SQL Editor', true);
+            }
+          }
+          return true;
+        }
+        return false;
+      }
+
+      async function v87UpsertFollowup(kind, item, quiet = true) {
+        try {
+          if (typeof isSupabaseReady !== 'function' || !isSupabaseReady() || typeof sbClient === 'undefined' || !sbClient) return false;
+          if (!item || !item.id) return false;
+          const row = { id: String(item.id), kind: String(kind), data: item, updated_at: new Date().toISOString() };
+          const { error } = await sbClient.from('followup_items').upsert(row, { onConflict: 'id' });
+          if (error) {
+            v87HandleTableErr(error, quiet);
+            return false;
+          }
+          return true;
+        } catch (e) {
+          v87HandleTableErr(e, quiet);
+          return false;
+        }
+      }
+
+      async function v87DeleteFollowup(id, quiet = true) {
+        try {
+          if (typeof isSupabaseReady !== 'function' || !isSupabaseReady() || typeof sbClient === 'undefined' || !sbClient) return false;
+          if (!id) return false;
+          const { error } = await sbClient.from('followup_items').delete().eq('id', String(id));
+          if (error) {
+            v87HandleTableErr(error, quiet);
+            return false;
+          }
+          return true;
+        } catch (e) {
+          v87HandleTableErr(e, quiet);
+          return false;
+        }
+      }
+
+      function v87MergeRemoteList(localArr, remoteItems) {
+        const map = new Map();
+        (localArr || []).forEach(it => { if (it && it.id) map.set(String(it.id), it); });
+        (remoteItems || []).forEach(r => {
+          if (!r || !r.id) return;
+          const id = String(r.id);
+          const local = map.get(id);
+          if (!local) {
+            map.set(id, r);
+          } else {
+            // Keep photo if local has it and remote doesn't
+            const merged = Object.assign({}, local, r);
+            if (!merged.photo && local.photo) merged.photo = local.photo;
+            map.set(id, merged);
+          }
+        });
+        return Array.from(map.values());
+      }
+
+      async function v87PullFollowup(quiet = true) {
+        try {
+          if (typeof isSupabaseReady !== 'function' || !isSupabaseReady() || typeof sbClient === 'undefined' || !sbClient) return false;
+          const { data, error } = await sbClient.from('followup_items').select('id,kind,data,updated_at');
+          if (error) {
+            v87HandleTableErr(error, quiet);
+            return false;
+          }
+          const rows = Array.isArray(data) ? data : [];
+          const rChecks = [], rDues = [], rCods = [];
+          rows.forEach(row => {
+            if (!row || !row.data) return;
+            const obj = Object.assign({}, row.data, { id: String(row.id) });
+            if (row.kind === 'check') rChecks.push(obj);
+            else if (row.kind === 'due') rDues.push(obj);
+            else if (row.kind === 'cod') rCods.push(obj);
+          });
+          v72Checks = v87MergeRemoteList(safeRead(V72_CHECKS_KEY, v72Checks), rChecks);
+          v72Dues = v87MergeRemoteList(safeRead(V72_DUES_KEY, v72Dues), rDues);
+          v72Cods = v87MergeRemoteList(safeRead(V72_COD_KEY, v72Cods), rCods);
+          safeWrite(V72_CHECKS_KEY, v72Checks);
+          safeWrite(V72_DUES_KEY, v72Dues);
+          safeWrite(V72_COD_KEY, v72Cods);
+          if (typeof window.v72RenderChecks === 'function') window.v72RenderChecks();
+          if (typeof window.v72RenderDues === 'function') window.v72RenderDues();
+          if (typeof window.v72RenderCod === 'function') window.v72RenderCod();
+          return true;
+        } catch (e) {
+          v87HandleTableErr(e, quiet);
+          return false;
+        }
+      }
+
+      async function v87SyncAllFollowup(quiet = false) {
+        try {
+          if (typeof isSupabaseReady !== 'function' || !isSupabaseReady() || typeof sbClient === 'undefined' || !sbClient) {
+            if (!quiet && typeof toast === 'function') toast('Supabase غير متصل حالياً', true);
+            return false;
+          }
+          const checks = safeRead(V72_CHECKS_KEY, v72Checks) || [];
+          const dues = safeRead(V72_DUES_KEY, v72Dues) || [];
+          const cods = safeRead(V72_COD_KEY, v72Cods) || [];
+          const payload = [];
+          const nowIso = new Date().toISOString();
+          checks.forEach(x => { if (x && x.id) payload.push({ id: String(x.id), kind: 'check', data: x, updated_at: nowIso }); });
+          dues.forEach(x => { if (x && x.id) payload.push({ id: String(x.id), kind: 'due', data: x, updated_at: nowIso }); });
+          cods.forEach(x => { if (x && x.id) payload.push({ id: String(x.id), kind: 'cod', data: x, updated_at: nowIso }); });
+          if (payload.length) {
+            const { error } = await sbClient.from('followup_items').upsert(payload, { onConflict: 'id' });
+            if (error) {
+              v87HandleTableErr(error, quiet);
+              return false;
+            }
+          }
+          const ok = await v87PullFollowup(quiet);
+          if (ok && !quiet && typeof toast === 'function') {
+            toast(`✓ تمت مزامنة المتابعة (${v72Checks.length} شيك • ${v72Dues.length} فاتورة • ${v72Cods.length} بوليصة)`);
+          }
+          return ok;
+        } catch (e) {
+          v87HandleTableErr(e, quiet);
+          return false;
+        }
+      }
+
+      function v87SubscribeFollowupRealtime() {
+        try {
+          if (_v87FollowupSub || typeof isSupabaseReady !== 'function' || !isSupabaseReady() || typeof sbClient === 'undefined' || !sbClient) return;
+          _v87FollowupSub = sbClient.channel('v87-followup-rt')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'followup_items' }, (payload) => {
+              if (!payload) return;
+              if (payload.eventType === 'DELETE' && payload.old && payload.old.id) {
+                const delId = String(payload.old.id);
+                v72Checks = (safeRead(V72_CHECKS_KEY, v72Checks) || []).filter(x => String(x.id) !== delId);
+                v72Dues = (safeRead(V72_DUES_KEY, v72Dues) || []).filter(x => String(x.id) !== delId);
+                v72Cods = (safeRead(V72_COD_KEY, v72Cods) || []).filter(x => String(x.id) !== delId);
+                safeWrite(V72_CHECKS_KEY, v72Checks);
+                safeWrite(V72_DUES_KEY, v72Dues);
+                safeWrite(V72_COD_KEY, v72Cods);
+              } else if (payload.new && payload.new.data && payload.new.id) {
+                const row = payload.new;
+                const obj = Object.assign({}, row.data, { id: String(row.id) });
+                if (row.kind === 'check') {
+                  v72Checks = v87MergeRemoteList(safeRead(V72_CHECKS_KEY, v72Checks), [obj]);
+                  safeWrite(V72_CHECKS_KEY, v72Checks);
+                } else if (row.kind === 'due') {
+                  v72Dues = v87MergeRemoteList(safeRead(V72_DUES_KEY, v72Dues), [obj]);
+                  safeWrite(V72_DUES_KEY, v72Dues);
+                } else if (row.kind === 'cod') {
+                  v72Cods = v87MergeRemoteList(safeRead(V72_COD_KEY, v72Cods), [obj]);
+                  safeWrite(V72_COD_KEY, v72Cods);
+                }
+              }
+              if (typeof window.v72RenderChecks === 'function') window.v72RenderChecks();
+              if (typeof window.v72RenderDues === 'function') window.v72RenderDues();
+              if (typeof window.v72RenderCod === 'function') window.v72RenderCod();
+            })
+            .subscribe();
+        } catch (e) {}
+      }
+
+      window.v87SyncAllFollowup = v87SyncAllFollowup;
+      window.v87PullFollowup = v87PullFollowup;
+      window.v87UpsertFollowup = v87UpsertFollowup;
+      window.v87DeleteFollowup = v87DeleteFollowup;
+
+      // Wrap safeWrite automatically so ANY local save to checks/dues/cod pushes to Supabase immediately!
+      const _v87OrigSafeWrite = safeWrite;
+      const _v87LastSnap = { check: new Map(), due: new Map(), cod: new Map() };
+      function v87DiffAndSync(kind, arr) {
+        try {
+          const prev = _v87LastSnap[kind];
+          const cur = new Map();
+          (arr || []).forEach(it => {
+            if (!it || !it.id) return;
+            const id = String(it.id);
+            const sig = JSON.stringify(it);
+            cur.set(id, sig);
+            if (prev.get(id) !== sig) v87UpsertFollowup(kind, it, true);
+          });
+          prev.forEach((_, id) => {
+            if (!cur.has(id)) v87DeleteFollowup(id, true);
+          });
+          _v87LastSnap[kind] = cur;
+        } catch (e) {}
+      }
+      // Snapshot initial state before hooking
+      (safeRead(V72_CHECKS_KEY, v72Checks) || []).forEach(it => { if (it && it.id) _v87LastSnap.check.set(String(it.id), JSON.stringify(it)); });
+      (safeRead(V72_DUES_KEY, v72Dues) || []).forEach(it => { if (it && it.id) _v87LastSnap.due.set(String(it.id), JSON.stringify(it)); });
+      (safeRead(V72_COD_KEY, v72Cods) || []).forEach(it => { if (it && it.id) _v87LastSnap.cod.set(String(it.id), JSON.stringify(it)); });
+
+      safeWrite = function(key, val) {
+        _v87OrigSafeWrite(key, val);
+        if (key === V72_CHECKS_KEY) v87DiffAndSync('check', val);
+        else if (key === V72_DUES_KEY) v87DiffAndSync('due', val);
+        else if (key === V72_COD_KEY) v87DiffAndSync('cod', val);
+      };
+
+      // UI button handlers
+      document.getElementById('v87SyncChecksBtn')?.addEventListener('click', () => v87SyncAllFollowup(false));
+      document.getElementById('v87CopyChecksSqlBtn')?.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(V87_FOLLOWUP_SQL);
+            if (typeof toast === 'function') toast('✓ تم نسخ كود SQL — الصقه في Supabase SQL Editor ثم اضغط Run');
+          } else {
+            prompt('انسخ كود SQL التالي والصقه في Supabase SQL Editor:', V87_FOLLOWUP_SQL);
+          }
+        } catch {
+          prompt('انسخ كود SQL التالي والصقه في Supabase SQL Editor:', V87_FOLLOWUP_SQL);
+        }
+      });
+
+      // Pull & subscribe shortly after startup
+      setTimeout(() => {
+        v87PullFollowup(true);
+        v87SubscribeFollowupRealtime();
+      }, 2200);
+
+
     })();
-  </script>
+  
+      </script>
 
 </body>
 </html>
