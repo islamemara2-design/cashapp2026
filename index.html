@@ -2375,10 +2375,16 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
             <h2 class="text-base font-bold text-slate-800">📑 إدارة الشيكات وتنبيهات الاستحقاق</h2>
             <p class="text-xs text-slate-500 mt-0.5">تابع تواريخ الشيكات والبنك المسحوب عليه مع عدّاد يومي باللون الأحمر عند الاقتراب، وقراءة ذكية من الصورة وحفظها.</p>
           </div>
-          <label class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5">
-            📷 تصوير وقراءة شيك (AI)
-            <input id="v72CheckPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
-          </label>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <label class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5">
+              📷 تصوير شيك (AI)
+              <input id="v72CheckPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <label class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold cursor-pointer flex items-center gap-1.5">
+              📁 رفع صورة شيك
+              <input id="v72CheckUploadInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
         </div>
 
         <div id="v72CheckAiStatus" class="hidden rounded-xl px-3.5 py-2 text-xs font-semibold border"></div>
@@ -2499,10 +2505,16 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
             <h2 class="text-base font-bold text-slate-800">🚚 بوالص الشحن بمقابل (COD)</h2>
             <p class="text-xs text-slate-500 mt-0.5">سجّل بوليصة الشحن وعمولة الشركة وقيمة الفاتورة مع حفظ صورة البوليصة وسداد سريع عند استلام المقابل.</p>
           </div>
-          <label class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1.5">
-            📷 تصوير البوليصة
-            <input id="v72CodPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
-          </label>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <label class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer flex items-center gap-1.5">
+              📷 تصوير البوليصة
+              <input id="v72CodPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <label class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold cursor-pointer flex items-center gap-1.5">
+              📁 رفع صورة بوليصة
+              <input id="v72CodUploadInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
         </div>
 
         <div id="v72CodPhotoPreviewWrap" class="hidden flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
@@ -8191,7 +8203,7 @@ function readSheetObjects_(ss, name) {
       return `${dayName} ${raw} (${ago})`;
     };
 
-    const APP_VERSION = '8.1';
+    const APP_VERSION = '8.2';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -9109,7 +9121,7 @@ function readSheetObjects_(ss, name) {
     // =========================================================
     // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'v8.1: إصلاح اختفاء الأصناف من الفواتير بعد المزامنة مع Supabase — حفظ واسترجاع تفاصيل الأصناف ورقم الفاتورة والإذن تلقائياً عبر جميع الأجهزة مع زر «👁 الأصناف» بجانب كل فاتورة.';
+    const APP_RELEASE_NOTE = 'v8.2: إضافة شيك بنك أبوظبي الأول مصر (35,000 ج.م — 2027-01-15)، وإضافة زر «📁 رفع صورة» من المعرض/الجهاز بجانب زر الكاميرا لكل من الشيكات وبوالص الشحن (COD).';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -15988,6 +16000,53 @@ function readSheetObjects_(ss, name) {
           if (btn) { btn.disabled = false; btn.textContent = oldTxt; }
         }
       });
+
+      // v8.2: Dedicated gallery/file upload inputs for Checks & COD Waybills + FABMISR check seed
+      document.getElementById('v72CheckUploadInput')?.addEventListener('change', (e) => {
+        const cam = document.getElementById('v72CheckPhotoInput');
+        if (!cam || !e.target.files?.length) return;
+        const dt = new DataTransfer();
+        dt.items.add(e.target.files[0]);
+        cam.files = dt.files;
+        cam.dispatchEvent(new Event('change'));
+        e.target.value = '';
+      });
+      document.getElementById('v72CodUploadInput')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const dataUrl = await v72CompressImage(file, 1000, 0.65);
+        v72PendingCodPhoto = dataUrl;
+        const prev = document.getElementById('v72CodPhotoPreview');
+        if (prev) prev.src = dataUrl;
+        document.getElementById('v72CodPhotoPreviewWrap')?.classList.remove('hidden');
+        e.target.value = '';
+      });
+
+      // One-time seed for FABMISR check #60990082 (35,000 EGP due 2027-01-15)
+      (function v82SeedFabmisrCheckOnce() {
+        const FLAG = 'next_v82_fabmisr_60990082_seeded';
+        try { if (localStorage.getItem(FLAG) === '1') return; } catch {}
+        const list = safeRead(V72_CHECKS_KEY, v72Checks);
+        const exists = list.some(c => String(c.checkNo || '').trim() === '60990082');
+        if (!exists) {
+          list.unshift({
+            id: 'chk_fabmisr_60990082',
+            company: 'أحمد مجدي أحمد عبدالرازق علي',
+            checkNo: '60990082',
+            dueDate: '2027-01-15',
+            bank: 'بنك أبوظبي الأول مصر (FABMISR) — فرع المنصورة',
+            signer: 'أحمد مجدي أحمد',
+            amount: 35000,
+            notes: 'شيك مسطّر (//) للمستفيد: شركة فور أم للتجارة الدولية (نكست) • حساب: 00745811 CAIN EGP 022 0001',
+            photo: '',
+            status: 'pending',
+            createdAt: new Date().toISOString()
+          });
+          v72Checks = list;
+          safeWrite(V72_CHECKS_KEY, v72Checks);
+        }
+        try { localStorage.setItem(FLAG, '1'); } catch {}
+      })();
 
     })();
   </script>
