@@ -8203,7 +8203,7 @@ function readSheetObjects_(ss, name) {
       return `${dayName} ${raw} (${ago})`;
     };
 
-    const APP_VERSION = '8.2';
+    const APP_VERSION = '8.3';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -9121,7 +9121,7 @@ function readSheetObjects_(ss, name) {
     // =========================================================
     // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'v8.2: إضافة شيك بنك أبوظبي الأول مصر (35,000 ج.م — 2027-01-15)، وإضافة زر «📁 رفع صورة» من المعرض/الجهاز بجانب زر الكاميرا لكل من الشيكات وبوالص الشحن (COD).';
+    const APP_RELEASE_NOTE = 'v8.3: إصلاح قراءة صور الشيكات بالذكاء الاصطناعي (رفع دقة الصورة المرسلة لـ Gemini، دعم الصور المائلة/المقلوبة والأرقام العربية، استدعاء مباشر بدون DataTransfer مع تعدد نماذج Gemini احتياطياً، وعرض سبب الخطأ بوضوح).';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -15466,50 +15466,96 @@ function readSheetObjects_(ss, name) {
         document.getElementById('v72CheckPhotoPreviewWrap')?.classList.add('hidden');
       });
 
-      document.getElementById('v72CheckPhotoInput')?.addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
+      async function v83HandleCheckImageFile(file) {
         if (!file) return;
         const st = document.getElementById('v72CheckAiStatus');
+        const setSt = (cls, msg) => {
+          if (!st) return;
+          st.className = 'rounded-xl px-3.5 py-2 text-xs font-semibold border ' + cls;
+          st.textContent = msg;
+          st.classList.remove('hidden');
+        };
         try {
-          const dataUrl = await v72CompressImage(file, 1000, 0.65);
-          v72PendingCheckPhoto = dataUrl;
+          // Save compact copy for localStorage; send higher-res copy to Gemini Vision for sharp Arabic handwriting!
+          const savedDataUrl = await v72CompressImage(file, 950, 0.62);
+          const aiDataUrl = await v72CompressImage(file, 1600, 0.85);
+          v72PendingCheckPhoto = savedDataUrl;
           const prev = document.getElementById('v72CheckPhotoPreview');
-          if (prev) prev.src = dataUrl;
+          if (prev) prev.src = savedDataUrl;
           document.getElementById('v72CheckPhotoPreviewWrap')?.classList.remove('hidden');
 
           const apiKey = (localStorage.getItem('daily_gemini_key_v1') || '').trim();
           if (!apiKey) {
-            if (st) { st.className = 'rounded-xl px-3.5 py-2 text-xs font-semibold border bg-amber-50 border-amber-200 text-amber-800'; st.textContent = 'تم حفظ صورة الشيك. أضف مفتاح Gemini API في الإعدادات لتفعيل القراءة الذكية التلقائية.'; st.classList.remove('hidden'); }
+            setSt('bg-amber-50 border-amber-200 text-amber-800', 'تم حفظ صورة الشيك. أضف مفتاح Gemini API في الإعدادات لتفعيل القراءة الذكية التلقائية.');
             return;
           }
-          if (st) { st.className = 'rounded-xl px-3.5 py-2 text-xs font-semibold border bg-violet-50 border-violet-200 text-violet-800'; st.textContent = '⏳ جاري قراءة بيانات الشيك بالذكاء الاصطناعي...'; st.classList.remove('hidden'); }
-          const b64 = dataUrl.split(',')[1];
-          const prompt = 'Extract bank check details strictly as JSON with keys: company (issuer/drawer name), checkNo (check number), dueDate (YYYY-MM-DD), bank (bank name in Arabic), signer (person signing if visible), amount (number only). Return ONLY valid JSON.';
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }] })
-          });
-          const data = await res.json();
-          const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const m = rawTxt.match(/\{[\s\S]*\}/);
-          if (m) {
-            const parsed = JSON.parse(m[0]);
-            if (parsed.company) document.getElementById('v72ChkCompany').value = parsed.company;
-            if (parsed.checkNo) document.getElementById('v72ChkNo').value = parsed.checkNo;
-            if (parsed.dueDate) document.getElementById('v72ChkDueDate').value = parsed.dueDate;
-            if (parsed.bank) document.getElementById('v72ChkBank').value = parsed.bank;
-            if (parsed.signer) document.getElementById('v72ChkSigner').value = parsed.signer;
-            if (parsed.amount) document.getElementById('v72ChkAmount').value = parsed.amount;
-            if (st) { st.className = 'rounded-xl px-3.5 py-2 text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-800'; st.textContent = '✓ تم استخراج بيانات الشيك وتسكينها! راجعها ثم اضغط «حفظ الشيك».'; }
+          setSt('bg-violet-50 border-violet-200 text-violet-800', '⏳ جاري قراءة بيانات الشيك بالذكاء الاصطناعي (دقة عالية)...');
+          const b64 = aiDataUrl.split(',')[1];
+          const prompt = [
+            'You are an expert OCR reader for Egyptian bank checks (شيكات بنكية مصرية).',
+            'IMPORTANT: The image may be rotated 90, 180, or 270 degrees — read it in the upright orientation.',
+            'Convert any Eastern Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩) to standard ASCII digits (0-9).',
+            'Verify the numeric amount against the written Arabic amount.',
+            'Return ONLY a valid JSON object (no markdown fences) with these exact keys:',
+            '{"company":"account holder / issuer name printed or written","checkNo":"check number digits","dueDate":"YYYY-MM-DD","bank":"bank name + branch in Arabic","signer":"signatory name","amount":0,"notes":"beneficiary name and account number if visible, mention if crossed (//)"}'
+          ].join(' ');
+
+          const modelCandidates = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-1.5-flash'];
+          let parsed = null;
+          let lastErr = '';
+          for (const model of modelCandidates) {
+            try {
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
+                  generationConfig: { temperature: 0.1 }
+                })
+              });
+              const data = await res.json();
+              if (!res.ok) {
+                lastErr = data?.error?.message || ('HTTP ' + res.status);
+                continue;
+              }
+              const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              const m = rawTxt.match(/\{[\s\S]*\}/);
+              if (m) {
+                parsed = JSON.parse(m[0]);
+                break;
+              }
+              lastErr = 'رد غير واضح من النموذج (' + model + ')';
+            } catch (innerErr) {
+              lastErr = innerErr.message || String(innerErr);
+            }
+          }
+
+          if (parsed) {
+            if (parsed.company) document.getElementById('v72ChkCompany').value = String(parsed.company).trim();
+            if (parsed.checkNo) document.getElementById('v72ChkNo').value = String(parsed.checkNo).trim();
+            if (parsed.dueDate) document.getElementById('v72ChkDueDate').value = String(parsed.dueDate).trim();
+            if (parsed.bank) document.getElementById('v72ChkBank').value = String(parsed.bank).trim();
+            if (parsed.signer) document.getElementById('v72ChkSigner').value = String(parsed.signer).trim();
+            if (parsed.amount !== undefined && parsed.amount !== null && parsed.amount !== '') {
+              const numAmt = Number(String(parsed.amount).replace(/[^0-9.]/g, ''));
+              if (!isNaN(numAmt) && numAmt > 0) document.getElementById('v72ChkAmount').value = numAmt;
+            }
+            if (parsed.notes && document.getElementById('v72ChkNotes')) {
+              document.getElementById('v72ChkNotes').value = String(parsed.notes).trim();
+            }
+            setSt('bg-emerald-50 border-emerald-200 text-emerald-800', '✓ تم استخراج بيانات الشيك وتسكينها بنجاح! راجعها ثم اضغط «💾 حفظ الشيك».');
           } else {
-            throw new Error('لم يتم التعرف على بيانات الشيك بوضوح');
+            throw new Error(lastErr || 'لم يتم التعرف على بيانات الشيك');
           }
         } catch (err) {
-          if (st) { st.className = 'rounded-xl px-3.5 py-2 text-xs font-semibold border bg-amber-50 border-amber-200 text-amber-800'; st.textContent = 'تم إرفاق الصورة بنجاح — يرجى استكمال البيانات يدوياً (' + (err.message || '') + ')'; }
-        } finally {
-          e.target.value = '';
+          setSt('bg-rose-50 border-rose-200 text-rose-800', '⚠️ تم حفظ الصورة لكن تعذرت القراءة التلقائية: ' + (err.message || 'خطأ غير معروف'));
         }
+      }
+
+      document.getElementById('v72CheckPhotoInput')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) v83HandleCheckImageFile(file);
+        e.target.value = '';
       });
 
       document.getElementById('v72CheckForm')?.addEventListener('submit', (e) => {
@@ -16003,12 +16049,8 @@ function readSheetObjects_(ss, name) {
 
       // v8.2: Dedicated gallery/file upload inputs for Checks & COD Waybills + FABMISR check seed
       document.getElementById('v72CheckUploadInput')?.addEventListener('change', (e) => {
-        const cam = document.getElementById('v72CheckPhotoInput');
-        if (!cam || !e.target.files?.length) return;
-        const dt = new DataTransfer();
-        dt.items.add(e.target.files[0]);
-        cam.files = dt.files;
-        cam.dispatchEvent(new Event('change'));
+        const file = e.target.files?.[0];
+        if (file) v83HandleCheckImageFile(file);
         e.target.value = '';
       });
       document.getElementById('v72CodUploadInput')?.addEventListener('change', async (e) => {
