@@ -71,7 +71,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="text-sm sm:text-base font-extrabold tracking-tight text-white">NEXT لمستحضرات التجميل</span>
-              <span id="homeVersionPill" class="text-[10px] font-extrabold bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 px-2 py-0.5 rounded-full">v6.0</span>
+              <span id="homeVersionPill" class="text-[10px] font-extrabold bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 px-2 py-0.5 rounded-full">v8.20</span>
             </div>
             <p id="homeDateLabel" class="text-[11px] sm:text-xs text-emerald-100/80 font-medium mt-0.5"></p>
           </div>
@@ -172,7 +172,7 @@
             <h1 id="appHeaderTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">تحصيل</h1>
             <div class="flex items-center gap-2 flex-wrap mt-0.5">
               <p id="activeDateLabel" class="text-emerald-100/90 text-xs sm:text-sm font-medium">يومية اليوم</p>
-              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v6.0</span>
+              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v8.20</span>
               <span id="headerDevicePill" class="hidden text-[10px] font-bold bg-sky-500/25 border border-sky-200/40 text-white px-2 py-0.5 rounded-full"></span>
               <button id="openHomeScreenBtn" type="button" class="text-[10px] font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white px-2 py-0.5 rounded-full cursor-pointer">الرئيسية</button>
             </div>
@@ -2172,7 +2172,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
             <h2 class="text-base font-bold text-slate-800">إصدار البرنامج والتحديث</h2>
             <p class="text-xs text-slate-500 mt-0.5">اضغط «تحديث النسخة» لتحميل أحدث تعديلات البرنامج على هذا الجهاز دون مسح بياناتك المحفوظة.</p>
           </div>
-          <span id="appVersionBadge" class="text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">الإصدار 6.0</span>
+          <span id="appVersionBadge" class="text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">الإصدار 8.20</span>
         </div>
         <div class="flex flex-wrap gap-2">
           <button
@@ -8089,18 +8089,26 @@ function readSheetObjects_(ss, name) {
         let lastErrMsg = 'خطأ في الاتصال بخدمة Gemini.';
         for (let i = 0; i < candidateModels.length; i++) {
           const modelName = candidateModels[i];
-          if (i > 0) {
-            showGeminiStatus(`النموذج السابق عليه ضغط حالياً — جاري المحاولة تلقائياً عبر ${modelName}...`);
-            await new Promise((r) => setTimeout(r, 1200));
-          }
+          showGeminiStatus(i === 0
+            ? `جاري قراءة الملف عبر ${modelName} (قد يستغرق 15–45 ثانية للملفات الكبيرة)...`
+            : `النموذج السابق بطيء أو مزدحم — جاري المحاولة عبر ${modelName}...`);
+          if (i > 0) await new Promise((r) => setTimeout(r, 800));
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          let activeBody = reqBody;
+          if (/^gemini-2\.5-flash/i.test(modelName)) {
+            try {
+              const parsedReq = JSON.parse(reqBody);
+              parsedReq.generationConfig = Object.assign({}, parsedReq.generationConfig, { thinkingConfig: { thinkingBudget: 0 } });
+              activeBody = JSON.stringify(parsedReq);
+            } catch {}
+          }
           let response;
           try {
             response = await window.v817FetchWithTimeout(endpoint, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: reqBody
-            }, 35000);
+              body: activeBody
+            }, 90000);
           } catch (tErr) {
             lastErrMsg = tErr && tErr.message ? tErr.message : String(tErr);
             continue;
@@ -8322,7 +8330,7 @@ function readSheetObjects_(ss, name) {
       return `${dayName} ${raw} (${ago})`;
     };
 
-    const APP_VERSION = '8.6';
+    const APP_VERSION = '8.20';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -9240,7 +9248,7 @@ function readSheetObjects_(ss, name) {
     // =========================================================
     // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'v8.6: ترقية كبيرة لقارئ الباركود (تركيز تلقائي مستمر 1080p، زر فلاش للمخزن، التحقق من دعم EAN-13 قبل اختيار المحرك، وإطار مسح عريض 20fps مع تأكيد قراءة مزدوج لمنع الأخطاء).';
+    const APP_RELEASE_NOTE = 'v8.20: تحديث رقم الإصدار على الشاشة الرئيسية والهيدر والإعدادات • تسريع قراءة PDF مع عرض اسم الموديل النشط ومهلة 90 ثانية • تحصيل جزئي في فواتير تحت التحصيل • إجماليات كل طريقة دفع في تقرير المطابقة الموحد • منع تجميد البرنامج عند تعديل خط السير أو حذف تحصيل • زر إغلاق واضح لمعاينة الطباعة ومزامنة الشيكات والحذف مع Supabase.';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -11260,11 +11268,19 @@ function readSheetObjects_(ss, name) {
       for (const model of candidateModels) {
         let res;
         try {
+          let activeBatchBody = reqBody;
+          if (/^gemini-2\.5-flash/i.test(model)) {
+            try {
+              const pr = JSON.parse(reqBody);
+              pr.generationConfig = Object.assign({}, pr.generationConfig, { thinkingConfig: { thinkingBudget: 0 } });
+              activeBatchBody = JSON.stringify(pr);
+            } catch {}
+          }
           res = await window.v817FetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: reqBody
-          }, 35000);
+            body: activeBatchBody
+          }, 90000);
         } catch (tErr) {
           lastErr = tErr && tErr.message ? tErr.message : String(tErr);
           continue;
