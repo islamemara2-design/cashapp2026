@@ -3342,6 +3342,22 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
     // v8.8: Dynamic Gemini Model Auto-Discovery (never stale!)
     // =========================================================
     window._v88ModelCache = window._v88ModelCache || { key: '', models: [], ts: 0 };
+    window.v817FetchWithTimeout = async function(url, opts, timeoutMs = 20000) {
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
+      try {
+        const merged = Object.assign({}, opts || {}, ctrl ? { signal: ctrl.signal } : {});
+        return await fetch(url, merged);
+      } catch (e) {
+        if (e && e.name === 'AbortError') {
+          throw new Error(`انتهت مهلة الانتظار (${Math.round(timeoutMs / 1000)} ثانية) — تحقق من الإنترنت أو جرّب نموذجاً آخر`);
+        }
+        throw e;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    };
+
     window.v88GetGeminiModels = async function(apiKey) {
       const k = String(apiKey || '').trim();
       const fallback = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-pro', 'gemini-2.0-flash'];
@@ -3351,7 +3367,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
         return cache.models;
       }
       try {
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`);
+        const resp = await window.v817FetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`, {}, 8000);
         if (!resp.ok) return fallback;
         const data = await resp.json().catch(() => ({}));
         const raw = Array.isArray(data.models) ? data.models : [];
@@ -5031,8 +5047,10 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
                 ? { ...c, balance: Number(((Number(c.balance) || 0) + (Number(entry.amount) || 0)).toFixed(2)) }
                 : c);
               saveArray(CLIENTS_KEY, clients);
-              if (typeof autoPushClientsAndRoutes === 'function') {
-                autoPushClientsAndRoutes('استرجاع رصيد بعد حذف تحصيل', entry.note || '');
+              const _v815Restored = clients.find((c) => c.id === entry.clientId);
+              if (_v815Restored && typeof sbUpsertClient === 'function' && typeof isSupabaseReady === 'function' && isSupabaseReady()) {
+                sbUpsertClient(_v815Restored);
+                if (typeof sbLogAudit === 'function') sbLogAudit('استرجاع رصيد بعد حذف تحصيل', entry.note || '', Number(entry.amount) || 0, entry.id || '');
               }
             }
             collections = collections.filter((item) => item.id !== entry.id);
@@ -7741,12 +7759,13 @@ function readSheetObjects_(ss, name) {
         let lastErr = '';
         for (const m of testModels) {
           try {
+            showKeyInlineStatus(`جاري اختبار النموذج: ${m}...`);
             const ep = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
-            const resp = await fetch(ep, {
+            const resp = await window.v817FetchWithTimeout(ep, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with OK only' }] }] })
-            });
+            }, 12000);
             const data = await resp.json();
             if (resp.ok && !data.error) { okModel = m; break; }
             lastErr = (data.error && data.error.message) || (`HTTP ${resp.status}`);
@@ -8075,11 +8094,17 @@ function readSheetObjects_(ss, name) {
             await new Promise((r) => setTimeout(r, 1200));
           }
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: reqBody
-          });
+          let response;
+          try {
+            response = await window.v817FetchWithTimeout(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: reqBody
+            }, 35000);
+          } catch (tErr) {
+            lastErrMsg = tErr && tErr.message ? tErr.message : String(tErr);
+            continue;
+          }
           const json = await response.json();
           if (response.ok && !json.error) {
             result = json;
@@ -11233,11 +11258,17 @@ function readSheetObjects_(ss, name) {
 
       let lastErr = null;
       for (const model of candidateModels) {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: reqBody
-        });
+        let res;
+        try {
+          res = await window.v817FetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: reqBody
+          }, 35000);
+        } catch (tErr) {
+          lastErr = tErr && tErr.message ? tErr.message : String(tErr);
+          continue;
+        }
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) {
           const rawTxt = data.candidates[0].content.parts.map((p) => p.text || '').join('').trim();
@@ -12021,14 +12052,30 @@ function readSheetObjects_(ss, name) {
       }
     }
 
-    async function sbUpsertAllClientsAndRoutes(logType, logDetail) {
+    window._v815ClientSnap = window._v815ClientSnap || null;
+    function v815SnapshotClients(arr) {
+      const m = new Map();
+      (Array.isArray(arr) ? arr : []).forEach((c) => {
+        if (!c || !c.id) return;
+        const db = toDbClient(c);
+        m.set(String(db.id), JSON.stringify(db));
+      });
+      return m;
+    }
+
+    async function sbUpsertAllClientsAndRoutes(logType, logDetail, forceAll = false) {
       if (!isSupabaseReady() || _sbApplyingRemote) return;
       flashSyncBtn('↑ حفظ...', 0);
       try {
         const rRows = (Array.isArray(customRoutes) ? customRoutes : []).filter(Boolean).map((n) => ({ name: String(n).trim() }));
         if (rRows.length > 0) await sbBatchUpsert('routes', rRows, 'name');
-        const cRows = (Array.isArray(clients) ? clients : []).map(toDbClient);
+        const allDb = (Array.isArray(clients) ? clients : []).map(toDbClient);
+        let cRows = allDb;
+        if (!forceAll && window._v815ClientSnap) {
+          cRows = allDb.filter((db) => window._v815ClientSnap.get(String(db.id)) !== JSON.stringify(db));
+        }
         if (cRows.length > 0) await sbBatchUpsert('clients', cRows, 'id');
+        window._v815ClientSnap = v815SnapshotClients(clients);
         if (logType) sbLogAudit(logType, logDetail || '', 0, '');
         flashSyncBtn('✓ متزامن', 2000);
       } catch (e) {
@@ -12280,9 +12327,19 @@ function readSheetObjects_(ss, name) {
         if (typeof refreshHomeScreenStats === 'function') refreshHomeScreenStats();
       };
 
+      window._v815LastClientToastTs = 0;
       const showLiveToast = (title, detail, tone) => {
         const box = document.getElementById('liveToastContainer');
         if (!box) return;
+        const _tStr = String(title || '');
+        if (_tStr.includes('عميل') && (tone === 'update' || tone === 'insert')) {
+          const _now = Date.now();
+          if (_now - window._v815LastClientToastTs < 1200) return;
+          window._v815LastClientToastTs = _now;
+        }
+        while (box.children && box.children.length >= 3) {
+          try { box.removeChild(box.firstChild); } catch { break; }
+        }
         const palette = {
           insert: 'bg-emerald-900/95 border-emerald-400/60 text-white',
           update: 'bg-sky-900/95 border-sky-400/60 text-white',
@@ -12352,13 +12409,16 @@ function readSheetObjects_(ss, name) {
           } else if (table === 'clients') {
             if (ev === 'DELETE' && payload.old && payload.old.id) {
               clients = clients.filter((x) => String(x.id) !== String(payload.old.id));
+              if (window._v815ClientSnap) window._v815ClientSnap.delete(String(payload.old.id));
             } else if ((ev === 'INSERT' || ev === 'UPDATE') && payload.new) {
               const row = fromDbClient(payload.new);
               const idx = clients.findIndex((x) => String(x.id) === String(row.id));
               if (idx >= 0) clients[idx] = row;
               else clients.push(row);
+              if (window._v815ClientSnap) window._v815ClientSnap.set(String(row.id), JSON.stringify(toDbClient(row)));
             }
-            saveArray(CLIENTS_KEY, clients);
+            clearTimeout(window._v815ClientSaveTimer);
+            window._v815ClientSaveTimer = setTimeout(() => { saveArray(CLIENTS_KEY, clients); }, 250);
           } else if (table === 'reps') {
             if (ev === 'DELETE' && payload.old && payload.old.id) {
               reps = reps.filter((x) => String(x.id) !== String(payload.old.id));
@@ -15828,49 +15888,125 @@ function readSheetObjects_(ss, name) {
         const badgeEl = document.getElementById('v72DuesTotalBadge');
         if (!grid) return;
 
-        const unpaidTotal = v72Dues.filter(d => d.status === 'unpaid').reduce((s, d) => s + Number(d.amount || 0), 0);
-        if (badgeEl) badgeEl.textContent = `الإجمالي المعلّق: ${fmtNum(unpaidTotal)} ج.م`;
+        const getPaid = (d) => d.status === 'paid' ? Number(d.amount || 0) : Math.max(0, Number(d.paidAmount || 0));
+        const getRem = (d) => Math.max(0, Number(d.amount || 0) - getPaid(d));
+
+        const unpaidTotal = v72Dues
+          .filter(d => d.status !== 'paid')
+          .reduce((s, d) => s + getRem(d), 0);
+        if (badgeEl) badgeEl.textContent = `الإجمالي المتبقي: ${fmtNum(unpaidTotal)} ج.م`;
 
         const shown = v72Dues.filter(d => v72DueFilter === 'all' || d.status === v72DueFilter);
         if (cntEl) cntEl.textContent = String(shown.length);
 
         const clientList = (typeof clients !== 'undefined' && Array.isArray(clients)) ? clients : [];
         grid.innerHTML = shown.length ? shown.map(d => {
+          const totalAmt = Number(d.amount || 0);
+          const paidAmt = getPaid(d);
+          const remAmt = getRem(d);
+          const isPartial = d.status !== 'paid' && paidAmt > 0 && remAmt > 0;
+          const pct = totalAmt > 0 ? Math.min(100, Math.round((paidAmt / totalAmt) * 100)) : 0;
           const daysAgo = -v72DaysUntil(d.date);
           const matchedClient = clientList.find(c => v615NormAr(c.name) === v615NormAr(d.clientName));
           const rawPhone = String(matchedClient?.phone || '').replace(/[^0-9]/g, '');
           const waPhone = rawPhone.startsWith('0') ? '20' + rawPhone.slice(1) : rawPhone;
-          const waMsg = `أهلاً بحضرتك أ/ ${d.clientName}، تذكير لطيف بمستحق فاتورة${d.invNo ? ' رقم ' + d.invNo : ''} بتاريخ ${d.date} بقيمة ${fmtNum(d.amount)} ج.م. شاكرين تعاونكم الدائم 🌹`;
+          const waMsg = isPartial
+            ? `أهلاً بحضرتك أ/ ${d.clientName}، تذكير لطيف بالمتبقي من فاتورة${d.invNo ? ' رقم ' + d.invNo : ''} بتاريخ ${d.date}: المدفوع ${fmtNum(paidAmt)} ج.م والمتبقي ${fmtNum(remAmt)} ج.م (الإجمالي ${fmtNum(totalAmt)} ج.م). شاكرين تعاونكم الدائم 🌹`
+            : `أهلاً بحضرتك أ/ ${d.clientName}، تذكير لطيف بمستحق فاتورة${d.invNo ? ' رقم ' + d.invNo : ''} بتاريخ ${d.date} بقيمة ${fmtNum(remAmt)} ج.م. شاكرين تعاونكم الدائم 🌹`;
           const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`;
+          const payHist = Array.isArray(d.payments) && d.payments.length
+            ? d.payments.map(p => `${fmtNum(p.amount)} ج.م (${escHtml(p.date || '')})`).join(' • ')
+            : '';
+
+          const badgeCls = d.status === 'paid'
+            ? 'bg-emerald-100 text-emerald-800'
+            : (isPartial ? 'bg-sky-100 text-sky-800' : (daysAgo >= 7 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'));
+          const badgeTxt = d.status === 'paid'
+            ? '✓ مسددة'
+            : (isPartial ? `جزئي (${pct}%)` : (daysAgo > 0 ? 'منذ ' + daysAgo + ' يوم' : 'اليوم'));
+
           return `
-            <div class="rounded-2xl border ${d.status === 'paid' ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-white'} p-4 shadow-sm space-y-2.5 flex flex-col justify-between">
-              <div class="space-y-1">
+            <div class="rounded-2xl border ${d.status === 'paid' ? 'border-emerald-200 bg-emerald-50/40' : (isPartial ? 'border-sky-200 bg-sky-50/25' : 'border-slate-200 bg-white')} p-4 shadow-sm space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-1.5">
                 <div class="flex items-start justify-between gap-2">
                   <div class="text-sm font-black text-slate-900">${escHtml(d.clientName)}</div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${d.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : (daysAgo >= 7 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800')}">${d.status === 'paid' ? '✓ مسددة' : (daysAgo > 0 ? 'منذ ' + daysAgo + ' يوم' : 'اليوم')}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${badgeCls}">${badgeTxt}</span>
                 </div>
                 <div class="text-xs text-slate-500">تاريخ: ${escHtml(d.date)}${d.invNo ? ' • فاتورة #' + escHtml(d.invNo) : ''}</div>
-                <div class="text-lg font-black text-slate-900 pt-1">${fmtNum(d.amount)} <span class="text-xs font-bold text-slate-500">ج.م</span></div>
+                <div class="flex items-baseline justify-between gap-2 pt-0.5">
+                  <div class="text-lg font-black text-slate-900">${fmtNum(remAmt)} <span class="text-xs font-bold text-slate-500">ج.م${d.status === 'paid' ? '' : ' متبقي'}</span></div>
+                  ${isPartial ? `<div class="text-[11px] font-bold text-slate-500">من ${fmtNum(totalAmt)} ج.م</div>` : ''}
+                </div>
+                ${isPartial ? `
+                  <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div class="h-full bg-sky-500 rounded-full" style="width:${pct}%"></div>
+                  </div>
+                  <div class="text-[11px] font-bold text-sky-800">المدفوع حتى الآن: ${fmtNum(paidAmt)} ج.م</div>
+                ` : ''}
+                ${payHist ? `<div class="text-[10px] text-slate-500 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg px-2 py-1">الدفعات: ${payHist}</div>` : ''}
                 ${d.notes ? `<div class="text-[11px] text-slate-500">${escHtml(d.notes)}</div>` : ''}
               </div>
               <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
                 <a href="${waUrl}" target="_blank" rel="noopener" class="flex-1 text-center px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">📲 واتساب</a>
-                ${d.status === 'unpaid' ? `<button type="button" data-due-pay="${escHtml(d.id)}" class="flex-1 px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">💳 سداد سريع</button>` : ''}
+                ${d.status !== 'paid' ? `<button type="button" data-due-part="${escHtml(d.id)}" class="flex-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold cursor-pointer">💵 دفعة جزئية</button>` : ''}
+                ${d.status !== 'paid' ? `<button type="button" data-due-pay="${escHtml(d.id)}" class="flex-1 px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">💳 سداد كامل</button>` : ''}
                 <button type="button" data-due-del="${escHtml(d.id)}" class="px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold cursor-pointer">🗑</button>
               </div>
             </div>`;
         }).join('') : '<div class="sm:col-span-2 lg:col-span-3 text-center py-8 text-xs text-slate-400">لا توجد فواتير معلّقة حالياً.</div>';
 
+        // Partial payment handler
+        grid.querySelectorAll('[data-due-part]').forEach(b => b.addEventListener('click', () => {
+          const item = v72Dues.find(x => x.id === b.dataset.duePart);
+          if (!item) return;
+          const totalAmt = Number(item.amount || 0);
+          const alreadyPaid = Math.max(0, Number(item.paidAmount || 0));
+          const remAmt = Math.max(0, totalAmt - alreadyPaid);
+          const raw = prompt(`تسجيل دفعة جزئية للعميل "${item.clientName}"\nالمتبقي حالياً: ${fmtNum(remAmt)} ج.م\nأدخل مبلغ الدفعة المستلمة:`, '');
+          if (raw === null) return;
+          const amt = Number(String(raw).replace(/[^0-9.]/g, ''));
+          if (!(amt > 0)) { toast('يرجى إدخال مبلغ صحيح أكبر من صفر', true); return; }
+          if (!Array.isArray(item.payments)) item.payments = [];
+          item.payments.push({ amount: amt, date: todayIso() });
+          item.paidAmount = Math.min(totalAmt, Number((alreadyPaid + amt).toFixed(2)));
+          const newRem = Math.max(0, Number((totalAmt - item.paidAmount).toFixed(2)));
+          if (newRem <= 0.01) {
+            item.status = 'paid';
+            item.paidAmount = totalAmt;
+            toast(`✓ اكتمل سداد فاتورة ${item.clientName} بالكامل!`);
+          } else {
+            item.status = 'unpaid';
+            toast(`✓ تم تسجيل دفعة ${fmtNum(amt)} ج.م — المتبقي ${fmtNum(newRem)} ج.م`);
+          }
+          safeWrite(V72_DUES_KEY, v72Dues);
+          window.v72RenderDues();
+          if (confirm(`هل تريد فتح شاشة «التحصيلات» الآن لتسجيل الدفعة (${fmtNum(amt)} ج.م) في الخزنة؟`)) {
+            if (typeof v72JumpToCollection === 'function') {
+              v72JumpToCollection(item.clientName, amt, `دفعة جزئية فاتورة${item.invNo ? ' #' + item.invNo : ''}`);
+            }
+          }
+        }));
+
+        // Full remaining payment handler
         grid.querySelectorAll('[data-due-pay]').forEach(b => b.addEventListener('click', () => {
           const item = v72Dues.find(x => x.id === b.dataset.duePay);
           if (!item) return;
+          const remAmt = Math.max(0, Number(item.amount || 0) - Math.max(0, Number(item.paidAmount || 0)));
+          if (remAmt > 0) {
+            if (!Array.isArray(item.payments)) item.payments = [];
+            item.payments.push({ amount: remAmt, date: todayIso() });
+          }
+          item.paidAmount = Number(item.amount || 0);
           item.status = 'paid';
           safeWrite(V72_DUES_KEY, v72Dues);
           window.v72RenderDues();
-          v72JumpToQuickPay(item.clientName, item.amount, `سداد فاتورة${item.invNo ? ' #' + item.invNo : ''} (${item.date})`);
+          if (typeof v72JumpToCollection === 'function') {
+            v72JumpToCollection(item.clientName, remAmt, `سداد ${item.paidAmount > remAmt ? 'المتبقي من ' : ''}فاتورة${item.invNo ? ' #' + item.invNo : ''}`);
+          }
         }));
+
         grid.querySelectorAll('[data-due-del]').forEach(b => b.addEventListener('click', () => {
-          if (!confirm('حذف هذه الفاتورة من المتابعة؟')) return;
+          if (!confirm('هل تريد حذف هذه الفاتورة من المتابعة؟')) return;
           v72Dues = v72Dues.filter(x => x.id !== b.dataset.dueDel);
           safeWrite(V72_DUES_KEY, v72Dues);
           window.v72RenderDues();
@@ -16165,13 +16301,50 @@ function readSheetObjects_(ss, name) {
         const diff = actualVal != null ? actualVal - d.netCash : null;
         const diffText = diff == null ? '—' : (Math.abs(diff) < 0.01 ? 'مطابق تماماً (0.00 ج.م)' : (diff > 0 ? `زيادة (+${fmtNum(diff)} ج.م)` : `عجز (-${fmtNum(Math.abs(diff))} ج.م)`));
 
-        const colRows = d.selCols.map(c => `<tr><td>${escHtml(c.date)}</td><td>${escHtml(c.note || 'عميل')}</td><td>${v78MethodLabel(c.method)}</td><td style="text-align:left;font-weight:700">${fmtNum(c.amount)}</td></tr>`).join('');
-        const expRows = d.selExps.map(e => `<tr><td>${escHtml(e.date)}</td><td>${escHtml(e.note || (e.category === 'supplier' ? 'مورد' : 'مصروف'))}</td><td>${v78MethodLabel(e.method)}</td><td style="text-align:left;font-weight:700">${fmtNum(e.amount)}</td></tr>`).join('');
+        // Accurate per-method totals (splitting 'split' entries into exact cash + transfer method parts)
+        function sumByMethod(list) {
+          const t = { cash: 0, instapay: 0, vodafone: 0, total: 0 };
+          (list || []).forEach(it => {
+            const amt = Number(it.amount || 0);
+            t.total += amt;
+            if (it.method === 'split') {
+              const cPart = Number(it.cashAmount || 0);
+              const tPart = Number(it.transferAmount || 0);
+              t.cash += cPart;
+              if (it.transferMethod === 'vodafone') t.vodafone += tPart;
+              else t.instapay += tPart;
+            } else if (it.method === 'instapay') {
+              t.instapay += amt;
+            } else if (it.method === 'vodafone') {
+              t.vodafone += amt;
+            } else {
+              t.cash += amt;
+            }
+          });
+          return t;
+        }
+        const colT = sumByMethod(d.selCols);
+        const expT = sumByMethod(d.selExps);
+        const netCash = colT.cash - expT.cash;
+        const netInsta = colT.instapay - expT.instapay;
+        const netVf = colT.vodafone - expT.vodafone;
+        const netAll = colT.total - expT.total;
+
+        const fmtMethodCol = (item) => {
+          if (item.method === 'split') {
+            const tl = item.transferMethod === 'vodafone' ? 'فودافون' : 'إنستا باي';
+            return `مقسّم (${fmtNum(item.cashAmount)} نقدي + ${fmtNum(item.transferAmount)} ${tl})`;
+          }
+          return v78MethodLabel(item.method);
+        };
+
+        const colRows = d.selCols.map(c => `<tr><td>${escHtml(c.date)}</td><td>${escHtml(c.note || 'عميل')}</td><td>${fmtMethodCol(c)}</td><td style="text-align:left;font-weight:700">${fmtNum(c.amount)}</td></tr>`).join('');
+        const expRows = d.selExps.map(e => `<tr><td>${escHtml(e.date)}</td><td>${escHtml(e.note || (e.category === 'supplier' ? 'مورد' : 'مصروف'))}</td><td>${fmtMethodCol(e)}</td><td style="text-align:left;font-weight:700">${fmtNum(e.amount)}</td></tr>`).join('');
 
         if (isThermal) {
-          return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مطابقة نقدية 80mm</title><style>body{font-family:Tahoma,Arial,sans-serif;width:76mm;margin:0 auto;padding:6px;font-size:11px;color:#000}h2{text-align:center;margin:4px 0;font-size:14px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border-bottom:1px dashed #666;padding:3px 2px;text-align:right;font-size:10px}.box{border:1px solid #000;padding:5px;margin-top:6px}@media print{.nopr{display:none}}</style></head><body><button class="nopr" onclick="window.print()" style="width:100%;padding:6px;margin-bottom:6px">طباعة</button><h2>تقرير المطابقة الموحّد</h2><div style="text-align:center;font-size:10px">${escHtml(fromD)} ← ${escHtml(toD)}</div><hr/><strong>التحصيلات (${d.selCols.length})</strong><table>${colRows || '<tr><td>لا يوجد</td></tr>'}</table><strong>المدفوعات والموردين (${d.selExps.length})</strong><table>${expRows || '<tr><td>لا يوجد</td></tr>'}</table><div class="box"><div>تحصيل نقدي: <b>${fmtNum(d.colCash)} ج.م</b></div><div>مدفوعات نقدية: <b>${fmtNum(d.expCash)} ج.م</b></div><div>صافي النقدي المطلوب: <b>${fmtNum(d.netCash)} ج.م</b></div><div>صافي التحويلات: <b>${fmtNum(d.netTrans)} ج.م</b></div><div>النقدي الفعلي: <b>${actualVal != null ? fmtNum(actualVal) + ' ج.م' : '—'}</b></div><div>النتيجة: <b>${diffText}</b></div></div></body></html>`;
+          return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مطابقة نقدية 80mm</title><style>body{font-family:Tahoma,Arial,sans-serif;width:76mm;margin:0 auto;padding:6px;font-size:11px;color:#000}h2{text-align:center;margin:4px 0;font-size:14px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border-bottom:1px dashed #666;padding:3px 2px;text-align:right;font-size:10px}.box{border:1px solid #000;padding:5px;margin-top:6px}.trow td{font-weight:800;background:#eee}@media print{.no-print{display:none}}</style></head><body><h2>تقرير المطابقة الموحّد</h2><div style="text-align:center;font-size:10px">${escHtml(fromD)} ← ${escHtml(toD)}</div><hr/><strong>التحصيلات (${d.selCols.length})</strong><table>${colRows || '<tr><td>لا يوجد</td></tr>'}<tr class="trow"><td colspan="3">إجمالي التحصيلات</td><td style="text-align:left">${fmtNum(colT.total)}</td></tr></table><strong>المدفوعات والموردين (${d.selExps.length})</strong><table>${expRows || '<tr><td>لا يوجد</td></tr>'}<tr class="trow"><td colspan="3">إجمالي المدفوعات</td><td style="text-align:left">${fmtNum(expT.total)}</td></tr></table><div class="box"><strong>ملخص كل طريقة:</strong><div>نقدي: تحصيل ${fmtNum(colT.cash)} − صرف ${fmtNum(expT.cash)} = <b>${fmtNum(netCash)}</b></div><div>إنستا باي: تحصيل ${fmtNum(colT.instapay)} − صرف ${fmtNum(expT.instapay)} = <b>${fmtNum(netInsta)}</b></div><div>فودافون كاش: تحصيل ${fmtNum(colT.vodafone)} − صرف ${fmtNum(expT.vodafone)} = <b>${fmtNum(netVf)}</b></div><hr/><div>الصافي الكلي: <b>${fmtNum(netAll)} ج.م</b></div><div>النقدي المطلوب بالدرج: <b>${fmtNum(netCash)} ج.م</b></div><div>النقدي الفعلي: <b>${actualVal != null ? fmtNum(actualVal) + ' ج.م' : '—'}</b></div><div>النتيجة: <b>${diffText}</b></div></div></body></html>`;
         }
-        return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير المطابقة الموحّد</title><style>body{font-family:Tahoma,Arial,sans-serif;max-width:850px;margin:20px auto;padding:16px;color:#0f172a}h1{font-size:20px;margin:0}h3{font-size:14px;margin:16px 0 6px;color:#334155}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:right}th{background:#f1f5f9}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;text-align:center}.btn{padding:8px 16px;background:#0f172a;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-bottom:12px}@media print{.btn{display:none}}</style></head><body><button class="btn" onclick="window.print()">طباعة / حفظ PDF</button><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #059669;padding-bottom:8px"><h1>تقرير المطابقة الموحّد (تحصيلات + مدفوعات)</h1><div>الفترة: ${escHtml(fromD)} إلى ${escHtml(toD)}</div></div><h3>أولاً: التحصيلات المحددة (${d.selCols.length})</h3><table><thead><tr><th>التاريخ</th><th>العميل / البيان</th><th>الطريقة</th><th>المبلغ</th></tr></thead><tbody>${colRows || '<tr><td colspan="4" style="text-align:center">لا توجد تحصيلات محددة</td></tr>'}</tbody></table><h3>ثانياً: المصروفات والمدفوعات المحددة (${d.selExps.length})</h3><table><thead><tr><th>التاريخ</th><th>المورد / البيان</th><th>الطريقة</th><th>المبلغ</th></tr></thead><tbody>${expRows || '<tr><td colspan="4" style="text-align:center">لا توجد مدفوعات محددة</td></tr>'}</tbody></table><div class="grid"><div class="card"><div>صافي النقدي المطلوب بالدرج</div><div style="font-size:18px;font-weight:900;color:#312e81">${fmtNum(d.netCash)} ج.م</div></div><div class="card"><div>النقدي الفعلي المعدود</div><div style="font-size:18px;font-weight:900">${actualVal != null ? fmtNum(actualVal) + ' ج.م' : '—'}</div></div><div class="card"><div>نتيجة المطابقة</div><div style="font-size:15px;font-weight:900">${diffText}</div></div></div><div style="margin-top:10px;font-size:12px;color:#475569">تفصيل التحويلات (إنستا باي / فودافون كاش): تحصيل ${fmtNum(d.colTrans)} ج.م − مدفوعات ${fmtNum(d.expTrans)} ج.م = <b>صافي ${fmtNum(d.netTrans)} ج.م</b></div></body></html>`;
+        return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير المطابقة الموحّد</title><style>body{font-family:Tahoma,Arial,sans-serif;max-width:860px;margin:16px auto;padding:14px;color:#0f172a}h1{font-size:19px;margin:0}h3{font-size:13.5px;margin:16px 0 6px;color:#1e293b}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:right}th{background:#f1f5f9}.tot-row td{background:#e2e8f0;font-weight:800;border-top:2px solid #475569}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;text-align:center}.sum-tbl th{background:#0f172a;color:#fff}.sum-tbl td.num{text-align:left;font-weight:700}</style></head><body><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #059669;padding-bottom:8px"><h1>تقرير المطابقة الموحّد (تحصيلات + مدفوعات)</h1><div style="font-size:12px;font-weight:700">الفترة: ${escHtml(fromD)} إلى ${escHtml(toD)}</div></div><h3>أولاً: التحصيلات المحددة (${d.selCols.length})</h3><table><thead><tr><th>التاريخ</th><th>العميل / البيان</th><th>الطريقة</th><th>المبلغ (ج.م)</th></tr></thead><tbody>${colRows || '<tr><td colspan="4" style="text-align:center">لا توجد تحصيلات محددة</td></tr>'}<tr class="tot-row"><td colspan="3">إجمالي التحصيلات</td><td style="text-align:left">${fmtNum(colT.total)} ج.م</td></tr></tbody></table><h3>ثانياً: المصروفات والمدفوعات المحددة (${d.selExps.length})</h3><table><thead><tr><th>التاريخ</th><th>المورد / البيان</th><th>الطريقة</th><th>المبلغ (ج.م)</th></tr></thead><tbody>${expRows || '<tr><td colspan="4" style="text-align:center">لا توجد مدفوعات محددة</td></tr>'}<tr class="tot-row"><td colspan="3">إجمالي المصروفات والمدفوعات</td><td style="text-align:left">${fmtNum(expT.total)} ج.م</td></tr></tbody></table><h3>ثالثاً: ملخص الإجماليات حسب كل طريقة دفع منفصلة</h3><table class="sum-tbl"><thead><tr><th>طريقة الدفع</th><th>إجمالي التحصيلات</th><th>إجمالي المصروفات / المدفوعات</th><th>الصافي</th></tr></thead><tbody><tr><td><b>دفع نقدي (خزنة)</b></td><td class="num">${fmtNum(colT.cash)} ج.م</td><td class="num">${fmtNum(expT.cash)} ج.م</td><td class="num" style="color:#065f46">${fmtNum(netCash)} ج.م</td></tr><tr><td><b>إنستا باي</b></td><td class="num">${fmtNum(colT.instapay)} ج.م</td><td class="num">${fmtNum(expT.instapay)} ج.م</td><td class="num" style="color:#4c1d95">${fmtNum(netInsta)} ج.م</td></tr><tr><td><b>فودافون كاش</b></td><td class="num">${fmtNum(colT.vodafone)} ج.م</td><td class="num">${fmtNum(expT.vodafone)} ج.م</td><td class="num" style="color:#9f1239">${fmtNum(netVf)} ج.م</td></tr><tr class="tot-row"><td><b>الإجمالي الكلي</b></td><td class="num">${fmtNum(colT.total)} ج.م</td><td class="num">${fmtNum(expT.total)} ج.م</td><td class="num" style="color:#0f172a">${fmtNum(netAll)} ج.م</td></tr></tbody></table><div class="grid"><div class="card"><div>صافي النقدي المطلوب بالدرج</div><div style="font-size:18px;font-weight:900;color:#312e81">${fmtNum(netCash)} ج.م</div></div><div class="card"><div>النقدي الفعلي المعدود</div><div style="font-size:18px;font-weight:900">${actualVal != null ? fmtNum(actualVal) + ' ج.م' : '—'}</div></div><div class="card"><div>نتيجة المطابقة</div><div style="font-size:15px;font-weight:900">${diffText}</div></div></div></body></html>`;
       }
 
       document.getElementById('v78LoadBtn')?.addEventListener('click', () => {
