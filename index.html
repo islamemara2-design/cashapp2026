@@ -1215,7 +1215,14 @@
           <div class="flex gap-2 w-full sm:w-auto">
             <button type="button" id="v78PrintA4Btn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">🖨️ طباعة تقرير A4</button>
             <button type="button" id="v78PrintThBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">🧾 حراري 80mm</button>
+            <button type="button" id="v813SaveReconBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">💾 حفظ بالتاريخ</button>
           </div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-700">📚 تقارير المطابقة المحفوظة بالتاريخ (<span id="v813SavedReconCount">0</span>)</h3>
+          </div>
+          <div id="v813SavedReconList" class="space-y-2 text-xs text-slate-500">لا توجد تقارير مطابقة محفوظة بعد.</div>
         </div>
       </section>
 
@@ -1385,6 +1392,10 @@
               <tbody id="geminiPreviewBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer select-none">
+            <input type="checkbox" id="v814SingleToDuesChk" class="w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0" />
+            <span class="text-xs font-extrabold text-amber-900">⏰ وضع الفاتورة أيضاً في «فواتير تحت التحصيل» عند الاعتماد</span>
+          </label>
           <div class="flex flex-wrap gap-2">
             <button
               id="applyGeminiImportBtn"
@@ -1444,6 +1455,10 @@
             >
               تشغيل Gemini وتنفيذ كل التعديلات تلقائياً
             </button>
+            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer select-none">
+              <input type="checkbox" id="v814BatchToDuesChk" class="w-4 h-4 accent-amber-600 rounded cursor-pointer shrink-0" />
+              <span class="text-[11px] font-extrabold text-amber-900">⏰ وضع فواتير البيع المرفوعة في «فواتير تحت التحصيل» تلقائياً</span>
+            </label>
           </div>
 
           <div id="batchProgressWrap" class="hidden space-y-1">
@@ -3299,7 +3314,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
   </div>
 
   <!-- نافذة معاينة وطباعة التقارير وكشوف الحساب (بديل آمن لـ window.open) -->
-  <div id="printPreviewModal" class="hidden fixed inset-0 z-[100] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div id="printPreviewModal" class="hidden fixed inset-0 z-[9999] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-1.5 sm:p-4">
     <div class="bg-white w-full max-w-5xl h-[92vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
       <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-emerald-900 text-white">
         <h3 id="printPreviewTitle" class="text-sm sm:text-base font-extrabold truncate">معاينة الطباعة</h3>
@@ -3307,10 +3322,15 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
           <button id="printPreviewDoPrintBtn" type="button" class="bg-white text-emerald-900 hover:bg-emerald-50 text-xs font-extrabold px-3.5 py-2 rounded-lg cursor-pointer shadow-sm">طباعة / حفظ PDF</button>
           <button id="printPreviewDownloadBtn" type="button" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">تحميل PDF مباشر</button>
           <button id="v85PrintPreviewShareBtn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-2 rounded-lg cursor-pointer">📤 مشاركة</button>
-          <button id="printPreviewCloseBtn" type="button" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold px-3 py-2 rounded-lg cursor-pointer">✕ إغلاق</button>
+          <button id="printPreviewCloseBtn" type="button" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold px-3 py-2 rounded-lg cursor-pointer" onclick="window.v813CloseAllPreviews && window.v813CloseAllPreviews()">✕ إغلاق</button>
         </div>
       </div>
       <iframe id="printPreviewIframe" class="w-full flex-1 bg-white border-0" title="معاينة التقرير"></iframe>
+      <div class="px-3 py-2.5 bg-slate-100 border-t border-slate-200 flex items-center justify-center shrink-0" style="padding-bottom: max(0.65rem, env(safe-area-inset-bottom));">
+        <button type="button" onclick="window.v813CloseAllPreviews && window.v813CloseAllPreviews()" class="w-full sm:w-auto px-8 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-sm font-extrabold cursor-pointer shadow-sm">
+          ✕ إغلاق المعاينة والعودة للبرنامج
+        </button>
+      </div>
     </div>
   </div>
 
@@ -8231,6 +8251,16 @@ function readSheetObjects_(ss, name) {
             updatedBalance: Boolean(matched && shouldUpdateBal),
             createdAt: new Date().toISOString()
           });
+          if (document.getElementById('v814SingleToDuesChk')?.checked && typeof window.v72AddDueFromInvoice === 'function') {
+            window.v72AddDueFromInvoice({
+              clientName: matched ? matched.name : clientName,
+              phone: matched ? (matched.phone || '') : '',
+              date: dateVal,
+              netTotal: amount,
+              invNo: '',
+              notes: notes || ''
+            });
+          }
           addedSales++;
         });
         saveArray(CLIENTS_KEY, clients);
@@ -10809,6 +10839,8 @@ function readSheetObjects_(ss, name) {
       currentPrintFilename = filename || 'report.html';
       if (!printPreviewModal || !printPreviewIframe) return;
       if (printPreviewTitle) printPreviewTitle.textContent = title || 'معاينة الطباعة';
+      try { document.body.style.overflow = 'hidden'; } catch {}
+      docHtml = String(docHtml || '').replace('</head>', '<style>.no-print,.print-toolbar,.btn-print,.print-bar{display:none!important;} body{padding-bottom:24px!important;}</style></head>');
       // Hide embedded .no-print toolbar inside iframe since the modal already has the buttons
       const cleanedHtml = currentPrintDocHtml.replace(
         '</style>',
@@ -11435,6 +11467,16 @@ function readSheetObjects_(ss, name) {
                   lines: parsedItems,
                   createdAt: new Date().toISOString()
                 });
+                if (document.getElementById('v814BatchToDuesChk')?.checked && typeof window.v72AddDueFromInvoice === 'function') {
+                  window.v72AddDueFromInvoice({
+                    clientName: finalName,
+                    phone: matched ? (matched.phone || '') : '',
+                    date: dVal,
+                    netTotal: amt,
+                    invNo: String(r.invoiceNo || '').trim(),
+                    notes: notesStr || ''
+                  });
+                }
                 addedSales++;
               });
               if (addedSales > 0) {
@@ -16714,6 +16756,161 @@ alter publication supabase_realtime add table public.followup_items;`;
         v87SubscribeFollowupRealtime();
       }, 2200);
 
+
+    
+
+      // ================================================================
+      // v8.13: Universal Closeable Previews (iOS PWA fix) + Saved Recon by Date
+      // ================================================================
+      window.v813CloseAllPreviews = function() {
+        try {
+          const pm = document.getElementById('printPreviewModal');
+          if (pm) pm.classList.add('hidden');
+          const ifr = document.getElementById('printPreviewIframe');
+          if (ifr) ifr.srcdoc = '';
+          // Also close any other open preview/receipt modal overlays cleanly
+          ['receiptPreviewModal', 'printModal'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+          });
+          document.body.style.overflow = '';
+        } catch (e) {}
+      };
+
+      // Touch-friendly close binding for iOS Safari / PWA
+      document.getElementById('printPreviewCloseBtn')?.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        window.v813CloseAllPreviews();
+      });
+
+      // Route ALL legacy window.open('', '_blank') print calls into the closeable #printPreviewModal
+      // so iPhone PWA users NEVER get trapped on a window without a Back/Close button!
+      if (!window._v813OpenPatched) {
+        window._v813OpenPatched = true;
+        const _v813OrigOpen = window.open;
+        window.open = function(url, target, features) {
+          const u = String(url || '').trim();
+          if (u === '' || u === 'about:blank') {
+            if (typeof openPrintPreviewModal === 'function') {
+              let buf = '';
+              const virtualWin = {
+                closed: false,
+                focus: () => {},
+                print: () => {
+                  const ifr = document.getElementById('printPreviewIframe');
+                  try { if (ifr && ifr.contentWindow) ifr.contentWindow.print(); } catch {}
+                },
+                close: () => window.v813CloseAllPreviews(),
+                document: {
+                  open: () => { buf = ''; },
+                  write: (chunk) => { buf += String(chunk || ''); },
+                  writeln: (chunk) => { buf += String(chunk || '') + '\n'; },
+                  close: () => {
+                    const tMatch = buf.match(/<title[^>]*>([^<]+)<\/title>/i);
+                    const title = tMatch ? tMatch[1].trim() : 'معاينة الطباعة';
+                    openPrintPreviewModal(title, buf, `تقرير-${todayIso()}.html`);
+                  }
+                }
+              };
+              return virtualWin;
+            }
+          }
+          return _v813OrigOpen ? _v813OrigOpen.apply(window, arguments) : null;
+        };
+      }
+
+      // ---- Saved Unified Reconciliation Reports by Date ----
+      const V813_RECON_KEY = 'next_v813_saved_recons_v1';
+      let v813SavedRecons = safeRead(V813_RECON_KEY, []) || [];
+
+      function v813RenderSavedRecons() {
+        const listEl = document.getElementById('v813SavedReconList');
+        const cntEl = document.getElementById('v813SavedReconCount');
+        v813SavedRecons = safeRead(V813_RECON_KEY, v813SavedRecons) || [];
+        v813SavedRecons.sort((a, b) => fastStrCmp(String(b.toDate || b.savedAt || ''), String(a.toDate || a.savedAt || '')));
+        if (cntEl) cntEl.textContent = String(v813SavedRecons.length);
+        if (!listEl) return;
+        if (!v813SavedRecons.length) {
+          listEl.innerHTML = '<div class="text-center py-3 text-slate-400">لا توجد تقارير مطابقة محفوظة بعد — اضغط «💾 حفظ بالتاريخ» بعد تجهيز المطابقة.</div>';
+          return;
+        }
+        listEl.innerHTML = v813SavedRecons.map(r => {
+          const period = (r.fromDate === r.toDate) ? (r.toDate || '-') : `${r.fromDate || '-'} إلى ${r.toDate || '-'}`;
+          const savedTime = String(r.savedAt || '').slice(0, 16).replace('T', ' ');
+          return `<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-800">📅 ${escHtml(period)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${escHtml(r.summaryText || '')}${savedTime ? ` • حُفظ: ${escHtml(savedTime)}` : ''}</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-v813-open-a4="${escHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer">🖨️ A4</button>
+              <button type="button" data-v813-open-th="${escHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer">🧾 حراري</button>
+              <button type="button" data-v813-del-rc="${escHtml(r.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold cursor-pointer">حذف</button>
+            </div>
+          </div>`;
+        }).join('');
+
+        listEl.querySelectorAll('[data-v813-open-a4]').forEach(b => b.addEventListener('click', () => {
+          const item = v813SavedRecons.find(x => String(x.id) === b.dataset.v813OpenA4);
+          if (item && item.htmlA4 && typeof openPrintPreviewModal === 'function') {
+            openPrintPreviewModal(`⚖️ مطابقة نقدية (${item.toDate || ''})`, item.htmlA4, `مطابقة-${item.toDate || todayIso()}.html`);
+          }
+        }));
+        listEl.querySelectorAll('[data-v813-open-th]').forEach(b => b.addEventListener('click', () => {
+          const item = v813SavedRecons.find(x => String(x.id) === b.dataset.v813OpenTh);
+          if (item && item.htmlTh && typeof openPrintPreviewModal === 'function') {
+            openPrintPreviewModal(`🧾 مطابقة حراري (${item.toDate || ''})`, item.htmlTh, `مطابقة-حراري-${item.toDate || todayIso()}.html`);
+          }
+        }));
+        listEl.querySelectorAll('[data-v813-del-rc]').forEach(b => b.addEventListener('click', () => {
+          if (!confirm('هل تريد حذف تقرير المطابقة المحفوظ؟')) return;
+          const delId = b.dataset.v813DelRc;
+          v813SavedRecons = v813SavedRecons.filter(x => String(x.id) !== delId);
+          safeWrite(V813_RECON_KEY, v813SavedRecons);
+          if (typeof window.v87DeleteFollowup === 'function') window.v87DeleteFollowup(delId, true);
+          v813RenderSavedRecons();
+          toast('تم حذف التقرير المحفوظ');
+        }));
+      }
+
+      document.getElementById('v813SaveReconBtn')?.addEventListener('click', () => {
+        try {
+          const fromDate = (document.getElementById('v78FromDate')?.value || todayIso());
+          const toDate = (document.getElementById('v78ToDate')?.value || todayIso());
+          const htmlA4 = typeof v78BuildPrintHtml === 'function' ? v78BuildPrintHtml(false) : '';
+          const htmlTh = typeof v78BuildPrintHtml === 'function' ? v78BuildPrintHtml(true) : '';
+          if (!htmlA4) { toast('لا توجد بيانات لحفظ التقرير', true); return; }
+          const diffText = (document.getElementById('v78DiffBadge')?.textContent || '').trim();
+          const netCashText = (document.getElementById('v78NetCashKpi')?.textContent || '').trim();
+          const actualVal = (document.getElementById('v78ActualCashInput')?.value || '').trim();
+          const id = 'recon_' + fromDate + '_' + toDate + '_' + Date.now();
+          const summaryParts = [];
+          if (netCashText) summaryParts.push(`صافي النقدي: ${netCashText}`);
+          if (actualVal) summaryParts.push(`الفعلي: ${actualVal}`);
+          if (diffText) summaryParts.push(diffText);
+          const rec = {
+            id,
+            fromDate,
+            toDate,
+            savedAt: new Date().toISOString(),
+            summaryText: summaryParts.join(' • '),
+            htmlA4,
+            htmlTh
+          };
+          v813SavedRecons = safeRead(V813_RECON_KEY, v813SavedRecons) || [];
+          v813SavedRecons.unshift(rec);
+          // Keep newest 40 saved reports locally to protect storage quota
+          if (v813SavedRecons.length > 40) v813SavedRecons = v813SavedRecons.slice(0, 40);
+          safeWrite(V813_RECON_KEY, v813SavedRecons);
+          if (typeof window.v87UpsertFollowup === 'function') window.v87UpsertFollowup('recon', rec, true);
+          v813RenderSavedRecons();
+          toast(`✓ تم حفظ تقرير المطابقة بتاريخ ${(fromDate === toDate ? toDate : fromDate + ' إلى ' + toDate)}`);
+        } catch (e) {
+          toast('تعذر حفظ تقرير المطابقة: ' + (e && e.message ? e.message : String(e)), true);
+        }
+      });
+
+      v813RenderSavedRecons();
 
     })();
   
