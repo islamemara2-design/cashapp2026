@@ -197,7 +197,7 @@
           <button
             id="headerSyncBtn"
             type="button"
-            title="مزامنة وتحديث التحصيلات من جوجل شيت"
+            title="مزامنة وتحديث البيانات من Supabase"
             class="bg-sky-500/90 hover:bg-sky-400 border border-sky-300/40 text-white text-xs font-extrabold px-3 py-2.5 rounded-xl transition-colors cursor-pointer shadow-sm"
           >
             مزامنة ↻
@@ -2234,7 +2234,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-indigo-900">اسم هذا الجهاز / النسخة</h2>
-            <p class="text-xs text-slate-500 mt-0.5">أعطِ كل موبايل أو كمبيوتر اسماً واضحاً ليظهر تلقائياً مع كل حركة (تحصيل، مصروف، خط سير، أو رفع حسابات) وفي سجل الحركات بجوجل شيت.</p>
+            <p class="text-xs text-slate-500 mt-0.5">أعطِ كل موبايل أو كمبيوتر اسماً واضحاً ليظهر تلقائياً مع كل حركة (تحصيل، مصروف، خط سير، أو رفع حسابات) وفي سجل التعديلات على Supabase.</p>
           </div>
           <span id="deviceNameStatusBadge" class="text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1 rounded-full">غير مسمّى</span>
         </div>
@@ -2262,7 +2262,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-amber-900">خزنة مفتاح Gemini API (محلي وخاص)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">يُحفظ المفتاح مرة واحدة على هذا الجهاز فقط — منفصل تماماً عن المزامنة مع جوجل شيت وعن النسخ الاحتياطية ورفع الملفات.</p>
+            <p class="text-xs text-slate-500 mt-0.5">يُحفظ المفتاح مرة واحدة على هذا الجهاز فقط — منفصل تماماً عن المزامنة مع Supabase وعن النسخ الاحتياطية ورفع الملفات.</p>
           </div>
           <span id="geminiVaultStatusBadge" class="text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1 rounded-full">غير محفوظ</span>
         </div>
@@ -2438,6 +2438,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
             <button type="button" id="v84PrintChecksPdfBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold cursor-pointer">🖨️ طباعة / حفظ PDF</button>
             <button type="button" id="v87SyncChecksBtn" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold cursor-pointer">☁️ مزامنة الشيكات</button>
             <button type="button" id="v87CopyChecksSqlBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer" title="نسخ كود إنشاء جدول المتابعة في Supabase">📋 SQL</button>
+            <span id="v89ChecksSyncStatus" class="text-[11px] font-bold text-slate-600 hidden"></span>
           </div>
           <div class="flex gap-1.5 text-[11px] font-bold">
             <button type="button" data-chk-filter="pending" class="v72-chk-flt px-2.5 py-1 rounded-lg bg-slate-800 text-white cursor-pointer">قيد الاستحقاق</button>
@@ -3316,6 +3317,57 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
   <div id="directPrintRoot" dir="rtl"></div>
 
 <script>
+    
+    // =========================================================
+    // v8.8: Dynamic Gemini Model Auto-Discovery (never stale!)
+    // =========================================================
+    window._v88ModelCache = window._v88ModelCache || { key: '', models: [], ts: 0 };
+    window.v88GetGeminiModels = async function(apiKey) {
+      const k = String(apiKey || '').trim();
+      const fallback = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+      if (!k) return fallback;
+      const cache = window._v88ModelCache;
+      if (cache.key === k && Array.isArray(cache.models) && cache.models.length && (Date.now() - cache.ts) < 1800000) {
+        return cache.models;
+      }
+      try {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k)}`);
+        if (!resp.ok) return fallback;
+        const data = await resp.json().catch(() => ({}));
+        const raw = Array.isArray(data.models) ? data.models : [];
+        const skipRe = /embedding|imagen|veo|tts|audio|whisper|aqa|robotics|learnlm|computer-use|deep-research|image-generation|native-audio|thinking-exp|banana/i;
+        const valid = raw
+          .filter(m => m && m.name && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => String(m.name).replace(/^models\//, '').trim())
+          .filter(name => /^gemini-/i.test(name) && !skipRe.test(name));
+
+        if (!valid.length) return fallback;
+
+        // Prioritize fast, stable multimodal flash models first
+        function score(name) {
+          const n = name.toLowerCase();
+          if (n === 'gemini-2.5-flash') return 1;
+          if (n === 'gemini-flash-latest') return 2;
+          if (n === 'gemini-2.5-flash-lite') return 3;
+          if (n === 'gemini-2.5-pro') return 4;
+          if (/^gemini-3.*flash/.test(n) && !/preview/.test(n)) return 5;
+          if (/^gemini-3.*flash/.test(n)) return 6;
+          if (/flash-lite/.test(n)) return 7;
+          if (/flash/.test(n) && !/preview|exp/.test(n)) return 8;
+          if (/flash/.test(n)) return 9;
+          if (/pro/.test(n) && !/preview|exp/.test(n)) return 10;
+          if (/pro/.test(n)) return 11;
+          return 20;
+        }
+        const sorted = Array.from(new Set(valid)).sort((a, b) => score(a) - score(b) || b.localeCompare(a));
+        const top = sorted.slice(0, 6);
+        window._v88ModelCache = { key: k, models: top, ts: Date.now() };
+        return top;
+      } catch (e) {
+        return fallback;
+      }
+    };
+
     const COLLECTIONS_KEY = 'daily_cash_collections_v1';
     const EXPENSES_KEY = 'daily_expenses_v1';
     const CLIENTS_KEY = 'daily_clients_v1';
@@ -3360,7 +3412,11 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
       try {
         localStorage.setItem(key, JSON.stringify(data));
       } catch (err) {
-        // Ignore storage quota or sandbox restrictions
+        console.error('saveArray failed for', key, err);
+        if (window.showLiveToast && !window._v810QuotaWarned) {
+          window._v810QuotaWarned = true;
+          window.showLiveToast('⚠️ ذاكرة المتصفح ممتلئة', 'تم الحفظ في الجلسة والمزامنة مع Supabase — احذف صور الشيكات القديمة لتفريغ المساحة', 'delete');
+        }
       }
     }
 
@@ -4907,12 +4963,6 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
           noteEl.textContent = entry.note || 'عميل نقدي';
 
           topLine.appendChild(badgeEl);
-          const expMethodKey = exp.method || 'cash';
-          const expMethodMeta = METHOD_META[expMethodKey] || METHOD_META.cash;
-          const mBadgeEl = document.createElement('span');
-          mBadgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-md ' + (expMethodMeta.badgeClass || 'bg-emerald-100 text-emerald-800');
-          mBadgeEl.textContent = expMethodMeta.label || 'دفع نقدي';
-          topLine.appendChild(mBadgeEl);
           topLine.appendChild(noteEl);
 
           const timeEl = document.createElement('div');
@@ -4977,11 +5027,11 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
           rightDiv.appendChild(deleteBtn);
           const v614Chk = document.createElement('input');
           v614Chk.type = 'checkbox';
-          v614Chk.setAttribute('data-v614-sel', String(item.id));
+          v614Chk.setAttribute('data-v614-sel', String(entry.id));
           v614Chk.className = 'w-4 h-4 mt-1 ml-2.5 accent-emerald-600 rounded cursor-pointer shrink-0';
-          try { if (window._v614SelectedIds && window._v614SelectedIds.has(String(item.id))) v614Chk.checked = true; } catch {}
+          try { if (window._v614SelectedIds && window._v614SelectedIds.has(String(entry.id))) v614Chk.checked = true; } catch {}
           v614Chk.addEventListener('change', () => {
-            if (typeof window.v614ToggleItem === 'function') window.v614ToggleItem(String(item.id), v614Chk.checked);
+            if (typeof window.v614ToggleItem === 'function') window.v614ToggleItem(String(entry.id), v614Chk.checked);
           });
           li.insertBefore(v614Chk, li.firstChild);
           li.appendChild(infoDiv);
@@ -5504,7 +5554,8 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
 
     collectionForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      formError.classList.add('hidden');
+      if (formError) formError.classList.add('hidden');
+      try {
 
       const selectedClientObj = clients.find((c) => c.id === quickClientSelect.value);
       const checkedMethod = document.querySelector('input[name="paymentMethod"]:checked');
@@ -5529,7 +5580,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
         totalDeduct = Number((cashPart + transferPart).toFixed(2));
         const unifiedSplitEntry = {
           id: Date.now() + '-sp-' + Math.random().toString(36).slice(2, 6),
-          date: selectedDate,
+          date: (selectedDate || getTodayDateString()),
           method: 'split',
           amount: totalDeduct,
           cashAmount: Number(cashPart.toFixed(2)),
@@ -5557,7 +5608,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
         }
         const newEntry = {
           id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-          date: selectedDate,
+          date: (selectedDate || getTodayDateString()),
           method: methodVal,
           amount: amount,
           note: baseNote,
@@ -5599,7 +5650,17 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
       collectionNotesInput.value = '';
       quickClientSelect.value = '';
       if (typeof collectionClientSearch !== 'undefined' && collectionClientSearch) collectionClientSearch.value = '';
-      amountInput.focus();
+      if (window.showLiveToast && (!isSupabaseReady || !isSupabaseReady())) {
+        window.showLiveToast('✓ تم حفظ التحصيل محلياً', `${baseNote || 'عميل نقدي'} — ${totalDeduct.toLocaleString('en-US', { maximumFractionDigits: 2 })} ج.م`, 'insert');
+      }
+      if (amountInput) amountInput.focus();
+      } catch (subErr) {
+        console.error('collectionForm submit error:', subErr);
+        if (formError) {
+          formError.textContent = 'حدث خطأ أثناء حفظ التحصيل: ' + (subErr && subErr.message ? subErr.message : String(subErr));
+          formError.classList.remove('hidden');
+        }
+      }
     });
 
     expenseForm.addEventListener('submit', (e) => {
@@ -7655,7 +7716,7 @@ function readSheetObjects_(ss, name) {
         }
         testGeminiKeyBtn.disabled = true;
         showKeyInlineStatus('جاري اختبار اتصال مفتاح Gemini API...');
-        const testModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-1.5-flash'];
+        const testModels = await window.v88GetGeminiModels(key);
         let okModel = '';
         let lastErr = '';
         for (const m of testModels) {
@@ -7971,12 +8032,7 @@ function readSheetObjects_(ss, name) {
             ? 'اقرأ ملف PDF هذا (كشف حساب عميل بالعربية). استخرج الحركات كمصفوفة JSON فقط بدون أي نص إضافي. كل عنصر يحتوي على المفاتيح: n (رقم السطر التسلسلي كرقم)، d (التاريخ YYYY-MM-DD)، t (النوع: "opening" لرصيد افتتاحي/ميزانية، "invoice" لفاتورة بيع، "payment" لإيداع/سداد نقدي، "return" لمرتجع مبيعات)، db (قيمة المدين كرقم أو 0)، cr (قيمة الدائن كرقم أو 0)، bl (الرصيد بعد الحركة كرقم)، l (وصف مختصر واضح للعميل مثل "فاتورة بيع رقم 17373" أو "سداد نقدي" أو "مرتجع مبيعات")، clientName (اسم العميل الفرعي كما يظهر في ترويسة الكشف).'
             : `اقرأ ملف PDF هذا (تقرير مبيعات يومية بالعربية). استخرج كل فواتير/عمليات المبيعات في مصفوفة JSON فقط بدون أي نص إضافي. كل عنصر يحتوي على المفاتيح التالية فقط: date (التاريخ بصيغة YYYY-MM-DD، وإذا لم يظهر استخدم ${selectedDate})، clientCode (كود العميل إن وجد أو نص فارغ)، clientName (اسم العميل)، amount (قيمة الفاتورة/المبيعات كرقم)، notes (رقم الفاتورة أو أي ملاحظة مختصرة).`;
 
-        const candidateModels = [
-          'gemini-2.5-flash',
-          'gemini-2.0-flash',
-          'gemini-flash-latest',
-          'gemini-1.5-flash'
-        ];
+        const candidateModels = await window.v88GetGeminiModels(apiKey);
         const reqBody = JSON.stringify({
           contents: [{
             parts: [
@@ -11132,7 +11188,7 @@ function readSheetObjects_(ss, name) {
 - إذا كان "statement" (كشف حساب عميل واحد): كل عنصر { "n": رقم_السطر, "d": "YYYY-MM-DD", "t": "opening"|"invoice"|"payment"|"return", "db": رقم_أو_0, "cr": رقم_أو_0, "bl": رقم_الرصيد, "l": "وصف مختصر واضح للعميل مثل فاتورة بيع رقم 17373 أو سداد نقدي أو مرتجع مبيعات" }
 - إذا كان "sales" (فاتورة بيع أو تقرير مبيعات يومية): كل عنصر { "date": "YYYY-MM-DD أو ${selectedDate}", "clientCode": "", "clientName": "اسم العميل", "invoiceNo": "رقم الفاتورة إن ظهر", "docNo": "رقم إذن المخزن إن ظهر", "amount": رقم_الصافي, "notes": "ملاحظة إن وجدت", "items": [ { "barcode": "الباركود أو فارغ", "name": "اسم الصنف بالكامل", "qty": رقم_الكمية, "price": رقم_السعر, "disc": نسبة_الخصم_أو_0 } ] } — استخرج كل أصناف الفاتورة بالكامل داخل مصفوفة items عند وجودها`;
 
-      const candidateModels = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-1.5-flash'];
+      const candidateModels = await window.v88GetGeminiModels(apiKey);
       const reqBody = JSON.stringify({
         contents: [{
           parts: [
@@ -12946,11 +13002,17 @@ function readSheetObjects_(ss, name) {
             window.v72AddDueFromInvoice(entry.inv);
           }
         }));
-        tb.querySelectorAll('[data-del-sale]').forEach(b => b.addEventListener('click', () => {
-          v63Sales.splice(Number(b.getAttribute('data-del-sale')), 1);
+        tb.querySelectorAll('[data-del-sale]').forEach(b => b.addEventListener('click', async () => {
+          const idx = Number(b.getAttribute('data-del-sale'));
+          const removed = v63Sales[idx];
+          v63Sales.splice(idx, 1);
           safeWrite(SALES_KEY, v63Sales);
+          if (removed && removed.id) {
+            await v812DeleteSalesFromSupabase([removed.id]);
+            if (typeof recordAndSyncDeletion === 'function') { try { recordAndSyncDeletion('sale', removed); } catch {} }
+          }
           renderSalesHistory();
-          toast('تم حذف الفاتورة من السجل');
+          toast('تم حذف الفاتورة نهائياً من السجل و Supabase');
         }));
       }
 
@@ -13707,7 +13769,7 @@ function readSheetObjects_(ss, name) {
           : `اقرأ صورة/ملف فاتورة البيع العربية بدقة واستخرج كائن JSON فقط بدون أي نص إضافي أو markdown:
 {"party":"اسم العميل إن وجد","invoiceNo":"رقم الفاتورة","docNo":"رقم إذن المخزن إن وجد","date":"YYYY-MM-DD إن وجد","items":[{"barcode":"الباركود إن وجد أو نص فارغ","name":"اسم الصنف كاملاً","qty":1,"price":0}]}`;
 
-        const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+        const models = await window.v88GetGeminiModels(apiKey);
         let lastErr = 'تعذر الاتصال بخدمة Gemini';
         for (const model of models) {
           try {
@@ -14677,7 +14739,25 @@ function readSheetObjects_(ss, name) {
       }
 
       // Clean previously saved duplicate invoices (1 click!)
-      document.getElementById('v611CleanDupSalesBtn')?.addEventListener('click', () => {
+      async function v812DeleteSalesFromSupabase(ids) {
+        const cleanIds = Array.from(new Set((ids || []).map(x => String(x || '').trim()).filter(Boolean)));
+        if (!cleanIds.length) return 0;
+        if (typeof isSupabaseReady !== 'function' || !isSupabaseReady() || typeof sbClient === 'undefined' || !sbClient) return 0;
+        let deleted = 0;
+        for (let i = 0; i < cleanIds.length; i += 50) {
+          const chunk = cleanIds.slice(i, i + 50);
+          try {
+            const { error } = await sbClient.from('daily_sales').delete().in('id', chunk);
+            if (!error) deleted += chunk.length;
+            else console.error('v812 daily_sales delete error:', error);
+          } catch (e) {
+            console.error('v812 daily_sales delete exc:', e);
+          }
+        }
+        return deleted;
+      }
+
+      document.getElementById('v611CleanDupSalesBtn')?.addEventListener('click', async () => {
         // Reload freshest copies from localStorage
         v63Sales = safeRead(SALES_KEY, v63Sales);
         const dailyKey = (typeof DAILY_SALES_KEY !== 'undefined') ? DAILY_SALES_KEY : 'daily_sales_v1';
@@ -14688,6 +14768,7 @@ function readSheetObjects_(ss, name) {
         const seenDoc = new Set();
         let removedV63 = 0;
         let removedDaily = 0;
+        const removedIds = [];
 
         const scoreInv = (inv, isDaily) => {
           const lines = isDaily ? (Array.isArray(inv.lines) ? inv.lines.length : 0) : (Array.isArray(inv.lines) ? inv.lines.length : 0);
@@ -14704,6 +14785,7 @@ function readSheetObjects_(ss, name) {
           const docKey = v615CleanInvNo(inv.docNo);
           if (seenSig.has(sig) || (invKey && seenInv.has(invKey)) || (docKey && seenDoc.has(docKey))) {
             removedV63++;
+            if (inv && inv.id) removedIds.push(String(inv.id));
             return;
           }
           seenSig.add(sig);
@@ -14723,6 +14805,7 @@ function readSheetObjects_(ss, name) {
           const docKey = v615CleanInvNo(ds.docNo);
           if (seenSig.has(sig) || (invKey && seenInv.has(invKey)) || (docKey && seenDoc.has(docKey))) {
             removedDaily++;
+            if (ds && ds.id) removedIds.push(String(ds.id));
             return;
           }
           seenSig.add(sig);
@@ -14739,6 +14822,12 @@ function readSheetObjects_(ss, name) {
         }
         if (typeof renderDailySales === 'function') { try { renderDailySales(); } catch {} }
 
+        if (removedIds.length > 0) {
+          const sbDel = await v812DeleteSalesFromSupabase(removedIds);
+          if (sbDel > 0 && typeof toast === 'function') {
+            toast(`☁️ تم حذف ${sbDel} فاتورة مكررة نهائياً من Supabase`);
+          }
+        }
         renderSalesHistory();
         if (typeof v67RenderStatement === 'function') v67RenderStatement();
         const totalRemoved = removedV63 + removedDaily;
@@ -15585,7 +15674,7 @@ function readSheetObjects_(ss, name) {
             '{"company":"account holder / issuer name printed or written","checkNo":"check number digits","dueDate":"YYYY-MM-DD","bank":"bank name + branch in Arabic","signer":"signatory name","amount":0,"notes":"beneficiary name and account number if visible, mention if crossed (//)"}'
           ].join(' ');
 
-          const modelCandidates = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-1.5-flash'];
+          const modelCandidates = await window.v88GetGeminiModels(apiKey);
           let parsed = null;
           let lastErr = '';
           for (const model of modelCandidates) {
@@ -16363,16 +16452,30 @@ alter publication supabase_realtime add table public.followup_items;`;
       let _v87FollowupSub = null;
       let _v87MissingTableNotified = false;
 
+      function v89SetChecksStatus(msg, isErr) {
+        const el = document.getElementById('v89ChecksSyncStatus');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'text-[11px] font-bold ' + (isErr ? 'text-rose-700' : 'text-emerald-700');
+        el.classList.remove('hidden');
+      }
+
       function v87HandleTableErr(err, quiet) {
-        const msg = String((err && (err.message || err.details || err.hint)) || err || '');
+        const msg = String((err && (err.message || err.details || err.hint)) || err || 'خطأ غير معروف');
         if (/followup_items|PGRST205|relation.*does not exist/i.test(msg)) {
-          if (!quiet && !_v87MissingTableNotified) {
-            _v87MissingTableNotified = true;
-            if (typeof toast === 'function') {
-              toast('أنشئ جدول followup_items في Supabase أولاً — اضغط زر «📋 SQL» ثم الصقه في SQL Editor', true);
+          if (!quiet) {
+            const m = 'جدول followup_items غير جاهز بعد في Supabase أو يحتاج إعادة تحميل (Reload Schema)';
+            v89SetChecksStatus(m, true);
+            if (!_v87MissingTableNotified) {
+              _v87MissingTableNotified = true;
+              if (typeof toast === 'function') toast(m, true);
             }
           }
           return true;
+        }
+        if (!quiet) {
+          v89SetChecksStatus('خطأ مزامنة: ' + msg, true);
+          if (typeof toast === 'function') toast('خطأ مزامنة الشيكات: ' + msg, true);
         }
         return false;
       }
@@ -16465,9 +16568,14 @@ alter publication supabase_realtime add table public.followup_items;`;
       async function v87SyncAllFollowup(quiet = false) {
         try {
           if (typeof isSupabaseReady !== 'function' || !isSupabaseReady() || typeof sbClient === 'undefined' || !sbClient) {
-            if (!quiet && typeof toast === 'function') toast('Supabase غير متصل حالياً', true);
+            const m = 'Supabase غير متصل حالياً — تأكد من الإنترنت وإعدادات Supabase';
+            if (!quiet) {
+              v89SetChecksStatus(m, true);
+              if (typeof toast === 'function') toast(m, true);
+            }
             return false;
           }
+          if (!quiet) v89SetChecksStatus('⏳ جاري مزامنة الشيكات مع Supabase...', false);
           const checks = safeRead(V72_CHECKS_KEY, v72Checks) || [];
           const dues = safeRead(V72_DUES_KEY, v72Dues) || [];
           const cods = safeRead(V72_COD_KEY, v72Cods) || [];
@@ -16476,16 +16584,34 @@ alter publication supabase_realtime add table public.followup_items;`;
           checks.forEach(x => { if (x && x.id) payload.push({ id: String(x.id), kind: 'check', data: x, updated_at: nowIso }); });
           dues.forEach(x => { if (x && x.id) payload.push({ id: String(x.id), kind: 'due', data: x, updated_at: nowIso }); });
           cods.forEach(x => { if (x && x.id) payload.push({ id: String(x.id), kind: 'cod', data: x, updated_at: nowIso }); });
-          if (payload.length) {
-            const { error } = await sbClient.from('followup_items').upsert(payload, { onConflict: 'id' });
+
+          let pushed = 0, strippedPhotos = 0;
+          let firstErr = null;
+          for (const row of payload) {
+            let { error } = await sbClient.from('followup_items').upsert(row, { onConflict: 'id' });
+            if (error && row.data && row.data.photo) {
+              // Retry without large photo so check data ALWAYS syncs!
+              const slim = Object.assign({}, row, { data: Object.assign({}, row.data, { photo: '' }) });
+              const r2 = await sbClient.from('followup_items').upsert(slim, { onConflict: 'id' });
+              if (!r2.error) { error = null; strippedPhotos++; }
+              else { error = r2.error; }
+            }
             if (error) {
-              v87HandleTableErr(error, quiet);
-              return false;
+              if (!firstErr) firstErr = error;
+            } else {
+              pushed++;
             }
           }
+          if (firstErr && pushed === 0 && payload.length > 0) {
+            v87HandleTableErr(firstErr, quiet);
+            return false;
+          }
           const ok = await v87PullFollowup(quiet);
-          if (ok && !quiet && typeof toast === 'function') {
-            toast(`✓ تمت مزامنة المتابعة (${v72Checks.length} شيك • ${v72Dues.length} فاتورة • ${v72Cods.length} بوليصة)`);
+          if (ok && !quiet) {
+            const extra = strippedPhotos > 0 ? ` (بدون ${strippedPhotos} صورة كبيرة)` : '';
+            const msg = `✓ تمت المزامنة: ${v72Checks.length} شيك • ${v72Dues.length} فاتورة • ${v72Cods.length} بوليصة${extra}`;
+            v89SetChecksStatus(msg, false);
+            if (typeof toast === 'function') toast(msg);
           }
           return ok;
         } catch (e) {
