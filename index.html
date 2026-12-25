@@ -71,7 +71,7 @@
           <div>
             <div class="flex items-center gap-2">
               <span class="text-sm sm:text-base font-extrabold tracking-tight text-white">NEXT لمستحضرات التجميل</span>
-              <span id="homeVersionPill" class="text-[10px] font-extrabold bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 px-2 py-0.5 rounded-full">v8.20</span>
+              <span id="homeVersionPill" class="text-[10px] font-extrabold bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 px-2 py-0.5 rounded-full">v8.23</span>
             </div>
             <p id="homeDateLabel" class="text-[11px] sm:text-xs text-emerald-100/80 font-medium mt-0.5"></p>
           </div>
@@ -132,6 +132,14 @@
           <div class="text-sm font-extrabold text-white group-hover:text-amber-200">المتابعة</div>
           <div class="text-[11px] text-amber-100/80 mt-0.5">الشيكات • التحصيل • COD</div>
         </button>
+        <button type="button" data-home-tab="tasks" class="group rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-300/30 p-4 text-right transition-all cursor-pointer backdrop-blur-sm">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-2xl">📋</span>
+            <span id="v822HomeTaskBadge" class="hidden text-[10px] font-extrabold bg-indigo-400/30 text-indigo-100 border border-indigo-300/40 px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div class="text-sm font-extrabold text-white group-hover:text-indigo-200">مهام اليوم التالي</div>
+          <div class="text-[11px] text-emerald-100/75 mt-0.5">جدول الغد • متابعة • واتساب</div>
+        </button>
         <button type="button" data-home-tab="inventory" class="group rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 p-4 text-right transition-all cursor-pointer backdrop-blur-sm">
           <div class="text-2xl mb-1.5">📦</div>
           <div class="text-sm font-extrabold text-white group-hover:text-emerald-200">المخزن</div>
@@ -172,7 +180,7 @@
             <h1 id="appHeaderTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">تحصيل</h1>
             <div class="flex items-center gap-2 flex-wrap mt-0.5">
               <p id="activeDateLabel" class="text-emerald-100/90 text-xs sm:text-sm font-medium">يومية اليوم</p>
-              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v8.20</span>
+              <span id="headerVersionPill" class="text-[10px] font-extrabold bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full">v8.23</span>
               <span id="headerDevicePill" class="hidden text-[10px] font-bold bg-sky-500/25 border border-sky-200/40 text-white px-2 py-0.5 rounded-full"></span>
               <button id="openHomeScreenBtn" type="button" class="text-[10px] font-bold bg-white/15 hover:bg-white/25 border border-white/25 text-white px-2 py-0.5 rounded-full cursor-pointer">الرئيسية</button>
             </div>
@@ -372,6 +380,7 @@
         <button type="button" data-tab="checks" class="tab-btn px-4 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer text-slate-600 hover:bg-slate-100">📑 الشيكات</button>
         <button type="button" data-tab="dues" class="tab-btn px-4 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer text-slate-600 hover:bg-slate-100">⏰ فواتير تحت التحصيل</button>
         <button type="button" data-tab="cod" class="tab-btn px-4 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer text-slate-600 hover:bg-slate-100">🚚 بوالص الشحن (COD)</button>
+        <button type="button" data-tab="tasks" class="tab-btn px-4 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer text-slate-600 hover:bg-slate-100">📋 مهام اليوم التالي</button>
       </div>
     </div>
 
@@ -2172,7 +2181,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
             <h2 class="text-base font-bold text-slate-800">إصدار البرنامج والتحديث</h2>
             <p class="text-xs text-slate-500 mt-0.5">اضغط «تحديث النسخة» لتحميل أحدث تعديلات البرنامج على هذا الجهاز دون مسح بياناتك المحفوظة.</p>
           </div>
-          <span id="appVersionBadge" class="text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">الإصدار 8.20</span>
+          <span id="appVersionBadge" class="text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full">الإصدار 8.23</span>
         </div>
         <div class="flex flex-wrap gap-2">
           <button
@@ -2321,6 +2330,70 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
           <p id="geminiKeySaveStatus" class="hidden text-xs font-bold"></p>
         </div>
         <p class="text-[11px] text-slate-500">🔒 للأمان: يُحفظ هذا المفتاح محلياً على جهازك فقط ولا يُضاف داخل ملفات النسخ الاحتياطي.</p>
+      </section>
+      <!-- v8.21: خزنة مفتاح OpenRouter الاحتياطي (محلي وخاص) -->
+      <section class="bg-gradient-to-br from-sky-50 via-white to-indigo-50 rounded-2xl shadow-sm border border-sky-200 p-4 sm:p-5 space-y-3">
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="text-sm font-extrabold text-sky-900">خزنة OpenRouter الاحتياطي (ChatGPT / Claude / Grok / Gemini)</h3>
+            <p class="text-[11px] text-slate-600 mt-0.5">يُستخدم تلقائياً كبديل فوري عند وجود ضغط على سيرفرات Gemini (high demand) أو انتهاء المهلة — يُحفظ محلياً على هذا الجهاز فقط.</p>
+          </div>
+          <span id="openRouterKeyBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">غير مضاف</span>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label for="openRouterKeyInput" class="text-xs font-bold text-slate-700">مفتاح OpenRouter API (يبدأ بـ sk-or-)</label>
+            <a href="https://openrouter.ai/keys" target="_blank" rel="noopener" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 underline">جلب مفتاح من openrouter.ai ↗</a>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="openRouterKeyInput"
+              type="password"
+              autocomplete="off"
+              placeholder="sk-or-v1-..."
+              class="flex-1 bg-white border border-sky-200 rounded-xl px-3 py-2 text-xs font-mono text-left focus:outline-none focus:ring-2 focus:ring-sky-400"
+              dir="ltr"
+            />
+            <select
+              id="openRouterModelSelect"
+              class="bg-white border border-sky-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400"
+              title="النموذج المفضل عبر OpenRouter"
+            >
+              <option value="google/gemini-2.5-flash">Gemini 2.5 Flash (سريع لـ PDF عربي)</option>
+              <option value="openai/gpt-4o-mini">ChatGPT GPT-4o Mini (سريع واقتصادي)</option>
+              <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (الأدق للجداول العربية)</option>
+              <option value="openai/gpt-4o">ChatGPT GPT-4o (دقة عالية)</option>
+              <option value="x-ai/grok-4">Grok 4 (عبر OpenRouter)</option>
+              <option value="openrouter/auto">تلقائي (Auto Router)</option>
+              <option value="google/gemini-2.0-flash-exp:free">Gemini 2.0 Flash (مجاني)</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="saveOpenRouterKeyBtn"
+              type="button"
+              class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors cursor-pointer shrink-0"
+            >
+              حفظ مفتاح OpenRouter
+            </button>
+            <button
+              id="testOpenRouterKeyBtn"
+              type="button"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition-colors cursor-pointer shrink-0"
+            >
+              اختبار OpenRouter
+            </button>
+            <button
+              id="clearOpenRouterKeyBtn"
+              type="button"
+              class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold px-3 py-2 rounded-xl transition-colors cursor-pointer shrink-0"
+            >
+              مسح المفتاح
+            </button>
+          </div>
+          <p id="openRouterSaveStatus" class="hidden text-xs font-bold"></p>
+        </div>
+        <p class="text-[11px] text-slate-500">🔒 للأمان: يُحفظ هذا المفتاح محلياً على جهازك فقط ولا يُضاف لـ Supabase أو ملفات النسخ الاحتياطي.</p>
       </section>
       <!-- تم إلغاء الربط المباشر مع Google Sheets في v7.0 — الاعتماد الكامل على Supabase Realtime -->
 
@@ -2591,6 +2664,87 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
           <span id="v72CodPendingTotal" class="text-xs font-extrabold text-sky-700">صافي قيد الاستلام: 0 ج.م</span>
         </div>
         <div id="v72CodList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+    </div>
+
+    <!-- v8.22: قسم مهام اليوم التالي (مزامنة لحظية عبر Supabase followup_items) -->
+    <div id="tab-tasks" class="tab-panel hidden space-y-5">
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-800">📋 مهام اليوم التالي</h2>
+            <p class="text-xs text-slate-500 mt-0.5">سجّل مهام الغد (مكالمات، تحصيلات، طلبيات، متابعات) مع مزامنة لحظية بين الكمبيوتر والموبايل.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="v822RolloverBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold cursor-pointer">↪ ترحيل غير المكتمل لغداً</button>
+            <button id="v822CopyWaBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">📲 نسخ للواتساب</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="rounded-xl bg-indigo-50 border border-indigo-100 p-3 text-center">
+            <div class="text-[11px] font-bold text-indigo-700">مهام الغد</div>
+            <div id="v822StatTomorrow" class="text-xl font-black text-indigo-900 mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-100 p-3 text-center">
+            <div class="text-[11px] font-bold text-amber-700">مهام اليوم</div>
+            <div id="v822StatToday" class="text-xl font-black text-amber-900 mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl bg-rose-50 border border-rose-100 p-3 text-center">
+            <div class="text-[11px] font-bold text-rose-700">متأخرة</div>
+            <div id="v822StatOverdue" class="text-xl font-black text-rose-900 mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-center">
+            <div class="text-[11px] font-bold text-emerald-700">مكتملة</div>
+            <div id="v822StatDone" class="text-xl font-black text-emerald-900 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <form id="v822TaskForm" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-5">
+            <label for="v822TaskTitle" class="block text-[11px] font-bold text-slate-600 mb-1">عنوان المهمة *</label>
+            <input id="v822TaskTitle" type="text" required placeholder="مثال: تحصيل شيك عميل روز لاين / متابعة طلبية المحلة" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="v822TaskDate" class="block text-[11px] font-bold text-slate-600 mb-1">التاريخ المستحق</label>
+            <input id="v822TaskDate" type="date" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="md:col-span-2">
+            <label for="v822TaskPriority" class="block text-[11px] font-bold text-slate-600 mb-1">الأولوية</label>
+            <select id="v822TaskPriority" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="high">🔴 عاجل</option>
+              <option value="medium" selected>🟡 متوسط</option>
+              <option value="low">⚪ عادي</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <label for="v822TaskAssignee" class="block text-[11px] font-bold text-slate-600 mb-1">المسؤول / المندوب</label>
+            <select id="v822TaskAssignee" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">الكل / غير محدد</option>
+            </select>
+          </div>
+          <div class="md:col-span-9">
+            <label for="v822TaskNotes" class="block text-[11px] font-bold text-slate-600 mb-1">ملاحظات أو تفاصيل (اختياري)</label>
+            <input id="v822TaskNotes" type="text" placeholder="رقم هاتف، مبلغ متوقع، توقيت الزيارة..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="md:col-span-3 flex items-end">
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">➕ إضافة المهمة</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5" id="v822TaskFilters">
+            <button type="button" data-task-flt="tomorrow" class="v822-task-flt px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-indigo-600 text-white">غداً</button>
+            <button type="button" data-task-flt="today" class="v822-task-flt px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">اليوم</button>
+            <button type="button" data-task-flt="overdue" class="v822-task-flt px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">متأخرة</button>
+            <button type="button" data-task-flt="all" class="v822-task-flt px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">الكل</button>
+            <button type="button" data-task-flt="done" class="v822-task-flt px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">مكتملة</button>
+          </div>
+          <span id="v822TaskListCount" class="text-xs font-bold text-slate-500">0 مهمة</span>
+        </div>
+        <div id="v822TaskList" class="space-y-2.5"></div>
       </section>
     </div>
 
@@ -3342,6 +3496,172 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
     // v8.8: Dynamic Gemini Model Auto-Discovery (never stale!)
     // =========================================================
     window._v88ModelCache = window._v88ModelCache || { key: '', models: [], ts: 0 };
+    // v8.21: OpenRouter Fallback Helpers (PDF / Text / Key Test)
+    window.V821_OR_KEY_STORAGE = 'next_openrouter_key_v1';
+    window.V821_OR_MODEL_STORAGE = 'next_openrouter_model_v1';
+    window.v821GetOpenRouterKey = function() {
+      try {
+        const el = document.getElementById('openRouterKeyInput');
+        const v = (el && el.value ? el.value.trim() : '') || localStorage.getItem(window.V821_OR_KEY_STORAGE) || '';
+        return v.trim();
+      } catch { return ''; }
+    };
+    window.v821GetOpenRouterModel = function() {
+      try {
+        const el = document.getElementById('openRouterModelSelect');
+        const v = (el && el.value ? el.value.trim() : '') || localStorage.getItem(window.V821_OR_MODEL_STORAGE) || 'google/gemini-2.5-flash';
+        return v.trim() || 'google/gemini-2.5-flash';
+      } catch { return 'google/gemini-2.5-flash'; }
+    };
+    window.v821CallOpenRouterPDF = async function(promptText, base64Data, filename, timeoutMs = 90000, onProgress = null) {
+      const key = window.v821GetOpenRouterKey();
+      if (!key) throw new Error('مفتاح OpenRouter غير مضاف');
+      const primary = window.v821GetOpenRouterModel();
+      const fallbacks = [primary, 'google/gemini-2.5-flash', 'openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet'];
+      const models = Array.from(new Set(fallbacks.filter(Boolean)));
+      let lastErr = '';
+      for (const model of models) {
+        if (typeof onProgress === 'function') {
+          try { onProgress(model); } catch {}
+        }
+        try {
+          const res = await window.v817FetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + key,
+              'Content-Type': 'application/json',
+              'HTTP-Referer': (typeof location !== 'undefined' && location.origin && location.origin !== 'null') ? location.origin : 'https://github.com',
+              'X-Title': 'CashApp NEXT'
+            },
+            body: JSON.stringify({
+              model: model,
+              temperature: 0,
+              messages: [{
+                role: 'user',
+                content: [
+                  { type: 'text', text: promptText },
+                  {
+                    type: 'file',
+                    file: {
+                      filename: filename || 'document.pdf',
+                      file_data: 'data:application/pdf;base64,' + base64Data
+                    }
+                  }
+                ]
+              }]
+            })
+          }, timeoutMs);
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data && Array.isArray(data.choices) && data.choices[0] && data.choices[0].message) {
+            const msgContent = data.choices[0].message.content;
+            const text = Array.isArray(msgContent)
+              ? msgContent.map(p => (p && p.text) ? p.text : '').join('\n')
+              : String(msgContent || '');
+            if (text.trim()) return { text: text.trim(), model: data.model || model };
+          }
+          lastErr = (data && data.error && (data.error.message || data.error.metadata && data.error.metadata.raw)) || ('HTTP ' + res.status);
+          if (res.status === 401 || res.status === 402) break;
+        } catch (err) {
+          lastErr = (err && err.message) ? err.message : String(err);
+        }
+      }
+      throw new Error('OpenRouter: ' + (lastErr || 'تعذر قراءة الملف'));
+    };
+    window.v821WireOpenRouterUI = function() {
+      const inp = document.getElementById('openRouterKeyInput');
+      const sel = document.getElementById('openRouterModelSelect');
+      const badge = document.getElementById('openRouterKeyBadge');
+      const saveBtn = document.getElementById('saveOpenRouterKeyBtn');
+      const testBtn = document.getElementById('testOpenRouterKeyBtn');
+      const clearBtn = document.getElementById('clearOpenRouterKeyBtn');
+      const statusEl = document.getElementById('openRouterSaveStatus');
+      if (!inp || inp.dataset.v821Bound) return;
+      inp.dataset.v821Bound = '1';
+      function showStatus(msg, isErr) {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.className = 'text-xs font-bold ' + (isErr ? 'text-rose-600' : 'text-emerald-700');
+        statusEl.classList.remove('hidden');
+      }
+      function refreshBadge() {
+        const k = localStorage.getItem(window.V821_OR_KEY_STORAGE) || '';
+        if (!badge) return;
+        if (k) {
+          badge.textContent = 'محفوظ محلياً ✓';
+          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200';
+        } else {
+          badge.textContent = 'غير مضاف';
+          badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+        }
+      }
+      try {
+        const savedK = localStorage.getItem(window.V821_OR_KEY_STORAGE) || '';
+        if (savedK) inp.value = savedK;
+        const savedM = localStorage.getItem(window.V821_OR_MODEL_STORAGE) || '';
+        if (savedM && sel) sel.value = savedM;
+      } catch {}
+      refreshBadge();
+      if (sel) sel.addEventListener('change', () => {
+        try { localStorage.setItem(window.V821_OR_MODEL_STORAGE, sel.value); } catch {}
+      });
+      if (saveBtn) saveBtn.addEventListener('click', () => {
+        const k = inp.value.trim();
+        if (!k) { showStatus('أدخل مفتاح OpenRouter أولاً.', true); return; }
+        try {
+          localStorage.setItem(window.V821_OR_KEY_STORAGE, k);
+          if (sel) localStorage.setItem(window.V821_OR_MODEL_STORAGE, sel.value);
+        } catch {}
+        refreshBadge();
+        showStatus('✓ تم حفظ مفتاح OpenRouter محلياً بنجاح.');
+      });
+      if (clearBtn) clearBtn.addEventListener('click', () => {
+        inp.value = '';
+        try { localStorage.removeItem(window.V821_OR_KEY_STORAGE); } catch {}
+        refreshBadge();
+        showStatus('تم مسح مفتاح OpenRouter من هذا الجهاز.');
+      });
+      if (testBtn) testBtn.addEventListener('click', async () => {
+        const k = window.v821GetOpenRouterKey();
+        if (!k) { showStatus('أدخل مفتاح OpenRouter أولاً واضغط «حفظ مفتاح OpenRouter».', true); return; }
+        const model = window.v821GetOpenRouterModel();
+        testBtn.disabled = true;
+        showStatus(`جاري اختبار OpenRouter (${model})...`);
+        try {
+          const res = await window.v817FetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': 'Bearer ' + k,
+              'Content-Type': 'application/json',
+              'HTTP-Referer': (typeof location !== 'undefined' && location.origin && location.origin !== 'null') ? location.origin : 'https://github.com',
+              'X-Title': 'CashApp NEXT'
+            },
+            body: JSON.stringify({
+              model: model,
+              messages: [{ role: 'user', content: 'Reply with OK only' }]
+            })
+          }, 15000);
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data && data.choices && data.choices[0]) {
+            try { localStorage.setItem(window.V821_OR_KEY_STORAGE, k); } catch {}
+            refreshBadge();
+            showStatus(`✓ مفتاح OpenRouter يعمل بنجاح! (النموذج: ${data.model || model})`);
+          } else {
+            const errM = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+            showStatus('تعذر الاتصال بـ OpenRouter: ' + errM, true);
+          }
+        } catch (err) {
+          showStatus('تعذر الاتصال بـ OpenRouter: ' + ((err && err.message) || 'خطأ في الشبكة'), true);
+        } finally {
+          testBtn.disabled = false;
+        }
+      });
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', window.v821WireOpenRouterUI);
+    } else {
+      setTimeout(window.v821WireOpenRouterUI, 0);
+    }
+
     window.v817FetchWithTimeout = async function(url, opts, timeoutMs = 20000) {
       const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs) : null;
@@ -4359,6 +4679,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
       checks: document.getElementById('tab-checks'),
       dues: document.getElementById('tab-dues'),
       cod: document.getElementById('tab-cod'),
+      tasks: document.getElementById('tab-tasks'),
       settings: document.getElementById('tab-settings')
     };
 
@@ -4492,7 +4813,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
       const isInvoices = (tabName === 'sales' || tabName === 'purchases' || tabName === 'aiupload');
       const isParties = (tabName === 'clients' || tabName === 'trip');
       const isReports = (tabName === 'statement' || tabName === 'summary');
-      const isDaily = (tabName === 'checks' || tabName === 'dues' || tabName === 'cod');
+      const isDaily = (tabName === 'checks' || tabName === 'dues' || tabName === 'cod' || tabName === 'tasks');
 
       document.querySelectorAll('.v615-group-btn').forEach((gbtn) => {
         const grp = gbtn.dataset.tabGroup;
@@ -4555,6 +4876,7 @@ create index if not exists idx_ledger_party on public.ledger_entries(party_id);<
       if (tabName === 'checks' && typeof window.v72RenderChecks === 'function') window.v72RenderChecks();
       if (tabName === 'dues' && typeof window.v72RenderDues === 'function') window.v72RenderDues();
       if (tabName === 'cod' && typeof window.v72RenderCod === 'function') window.v72RenderCod();
+      if (tabName === 'tasks' && typeof window.v822RenderTasks === 'function') window.v822RenderTasks();
     }
 
     document.querySelectorAll('.v615-group-btn').forEach((gbtn) => {
@@ -8044,8 +8366,9 @@ function readSheetObjects_(ss, name) {
 
     parsePdfWithGeminiBtn.addEventListener('click', async () => {
       const apiKey = geminiApiKeyInput.value.trim() || localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-      if (!apiKey) {
-        showGeminiStatus('من فضلك أدخل مفتاح Gemini API واضغط «حفظ المفتاح» أولاً.', true);
+      const orKeySingle = (typeof window.v821GetOpenRouterKey === 'function') ? window.v821GetOpenRouterKey() : '';
+      if (!apiKey && !orKeySingle) {
+        showGeminiStatus('من فضلك أدخل مفتاح Gemini API أو مفتاح OpenRouter في الإعدادات أولاً.', true);
         return;
       }
       const file = geminiPdfFileInput.files && geminiPdfFileInput.files[0];
@@ -8058,7 +8381,7 @@ function readSheetObjects_(ss, name) {
         return;
       }
 
-      localStorage.setItem(GEMINI_KEY_STORAGE, apiKey);
+      if (apiKey) localStorage.setItem(GEMINI_KEY_STORAGE, apiKey);
       const importType = pdfImportTypeEl.value;
       parsePdfWithGeminiBtn.disabled = true;
       showGeminiStatus('جاري رفع الملف وقراءته بواسطة Gemini... انتظر لحظات.');
@@ -8071,7 +8394,7 @@ function readSheetObjects_(ss, name) {
             ? 'اقرأ ملف PDF هذا (كشف حساب عميل بالعربية). استخرج الحركات كمصفوفة JSON فقط بدون أي نص إضافي. كل عنصر يحتوي على المفاتيح: n (رقم السطر التسلسلي كرقم)، d (التاريخ YYYY-MM-DD)، t (النوع: "opening" لرصيد افتتاحي/ميزانية، "invoice" لفاتورة بيع، "payment" لإيداع/سداد نقدي، "return" لمرتجع مبيعات)، db (قيمة المدين كرقم أو 0)، cr (قيمة الدائن كرقم أو 0)، bl (الرصيد بعد الحركة كرقم)، l (وصف مختصر واضح للعميل مثل "فاتورة بيع رقم 17373" أو "سداد نقدي" أو "مرتجع مبيعات")، clientName (اسم العميل الفرعي كما يظهر في ترويسة الكشف).'
             : `اقرأ ملف PDF هذا (تقرير مبيعات يومية بالعربية). استخرج كل فواتير/عمليات المبيعات في مصفوفة JSON فقط بدون أي نص إضافي. كل عنصر يحتوي على المفاتيح التالية فقط: date (التاريخ بصيغة YYYY-MM-DD، وإذا لم يظهر استخدم ${selectedDate})، clientCode (كود العميل إن وجد أو نص فارغ)، clientName (اسم العميل)، amount (قيمة الفاتورة/المبيعات كرقم)، notes (رقم الفاتورة أو أي ملاحظة مختصرة).`;
 
-        const candidateModels = await window.v88GetGeminiModels(apiKey);
+        const candidateModels = apiKey ? await window.v88GetGeminiModels(apiKey) : [];
         const reqBody = JSON.stringify({
           contents: [{
             parts: [
@@ -8133,13 +8456,26 @@ function readSheetObjects_(ss, name) {
           if (!shouldRetry) break;
         }
 
-        if (!result) {
-          throw new Error(lastErrMsg);
+        let rawText = '';
+        let usedProviderLabel = 'Gemini';
+        if (result) {
+          rawText = (((result.candidates || [])[0] || {}).content || {}).parts
+            ? result.candidates[0].content.parts.map((p) => p.text || '').join('\n')
+            : '';
+        } else if (orKeySingle && typeof window.v821CallOpenRouterPDF === 'function') {
+          showGeminiStatus('ضغط مؤقت على Gemini — جاري التحويل تلقائياً إلى OpenRouter...');
+          const orRes = await window.v821CallOpenRouterPDF(
+            promptText,
+            base64Data,
+            (file && file.name) || 'document.pdf',
+            90000,
+            (m) => showGeminiStatus(`جاري قراءة الملف عبر OpenRouter (${m})...`)
+          );
+          rawText = orRes.text;
+          usedProviderLabel = 'OpenRouter (' + orRes.model + ')';
+        } else {
+          throw new Error(lastErrMsg || 'تعذر الاتصال بخدمة الذكاء الاصطناعي');
         }
-
-        const rawText = (((result.candidates || [])[0] || {}).content || {}).parts
-          ? result.candidates[0].content.parts.map((p) => p.text || '').join('\n')
-          : '';
         const rows = extractJsonArrayFromText(rawText);
 
         if (!Array.isArray(rows) || rows.length === 0) {
@@ -8150,7 +8486,7 @@ function readSheetObjects_(ss, name) {
 
         pendingGeminiImport = { type: importType, rows };
         renderGeminiPreview(importType, rows);
-        showGeminiStatus(`تمت القراءة بنجاح! استخرج Gemini عدد (${rows.length}) سجل. راجع الجدول بالأسفل ثم اضغط «اعتماد وإضافة إلى البرنامج».`);
+        showGeminiStatus(`تمت القراءة بنجاح عبر ${usedProviderLabel}! تم استخراج (${rows.length}) سجل. راجع الجدول بالأسفل ثم اضغط «اعتماد وإضافة إلى البرنامج».`);
       } catch (err) {
         showGeminiStatus('تعذر قراءة الملف: ' + (err && err.message ? err.message : 'تحقق من مفتاح Gemini API واتصالك بالإنترنت.'), true);
       } finally {
@@ -8330,7 +8666,7 @@ function readSheetObjects_(ss, name) {
       return `${dayName} ${raw} (${ago})`;
     };
 
-    const APP_VERSION = '8.20';
+    const APP_VERSION = '8.23';
     const appVersionBadge = document.getElementById('appVersionBadge');
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const quickBackupBeforeUpdateBtn = document.getElementById('quickBackupBeforeUpdateBtn');
@@ -9248,7 +9584,7 @@ function readSheetObjects_(ss, name) {
     // =========================================================
     // الإصدار 3.0: رسالة تلقائية برقم التحديث عند فتح نسخة جديدة على أي جهاز
     // =========================================================
-    const APP_RELEASE_NOTE = 'v8.20: تحديث رقم الإصدار على الشاشة الرئيسية والهيدر والإعدادات • تسريع قراءة PDF مع عرض اسم الموديل النشط ومهلة 90 ثانية • تحصيل جزئي في فواتير تحت التحصيل • إجماليات كل طريقة دفع في تقرير المطابقة الموحد • منع تجميد البرنامج عند تعديل خط السير أو حذف تحصيل • زر إغلاق واضح لمعاينة الطباعة ومزامنة الشيكات والحذف مع Supabase.';
+    const APP_RELEASE_NOTE = 'v8.23: إصلاح الشاشة البيضاء عند فتح تبويب «مهام اليوم التالي» (تسجيل tab-tasks داخل tabPanels) • جميع مزايا المهام ومزامنة Supabase وOpenRouter تعمل بالكامل.';
     const LAST_SEEN_VERSION_KEY = 'daily_last_seen_version_v1';
     const headerVersionPill = document.getElementById('headerVersionPill');
     const versionUpdatedBanner = document.getElementById('versionUpdatedBanner');
@@ -11253,7 +11589,7 @@ function readSheetObjects_(ss, name) {
 - إذا كان "statement" (كشف حساب عميل واحد): كل عنصر { "n": رقم_السطر, "d": "YYYY-MM-DD", "t": "opening"|"invoice"|"payment"|"return", "db": رقم_أو_0, "cr": رقم_أو_0, "bl": رقم_الرصيد, "l": "وصف مختصر واضح للعميل مثل فاتورة بيع رقم 17373 أو سداد نقدي أو مرتجع مبيعات" }
 - إذا كان "sales" (فاتورة بيع أو تقرير مبيعات يومية): كل عنصر { "date": "YYYY-MM-DD أو ${selectedDate}", "clientCode": "", "clientName": "اسم العميل", "invoiceNo": "رقم الفاتورة إن ظهر", "docNo": "رقم إذن المخزن إن ظهر", "amount": رقم_الصافي, "notes": "ملاحظة إن وجدت", "items": [ { "barcode": "الباركود أو فارغ", "name": "اسم الصنف بالكامل", "qty": رقم_الكمية, "price": رقم_السعر, "disc": نسبة_الخصم_أو_0 } ] } — استخرج كل أصناف الفاتورة بالكامل داخل مصفوفة items عند وجودها`;
 
-      const candidateModels = await window.v88GetGeminiModels(apiKey);
+      const candidateModels = apiKey ? await window.v88GetGeminiModels(apiKey) : [];
       const reqBody = JSON.stringify({
         contents: [{
           parts: [
@@ -11294,15 +11630,22 @@ function readSheetObjects_(ss, name) {
         lastErr = (data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`;
         if (res.status !== 404 && res.status !== 503 && res.status !== 429) break;
       }
+      if (typeof window.v821GetOpenRouterKey === 'function' && window.v821GetOpenRouterKey()) {
+        if (batchProgressText) batchProgressText.textContent = 'ضغط على Gemini — جاري التحويل تلقائياً إلى OpenRouter...';
+        const orRes = await window.v821CallOpenRouterPDF(prompt, base64Data, 'document.pdf', 90000);
+        const cleanedOr = String(orRes.text || '').replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+        return JSON.parse(cleanedOr);
+      }
       throw new Error(lastErr || 'تعذر الاتصال بـ Gemini API');
     }
 
     if (batchProcessAllBtn) {
       batchProcessAllBtn.addEventListener('click', async () => {
         const apiKey = (geminiApiKeyInput ? geminiApiKeyInput.value.trim() : '') || localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-        if (!apiKey) {
+        const orKeyBatch = (typeof window.v821GetOpenRouterKey === 'function') ? window.v821GetOpenRouterKey() : '';
+        if (!apiKey && !orKeyBatch) {
           if (batchProgressWrap) batchProgressWrap.classList.remove('hidden');
-          if (batchProgressText) batchProgressText.textContent = 'من فضلك أدخل مفتاح Gemini API الصحيح (يبدأ بـ AIza) في الإعدادات واحفظه أولاً.';
+          if (batchProgressText) batchProgressText.textContent = 'من فضلك أدخل مفتاح Gemini API أو مفتاح OpenRouter في الإعدادات واحفظه أولاً.';
           return;
         }
         if (batchPdfQueue.length === 0) return;
@@ -16772,23 +17115,27 @@ alter publication supabase_realtime add table public.followup_items;`;
             return false;
           }
           const rows = Array.isArray(data) ? data : [];
-          const rChecks = [], rDues = [], rCods = [];
+          const rChecks = [], rDues = [], rCods = [], rTasks = [];
           rows.forEach(row => {
             if (!row || !row.data) return;
             const obj = Object.assign({}, row.data, { id: String(row.id) });
             if (row.kind === 'check') rChecks.push(obj);
             else if (row.kind === 'due') rDues.push(obj);
             else if (row.kind === 'cod') rCods.push(obj);
+            else if (row.kind === 'task') rTasks.push(obj);
           });
           v72Checks = v87MergeRemoteList(safeRead(V72_CHECKS_KEY, v72Checks), rChecks);
           v72Dues = v87MergeRemoteList(safeRead(V72_DUES_KEY, v72Dues), rDues);
           v72Cods = v87MergeRemoteList(safeRead(V72_COD_KEY, v72Cods), rCods);
+          v822Tasks = v87MergeRemoteList(safeRead(V822_TASKS_KEY, v822Tasks), rTasks);
           safeWrite(V72_CHECKS_KEY, v72Checks);
           safeWrite(V72_DUES_KEY, v72Dues);
           safeWrite(V72_COD_KEY, v72Cods);
+          safeWrite(V822_TASKS_KEY, v822Tasks);
           if (typeof window.v72RenderChecks === 'function') window.v72RenderChecks();
           if (typeof window.v72RenderDues === 'function') window.v72RenderDues();
           if (typeof window.v72RenderCod === 'function') window.v72RenderCod();
+          if (typeof window.v822RenderTasks === 'function') window.v822RenderTasks();
           return true;
         } catch (e) {
           v87HandleTableErr(e, quiet);
@@ -16810,11 +17157,13 @@ alter publication supabase_realtime add table public.followup_items;`;
           const checks = safeRead(V72_CHECKS_KEY, v72Checks) || [];
           const dues = safeRead(V72_DUES_KEY, v72Dues) || [];
           const cods = safeRead(V72_COD_KEY, v72Cods) || [];
+          const tasks = safeRead(V822_TASKS_KEY, v822Tasks) || [];
           const payload = [];
           const nowIso = new Date().toISOString();
           checks.forEach(x => { if (x && x.id) payload.push({ id: String(x.id), kind: 'check', data: x, updated_at: nowIso }); });
           dues.forEach(x => { if (x && x.id) payload.push({ id: String(x.id), kind: 'due', data: x, updated_at: nowIso }); });
           cods.forEach(x => { if (x && x.id) payload.push({ id: String(x.id), kind: 'cod', data: x, updated_at: nowIso }); });
+          tasks.forEach(x => { if (x && x.id) payload.push({ id: String(x.id), kind: 'task', data: x, updated_at: nowIso }); });
 
           let pushed = 0, strippedPhotos = 0;
           let firstErr = null;
@@ -16862,9 +17211,11 @@ alter publication supabase_realtime add table public.followup_items;`;
                 v72Checks = (safeRead(V72_CHECKS_KEY, v72Checks) || []).filter(x => String(x.id) !== delId);
                 v72Dues = (safeRead(V72_DUES_KEY, v72Dues) || []).filter(x => String(x.id) !== delId);
                 v72Cods = (safeRead(V72_COD_KEY, v72Cods) || []).filter(x => String(x.id) !== delId);
+                v822Tasks = (safeRead(V822_TASKS_KEY, v822Tasks) || []).filter(x => String(x.id) !== delId);
                 safeWrite(V72_CHECKS_KEY, v72Checks);
                 safeWrite(V72_DUES_KEY, v72Dues);
                 safeWrite(V72_COD_KEY, v72Cods);
+                safeWrite(V822_TASKS_KEY, v822Tasks);
               } else if (payload.new && payload.new.data && payload.new.id) {
                 const row = payload.new;
                 const obj = Object.assign({}, row.data, { id: String(row.id) });
@@ -16877,15 +17228,267 @@ alter publication supabase_realtime add table public.followup_items;`;
                 } else if (row.kind === 'cod') {
                   v72Cods = v87MergeRemoteList(safeRead(V72_COD_KEY, v72Cods), [obj]);
                   safeWrite(V72_COD_KEY, v72Cods);
+                } else if (row.kind === 'task') {
+                  v822Tasks = v87MergeRemoteList(safeRead(V822_TASKS_KEY, v822Tasks), [obj]);
+                  safeWrite(V822_TASKS_KEY, v822Tasks);
                 }
               }
               if (typeof window.v72RenderChecks === 'function') window.v72RenderChecks();
               if (typeof window.v72RenderDues === 'function') window.v72RenderDues();
               if (typeof window.v72RenderCod === 'function') window.v72RenderCod();
+          if (typeof window.v822RenderTasks === 'function') window.v822RenderTasks();
             })
             .subscribe();
         } catch (e) {}
       }
+
+      // =========================================================
+      // v8.22: مهام اليوم التالي (Next-Day Tasks)
+      // =========================================================
+      let v822TaskFilter = 'tomorrow';
+      function v822IsoOffset(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + (days || 0));
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${dd}`;
+      }
+      function v822Esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function v822PopulateAssignees() {
+        const sel = document.getElementById('v822TaskAssignee');
+        if (!sel) return;
+        const cur = sel.value;
+        const names = new Set(['إسلام', 'المكتب', 'BASMA', 'ahmed', 'engy', 'marina']);
+        try {
+          if (typeof reps !== 'undefined' && Array.isArray(reps)) {
+            reps.forEach(r => { if (r && r.name) names.add(String(r.name).trim()); });
+          } else {
+            const raw = JSON.parse(localStorage.getItem('daily_reps_v1') || '[]');
+            if (Array.isArray(raw)) raw.forEach(r => { if (r && r.name) names.add(String(r.name).trim()); });
+          }
+        } catch {}
+        sel.innerHTML = '<option value="">الكل / غير محدد</option>' +
+          Array.from(names).filter(Boolean).map(n => `<option value="${v822Esc(n)}">${v822Esc(n)}</option>`).join('');
+        if (cur) sel.value = cur;
+      }
+      function v822PriorityMeta(p) {
+        if (p === 'high') return { label: '🔴 عاجل', cls: 'bg-rose-100 text-rose-700 border-rose-200', rank: 1 };
+        if (p === 'low') return { label: '⚪ عادي', cls: 'bg-slate-100 text-slate-600 border-slate-200', rank: 3 };
+        return { label: '🟡 متوسط', cls: 'bg-amber-100 text-amber-800 border-amber-200', rank: 2 };
+      }
+      window.v822RenderTasks = function() {
+        v822PopulateAssignees();
+        v822Tasks = safeRead(V822_TASKS_KEY, v822Tasks) || [];
+        const today = v822IsoOffset(0);
+        const tomorrow = v822IsoOffset(1);
+        const dateInput = document.getElementById('v822TaskDate');
+        if (dateInput && !dateInput.value) dateInput.value = tomorrow;
+
+        const statTomorrow = v822Tasks.filter(t => !t.done && t.dueDate === tomorrow).length;
+        const statToday = v822Tasks.filter(t => !t.done && t.dueDate === today).length;
+        const statOverdue = v822Tasks.filter(t => !t.done && t.dueDate && t.dueDate < today).length;
+        const statDone = v822Tasks.filter(t => !!t.done).length;
+
+        const elT = document.getElementById('v822StatTomorrow');
+        const elD = document.getElementById('v822StatToday');
+        const elO = document.getElementById('v822StatOverdue');
+        const elC = document.getElementById('v822StatDone');
+        const homeBadge = document.getElementById('v822HomeTaskBadge');
+        if (elT) elT.textContent = String(statTomorrow);
+        if (elD) elD.textContent = String(statToday);
+        if (elO) elO.textContent = String(statOverdue);
+        if (elC) elC.textContent = String(statDone);
+        if (homeBadge) {
+          const pendingAlert = statTomorrow + statOverdue;
+          if (pendingAlert > 0) {
+            homeBadge.textContent = String(pendingAlert);
+            homeBadge.classList.remove('hidden');
+          } else {
+            homeBadge.classList.add('hidden');
+          }
+        }
+
+        let visible = v822Tasks.slice();
+        if (v822TaskFilter === 'tomorrow') visible = visible.filter(t => !t.done && t.dueDate === tomorrow);
+        else if (v822TaskFilter === 'today') visible = visible.filter(t => !t.done && t.dueDate === today);
+        else if (v822TaskFilter === 'overdue') visible = visible.filter(t => !t.done && t.dueDate && t.dueDate < today);
+        else if (v822TaskFilter === 'done') visible = visible.filter(t => !!t.done);
+
+        visible.sort((a, b) => {
+          if (!!a.done !== !!b.done) return a.done ? 1 : -1;
+          const da = a.dueDate || '9999-12-31', db = b.dueDate || '9999-12-31';
+          if (da !== db) return da.localeCompare(db);
+          return v822PriorityMeta(a.priority).rank - v822PriorityMeta(b.priority).rank;
+        });
+
+        const cntEl = document.getElementById('v822TaskListCount');
+        if (cntEl) cntEl.textContent = `${visible.length} مهمة`;
+        const listEl = document.getElementById('v822TaskList');
+        if (!listEl) return;
+        if (!visible.length) {
+          listEl.innerHTML = `<div class="text-center py-8 text-xs font-bold text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">لا توجد مهام في هذا القسم حالياً ✨</div>`;
+          return;
+        }
+        listEl.innerHTML = visible.map(t => {
+          const pm = v822PriorityMeta(t.priority);
+          const isOver = !t.done && t.dueDate && t.dueDate < today;
+          const isTom = !t.done && t.dueDate === tomorrow;
+          const isTod = !t.done && t.dueDate === today;
+          const dateBadge = isOver
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">متأخرة • ${v822Esc(t.dueDate)}</span>`
+            : isTom
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-200">غداً • ${v822Esc(t.dueDate)}</span>`
+              : isTod
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">اليوم • ${v822Esc(t.dueDate)}</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">${v822Esc(t.dueDate || 'بدون تاريخ')}</span>`;
+          return `
+            <div class="rounded-2xl border p-3.5 flex items-start justify-between gap-3 transition-all ${t.done ? 'bg-slate-50 border-slate-200 opacity-75' : isOver ? 'bg-rose-50/40 border-rose-200' : 'bg-white border-slate-200 hover:border-indigo-300'}">
+              <div class="flex items-start gap-3 flex-1 min-w-0">
+                <input type="checkbox" data-task-toggle="${v822Esc(t.id)}" ${t.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-indigo-600 cursor-pointer shrink-0" />
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="text-sm font-extrabold ${t.done ? 'line-through text-slate-400' : 'text-slate-800'} break-words">${v822Esc(t.title)}</div>
+                  ${t.notes ? `<div class="text-xs text-slate-500 break-words">${v822Esc(t.notes)}</div>` : ''}
+                  <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${pm.cls}">${pm.label}</span>
+                    ${dateBadge}
+                    ${t.assignee ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">👤 ${v822Esc(t.assignee)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-1 shrink-0">
+                ${(!t.done && t.dueDate !== tomorrow) ? `<button type="button" data-task-move="${v822Esc(t.id)}" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-bold cursor-pointer">لغداً ↪</button>` : ''}
+                <button type="button" data-task-del="${v822Esc(t.id)}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold cursor-pointer">حذف</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        listEl.querySelectorAll('[data-task-toggle]').forEach(chk => chk.addEventListener('change', () => {
+          const id = chk.getAttribute('data-task-toggle');
+          v822Tasks = safeRead(V822_TASKS_KEY, v822Tasks) || [];
+          const t = v822Tasks.find(x => String(x.id) === String(id));
+          if (t) {
+            t.done = chk.checked;
+            t.doneAt = chk.checked ? new Date().toISOString() : '';
+            t.updatedAt = new Date().toISOString();
+            safeWrite(V822_TASKS_KEY, v822Tasks);
+            window.v822RenderTasks();
+          }
+        }));
+        listEl.querySelectorAll('[data-task-move]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-task-move');
+          v822Tasks = safeRead(V822_TASKS_KEY, v822Tasks) || [];
+          const t = v822Tasks.find(x => String(x.id) === String(id));
+          if (t) {
+            t.dueDate = tomorrow;
+            t.updatedAt = new Date().toISOString();
+            safeWrite(V822_TASKS_KEY, v822Tasks);
+            window.v822RenderTasks();
+            if (typeof toast === 'function') toast('↪ تم ترحيل المهمة إلى غداً');
+          }
+        }));
+        listEl.querySelectorAll('[data-task-del]').forEach(btn => btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-task-del');
+          if (!confirm('هل تريد حذف هذه المهمة؟')) return;
+          v822Tasks = (safeRead(V822_TASKS_KEY, v822Tasks) || []).filter(x => String(x.id) !== String(id));
+          safeWrite(V822_TASKS_KEY, v822Tasks);
+          window.v822RenderTasks();
+        }));
+      };
+
+      document.querySelectorAll('.v822-task-flt').forEach(btn => btn.addEventListener('click', () => {
+        v822TaskFilter = btn.getAttribute('data-task-flt') || 'tomorrow';
+        document.querySelectorAll('.v822-task-flt').forEach(b => {
+          const active = b === btn;
+          b.className = active
+            ? 'v822-task-flt px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-indigo-600 text-white'
+            : 'v822-task-flt px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+        });
+        window.v822RenderTasks();
+      }));
+
+      document.getElementById('v822TaskForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleEl = document.getElementById('v822TaskTitle');
+        const title = titleEl ? titleEl.value.trim() : '';
+        if (!title) return;
+        const dueDate = (document.getElementById('v822TaskDate')?.value || '').trim() || v822IsoOffset(1);
+        const priority = document.getElementById('v822TaskPriority')?.value || 'medium';
+        const assignee = (document.getElementById('v822TaskAssignee')?.value || '').trim();
+        const notes = (document.getElementById('v822TaskNotes')?.value || '').trim();
+        const item = {
+          id: 'task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title, dueDate, priority, assignee, notes,
+          done: false, doneAt: '',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        v822Tasks = safeRead(V822_TASKS_KEY, v822Tasks) || [];
+        v822Tasks.unshift(item);
+        safeWrite(V822_TASKS_KEY, v822Tasks);
+        if (titleEl) titleEl.value = '';
+        const notesEl = document.getElementById('v822TaskNotes');
+        if (notesEl) notesEl.value = '';
+        const dEl = document.getElementById('v822TaskDate');
+        if (dEl) dEl.value = v822IsoOffset(1);
+        window.v822RenderTasks();
+        if (typeof toast === 'function') toast('✓ تم حفظ المهمة ومزامنتها');
+      });
+
+      document.getElementById('v822RolloverBtn')?.addEventListener('click', () => {
+        const today = v822IsoOffset(0);
+        const tomorrow = v822IsoOffset(1);
+        v822Tasks = safeRead(V822_TASKS_KEY, v822Tasks) || [];
+        let moved = 0;
+        v822Tasks.forEach(t => {
+          if (!t.done && (!t.dueDate || t.dueDate <= today)) {
+            t.dueDate = tomorrow;
+            t.updatedAt = new Date().toISOString();
+            moved++;
+          }
+        });
+        if (!moved) {
+          if (typeof toast === 'function') toast('لا توجد مهام غير مكتملة للترحيل');
+          return;
+        }
+        safeWrite(V822_TASKS_KEY, v822Tasks);
+        window.v822RenderTasks();
+        if (typeof toast === 'function') toast(`✓ تم ترحيل (${moved}) مهمة إلى غداً (${tomorrow})`);
+      });
+
+      document.getElementById('v822CopyWaBtn')?.addEventListener('click', async () => {
+        const tomorrow = v822IsoOffset(1);
+        v822Tasks = safeRead(V822_TASKS_KEY, v822Tasks) || [];
+        const items = v822Tasks.filter(t => !t.done && t.dueDate === tomorrow)
+          .sort((a, b) => v822PriorityMeta(a.priority).rank - v822PriorityMeta(b.priority).rank);
+        if (!items.length) {
+          if (typeof toast === 'function') toast('لا توجد مهام مسجّلة لغداً للنسخ', true);
+          return;
+        }
+        const lines = [`📋 *مهام غداً (${tomorrow})* — (${items.length} مهمة)`, ''];
+        items.forEach((t, i) => {
+          const pri = t.priority === 'high' ? '🔴' : t.priority === 'low' ? '⚪' : '🟡';
+          const who = t.assignee ? ` — 👤 ${t.assignee}` : '';
+          const nt = t.notes ? `
+   ↳ ${t.notes}` : '';
+          lines.push(`${i + 1}. ${pri} ${t.title}${who}${nt}`);
+        });
+        const txt = lines.join('\n');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txt);
+            if (typeof toast === 'function') toast('📲 تم نسخ قائمة مهام الغد جاهزة للواتساب');
+          } else {
+            prompt('انسخ النص التالي:', txt);
+          }
+        } catch {
+          prompt('انسخ النص التالي:', txt);
+        }
+      });
+
+      setTimeout(() => { try { window.v822RenderTasks(); } catch {} }, 400);
 
       window.v87SyncAllFollowup = v87SyncAllFollowup;
       window.v87PullFollowup = v87PullFollowup;
@@ -16894,7 +17497,9 @@ alter publication supabase_realtime add table public.followup_items;`;
 
       // Wrap safeWrite automatically so ANY local save to checks/dues/cod pushes to Supabase immediately!
       const _v87OrigSafeWrite = safeWrite;
-      const _v87LastSnap = { check: new Map(), due: new Map(), cod: new Map() };
+      const V822_TASKS_KEY = 'next_v822_tasks_v1';
+      let v822Tasks = safeRead(V822_TASKS_KEY, []);
+      const _v87LastSnap = { check: new Map(), due: new Map(), cod: new Map(), task: new Map() };
       function v87DiffAndSync(kind, arr) {
         try {
           const prev = _v87LastSnap[kind];
@@ -16916,12 +17521,14 @@ alter publication supabase_realtime add table public.followup_items;`;
       (safeRead(V72_CHECKS_KEY, v72Checks) || []).forEach(it => { if (it && it.id) _v87LastSnap.check.set(String(it.id), JSON.stringify(it)); });
       (safeRead(V72_DUES_KEY, v72Dues) || []).forEach(it => { if (it && it.id) _v87LastSnap.due.set(String(it.id), JSON.stringify(it)); });
       (safeRead(V72_COD_KEY, v72Cods) || []).forEach(it => { if (it && it.id) _v87LastSnap.cod.set(String(it.id), JSON.stringify(it)); });
+      (safeRead(V822_TASKS_KEY, v822Tasks) || []).forEach(it => { if (it && it.id) _v87LastSnap.task.set(String(it.id), JSON.stringify(it)); });
 
       safeWrite = function(key, val) {
         _v87OrigSafeWrite(key, val);
         if (key === V72_CHECKS_KEY) v87DiffAndSync('check', val);
         else if (key === V72_DUES_KEY) v87DiffAndSync('due', val);
         else if (key === V72_COD_KEY) v87DiffAndSync('cod', val);
+        else if (key === V822_TASKS_KEY) v87DiffAndSync('task', val);
       };
 
       // UI button handlers
